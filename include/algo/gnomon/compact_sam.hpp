@@ -36,7 +36,7 @@
 
 BEGIN_SCOPE(ncbi)
 
-class CCompactSAM
+class NCBI_XALGOGNOMON_EXPORT CCompactSAM
 {
 public:
     typedef vector<string> TSamFields;
