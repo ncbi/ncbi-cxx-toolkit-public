@@ -7,8 +7,7 @@ to help improve reliability, performance, and long-term support.
 Help prioritize software features and improvements. Make sure that your favorite
 BLAST features are supported.
 
-Participation is OPTIONAL. See https://www.ncbi.nlm.nih.gov/books/NBK569851/
-for more information.
+Participation is OPTIONAL. See https://github.com/ncbi/ncbi-cxx-toolkit-public/blob/main/src/algo/blast/PRIVACY.md for more information.
 
 WHY IS DATA BEING COLLECTED
 This information shows us whether BLAST+ is being used by the community, and
@@ -25,7 +24,7 @@ Application name,
 program,
 task,
 version, 
-database name,
+NCBI database name,
 database creation date,
 database length, 
 number of database sequences,
@@ -46,4 +45,4 @@ If you have never opted in, there is nothing to do.
 To opt-out after opting in run "blast_usage_report -off" or
 set environment variable BLAST_USAGE_REPORT=false.
 
-See https://www.ncbi.nlm.nih.gov/books/NBK569851/ for more information.
+See https://github.com/ncbi/ncbi-cxx-toolkit-public/blob/main/src/algo/blast/PRIVACY.md for more information.
