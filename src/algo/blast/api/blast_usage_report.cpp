@@ -669,17 +669,16 @@ bool CBlastPhoneHomePolicy::UpdatePhoneHomeStatus()
 }
 
 const string CBlastPhoneHomePolicy::kPrivacyNotice = R"DELIM( 
-BLAST+ Usage Reporting and Privacy Notice
------------------------------------------
+BLAST+ Usage Data Collection and Privacy Notice
+-----------------------------------------------
 
-NCBI would like your permission to collect limited usage data for BLAST programs to help improve reliability, performance, and long-term support.
-Help prioritize software features and improvements. Make sure that your favorite BLAST features are supported.
+NCBI would like your permission to collect limited usage data for BLAST programs to help improve reliability, performance, and ensure long-term support.
 
 Participation is OPTIONAL. 
 
-To opt in, run blast_usage_report -on or set the environment variable BLAST_USAGE_REPORT=1. You do not need to do anything to opt out. 
+To opt in, run blast_usage_report -on or set the environment variable BLAST_USAGE_REPORT=1. To opt out run blast_usage_report -off or set BLAST_USAGE_REPORT=0. No data is collected until you opt in.
 
-See https://www.ncbi.nlm.nih.gov/books/NBK569851/ for more information.
+See https://github.com/ncbi/ncbi-cxx-toolkit-public/blob/main/src/algo/blast/PRIVACY.md for more information.
 
 )DELIM";
 
