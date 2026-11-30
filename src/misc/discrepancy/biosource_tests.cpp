@@ -1253,6 +1253,86 @@ DISCREPANCY_SUMMARIZE(INCONSISTENT_BIOSOURCE)
 }
 
 
+// INCONSISTENT_PLASMID_COMPLETE
+
+DISCREPANCY_CASE(INCONSISTENT_PLASMID_COMPLETE, SEQUENCE, eDisc | eSubmitter | eSmart, "Inconsistent BioSource")
+{
+    const CBioseq& bioseq = context.CurrentBioseq();
+    if (bioseq.IsNa()) {
+
+        const CSeqdesc* desc = context.GetBiosource();
+        if (desc) {
+            const CBioSource& biosrc = desc->GetSource();
+            if (biosrc.CanGetSubtype()) {
+                for (auto& it : biosrc.GetSubtype()) {
+                    const CSubSource::TSubtype& subtype = it->GetSubtype();
+                    if (it->CanGetName()) {
+                        const string& qual = subtype == CSubSource::eSubtype_other ? "note-subsrc" : it->GetSubtypeName(subtype, CSubSource::eVocabulary_raw);
+                        if (qual == "plasmid-name") {
+                            const string& name = it->GetName();
+                            m_Objs[name].Add(*context.BioseqObjRef());
+                            // separately index with "complete - " prefix if molinfo.completeness value is complete
+                            const CSeqdesc* molinfo = context.GetMolinfo();
+                            if (molinfo && molinfo->GetMolinfo().GetCompleteness() == CMolInfo::eCompleteness_complete) {
+                                const string& tag = "complete - " + name;
+                                m_Objs[tag].Add(*context.BioseqObjRef());
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+DISCREPANCY_SUMMARIZE(INCONSISTENT_PLASMID_COMPLETE)
+{
+    if (m_Objs.empty()) {
+        return;
+    }
+
+    // first pass to collect plasmid names with molinfo complete
+    vector<string> complete_plasmid_names;
+    CReportNode::TNodeMap& orig_map = m_Objs.GetMap();
+
+    for (auto& it : orig_map) {
+        string name = it.first;
+        if (name.empty()) {
+            continue;
+        }
+        if (NStr::StartsWith(name, "complete - ")) {
+            NStr::TrimPrefixInPlace(name, "complete - ");
+            complete_plasmid_names.push_back(name);
+        }
+    }
+
+    CReportNode rep;
+    for (auto& it : orig_map) {
+        string name = it.first;
+        if (name.empty()) {
+            continue;
+        }
+        if (NStr::StartsWith(name, "complete - ")) {
+            continue;
+        }
+        TReportObjectList& obj = it.second->GetObjects();
+        int instances = (int) obj.size();
+        if (instances < 2) {
+            continue;
+        }
+
+        for (vector<string>::iterator itc = complete_plasmid_names.begin(); itc != complete_plasmid_names.end(); itc++)  {
+            string match = *itc;
+            if (name == match) {
+                rep["Plasmid " + name + " should not appear [n] times"].Add(it.second->GetObjects());
+            }
+        }
+    }
+    m_ReportItems = rep.Export(*this)->GetSubitems();
+}
+
+
 // TAX_LOOKUP_MISMATCH
 
 DISCREPANCY_CASE(TAX_LOOKUP_MISMATCH, BIOSRC, eDisc, "Find Tax Lookup Mismatches")
@@ -1441,19 +1521,19 @@ DISCREPANCY_CASE(UNPLACED_PROKARYOTIC_CHROMOSOME, BIOSRC, eDisc, "Unplaced Proka
         }
 
         // record only genome chromosome and two values that are incompatible with chromosome
-		switch (genome) {
-		case CBioSource::eGenome_unknown:
+        switch (genome) {
+        case CBioSource::eGenome_unknown:
             m_Objs["UNKNOWN"].Add(*context.BiosourceObjRef(*biosrc));
-		    break;
-		case CBioSource::eGenome_genomic:
+            break;
+        case CBioSource::eGenome_genomic:
             m_Objs["GENOMIC"].Add(*context.BiosourceObjRef(*biosrc));
-		    break;
-		case CBioSource::eGenome_chromosome:
+            break;
+        case CBioSource::eGenome_chromosome:
             m_Objs["CHROMOSOME"].Add(*context.BiosourceObjRef(*biosrc));
-		    break;
-		default:
-		    break;
-		}
+            break;
+        default:
+            break;
+        }
     }
 }
 
