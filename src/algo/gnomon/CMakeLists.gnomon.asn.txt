@@ -4,9 +4,9 @@ NCBI_begin_lib(xalgognomon)
   NCBI_dataspecs(gnomon.asn)
   NCBI_sources(
     gnomon_engine gnomon_objmgr score gnomon_model parse hmm gnomon_seq asn1 chainer id_handler
-    annot select_alignments_alt aligncollapser glb_align
+    annot select_alignments_alt aligncollapser glb_align compact_sam
   )
-  NCBI_uses_toolkit_libraries(xalgoseq)
+  NCBI_uses_toolkit_libraries(xalgoseq xalgoalignsplign)
   NCBI_project_watchers(souvorov)
 NCBI_end_lib()
 
