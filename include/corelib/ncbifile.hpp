@@ -1058,14 +1058,14 @@ public:
 
     /// Check if the current entry and the given entry_name are identical.
     ///
-    /// Note that entries can be checked accurately only on UNIX.
-    /// On MS Windows function can check it only by file name.
+    /// On UNIX, compare device and inode numbers. On MS Windows, compare
+    /// volume serial numbers and file indexes obtained from open handles.
     /// @param entry_name
     ///   An entry name, of which to compare current entry.
     /// @return
     ///   TRUE if both entries exists and identical. Return FALSE otherwise.
     /// @param follow_links
-    ///   Whether to follow symlinks (shortcuts, aliases)
+    ///   Whether to follow symbolic links when comparing entries.
     bool IsIdentical(const string& entry_name,
                      EFollowLinks  follow_links = eIgnoreLinks) const;
 

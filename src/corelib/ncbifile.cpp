@@ -1730,7 +1730,7 @@ bool CDirEntry::CheckAccess(TMode access_mode) const
         TMode perm = ( (mask & FILE_READ_DATA  ? fRead    : 0) |
                        (mask & FILE_WRITE_DATA ? fWrite   : 0) |
                        (mask & FILE_EXECUTE    ? fExecute : 0) );
-        return (access_mode & perm) > 0;
+        return (access_mode & perm) == access_mode;
      }
      return false;
 
@@ -2475,6 +2475,12 @@ bool CDirEntry::Rename(const string& newname, TRenameFlags flags)
         return false;
     }
 
+    // Renaming an entry onto itself is a successful no-op.
+    if (src.IsIdentical(dst.GetPath(), eIgnoreLinks)) {
+        Reset(newname);
+        return true;
+    }
+
     // Try to "move" in one atomic operation if possible to avoid race
     // conditions between check on destination existence and renaming.
 
@@ -2753,9 +2759,45 @@ bool CDirEntry::IsIdentical(const string& entry_name,
     }
     return st1.orig.st_dev == st2.orig.st_dev  &&
            st1.orig.st_ino == st2.orig.st_ino;
-#else
-    return NormalizePath(GetPath(),  follow_links) ==
-           NormalizePath(entry_name, follow_links);
+
+#else // NCBI_OS_MSWIN
+    const DWORD share = FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE;
+    DWORD flags = FILE_FLAG_BACKUP_SEMANTICS;
+    if (follow_links == eIgnoreLinks) {
+        flags |= FILE_FLAG_OPEN_REPARSE_POINT;
+    }
+    auto close_handle = [](HANDLE handle) {
+        if (handle != INVALID_HANDLE_VALUE) {
+            ::CloseHandle(handle);
+        }
+    };
+    using THandle = unique_ptr<void, decltype(close_handle)>;
+
+    THandle handle1(::CreateFile(_T_XCSTRING(GetPath()), 0, share, NULL,
+                                 OPEN_EXISTING, flags, NULL), close_handle);
+    if (handle1.get() == INVALID_HANDLE_VALUE) {
+        LOG_ERROR_WIN(23, "CDirEntry::IsIdentical(): Cannot open: " + GetPath());
+        return false;
+    }
+    THandle handle2(::CreateFile(_T_XCSTRING(entry_name), 0, share, NULL,
+                                 OPEN_EXISTING, flags, NULL), close_handle);
+    if (handle2.get() == INVALID_HANDLE_VALUE) {
+        LOG_ERROR_WIN(23, "CDirEntry::IsIdentical(): Cannot open: " + entry_name);
+        return false;
+    }
+
+    BY_HANDLE_FILE_INFORMATION info1, info2;
+    if (!::GetFileInformationByHandle(handle1.get(), &info1)) {
+        LOG_ERROR_WIN(23, "CDirEntry::IsIdentical(): Cannot get file identity for: " + GetPath());
+        return false;
+    }
+    if (!::GetFileInformationByHandle(handle2.get(), &info2)) {
+        LOG_ERROR_WIN(23, "CDirEntry::IsIdentical(): Cannot get file identity for: " + entry_name);
+        return false;
+    }
+    return info1.dwVolumeSerialNumber == info2.dwVolumeSerialNumber &&
+           info1.nFileIndexHigh == info2.nFileIndexHigh &&
+           info1.nFileIndexLow == info2.nFileIndexLow;
 #endif
 }
 
@@ -5152,6 +5194,7 @@ void s_GetFileSystemInfo(const string&               path,
                                    (PULARGE_INTEGER)&info->total_space, 0) ) {
             NCBI_THROW(CFileErrnoException, eFileSystemInfo, string(msg) + path);
         }
+        info->used_space = info->total_space - info->free_space;
     }
 
     // Get volume cluster size

@@ -39,6 +39,10 @@
 #include <stdio.h>
 #include <limits.h>
 
+#if defined(NCBI_OS_MSWIN)
+#  include <corelib/ncbi_os_mswin.hpp>
+#endif
+
 // for getrlimit()
 #if defined(NCBI_OS_UNIX)
 #  include <sys/time.h>
@@ -546,6 +550,76 @@ static void s_TEST_StrToMode(void)
 
 
 //----------------------------------------------------------------------------
+//  Check on identical entries
+//----------------------------------------------------------------------------
+
+static void s_TEST_IsIdentical(void)
+{
+    CDir dir(CDirEntry::GetTmpNameEx(".", "identity_"));
+    assert(dir.Create());
+    CFileDeleteList cleanup;
+    cleanup.Add(dir.GetPath());
+
+    // Files
+
+    CFile file(CDirEntry::MakePath(dir.GetPath(), "file"));
+    CFile other(CDirEntry::MakePath(dir.GetPath(), "other"));
+    s_CreateTestFile(file.GetPath());
+    s_CreateTestFile(other.GetPath());
+
+    assert( file.IsIdentical(file.GetPath()));
+    assert( file.IsIdentical(CDirEntry::CreateAbsolutePath(file.GetPath())));
+    assert(!file.IsIdentical(other.GetPath()));
+    assert( dir.IsIdentical(CDirEntry::CreateAbsolutePath(dir.GetPath())));
+    assert(!file.IsIdentical(dir.GetPath()));
+
+    CDirEntry missing(CDirEntry::MakePath(dir.GetPath(), "missing"));
+    assert(!missing.IsIdentical(missing.GetPath()));
+    assert(!file.IsIdentical(missing.GetPath()));
+    assert(!missing.IsIdentical(file.GetPath()));
+
+    // Hardlinks
+
+    string hardlink = CDirEntry::MakePath(dir.GetPath(), "hardlink");
+#if defined(NCBI_OS_MSWIN)
+    bool have_hardlink = ::CreateHardLink(_T_XCSTRING(hardlink), _T_XCSTRING(file.GetPath()), NULL) != 0;
+#else
+    bool have_hardlink = ::link(file.GetPath().c_str(), hardlink.c_str()) == 0;
+#endif
+    if (have_hardlink) {
+        assert(file.IsIdentical(hardlink));
+        assert(CFile(hardlink).IsIdentical(file.GetPath()));
+    } else {
+        cout << "Hard link identity tests skipped: cannot create hard link" << endl;
+    }
+
+    // Symlinks
+
+    CSymLink symlink(CDirEntry::MakePath(dir.GetPath(), "symlink"));
+    string target = CDirEntry::CreateAbsolutePath(file.GetPath());
+#if defined(NCBI_OS_MSWIN)
+    DWORD flags = 0;
+#  if defined(SYMBOLIC_LINK_FLAG_ALLOW_UNPRIVILEGED_CREATE)
+    flags |= SYMBOLIC_LINK_FLAG_ALLOW_UNPRIVILEGED_CREATE;
+#  endif
+    bool have_symlink = ::CreateSymbolicLink(_T_XCSTRING(symlink.GetPath()), _T_XCSTRING(target), flags) != 0;
+    if (!have_symlink && flags && ::GetLastError() == ERROR_INVALID_PARAMETER) {
+        have_symlink = ::CreateSymbolicLink(_T_XCSTRING(symlink.GetPath()), _T_XCSTRING(target), 0) != 0;
+    }
+#else
+    bool have_symlink = symlink.Create(target);
+#endif
+    if (have_symlink) {
+        assert(symlink.IsIdentical(CDirEntry::CreateAbsolutePath(symlink.GetPath()), eIgnoreLinks));
+        assert(!symlink.IsIdentical(file.GetPath(), eIgnoreLinks));
+        assert(symlink.IsIdentical(file.GetPath(), eFollowLinks));
+    } else {
+        cout << "Symbolic link identity tests skipped: cannot create symbolic link" << endl;
+    }
+}
+
+
+//----------------------------------------------------------------------------
 //  Work with files
 //----------------------------------------------------------------------------
 
@@ -976,7 +1050,7 @@ static void s_TEST_Dir(void)
 //  Work with symbolic links
 //----------------------------------------------------------------------------
 
-static void s_TEST_Link(void)
+static void s_TEST_SymLink(void)
 {
 #if defined(NCBI_OS_UNIX)
     {{
@@ -1702,19 +1776,20 @@ int CTest::Run(void)
         s_TEST_CheckPath();
         s_TEST_MatchesMask();
         s_TEST_StrToMode();
+        s_TEST_IsIdentical();
         // CFile
         s_TEST_File();
         // CDir
         s_TEST_Dir();
         // CSymLink
-        s_TEST_Link();
+        s_TEST_SymLink();
         // CMemoryFile
         s_TEST_MemoryFile();
         // CFileIO
         s_TEST_FileIO();
     }
-    NcbiCout << endl;
-    NcbiCout << "TEST execution completed successfully!" << endl << endl;
+    cout << endl;
+    cout << "TEST execution completed successfully!" << endl << endl;
     return 0;
 }
 
