@@ -239,6 +239,9 @@ int ProcessSAM(const vector<string>& tags, vector<CCompactSAMApplication::Exon>&
     return align_score;
 }
 
+// When set (via -run-id), stamped as ZR:Z:<run> on every emitted record.
+static string g_run_id;
+
 void Print(const CCompactSAMApplication::AlignInfo& ai) {
     cout << ai.m_fields[0];
     for(unsigned i = 1; i < ai.m_fields.size(); ++i)
@@ -293,6 +296,8 @@ void FormatPaired(CCompactSAMApplication::AlignInfo& ai, int mate, int strand, i
         mismatches += e.m_mismatches;
     ReplaceTag(fields, "nM", mismatches);
     ReplaceTag(fields, "MC", ai.m_matep->m_fields[5]);
+    if(!g_run_id.empty())
+        ReplaceTag(fields, "ZR", g_run_id);
 
     Print(ai);
 }
@@ -328,6 +333,8 @@ void FormatSingle(CCompactSAMApplication::AlignInfo& ai, int mate, int strand, i
         mismatches += e.m_mismatches;
     ReplaceTag(fields, "nM", mismatches);
     RemoveTag(fields, "MC");
+    if(!g_run_id.empty())
+        ReplaceTag(fields, "ZR", g_run_id);
 
     Print(ai);
 }
@@ -606,6 +613,10 @@ void CCompactSAMApplication::Init()
 
     argdescr->AddFlag("nocheck","Don't check if reads are collated (saves memory)");
 
+    argdescr->AddOptionalKey("run-id", "run_id",
+                             "Stamp each output record with ZR:Z:<run_id> so a merged BAM can be attributed per run downstream",
+                             CArgDescriptions::eString);
+
     CArgAllow* constrain01 (new CArgAllow_Doubles(0.0, 1.0));
     argdescr->SetConstraint("penalty", constrain01);
     argdescr->SetConstraint("min_output_identity", constrain01);
@@ -630,6 +641,12 @@ int CCompactSAMApplication::Run(void)
     m_min_query_len            = args["min_query_len"].AsInteger();
     m_max_intron               = args["max_intron"].AsInteger();
     bool check                 = !args["nocheck"];
+
+    g_run_id = args["run-id"] ? args["run-id"].AsString() : kEmptyStr;
+    if(g_run_id.find_first_of("\t\n\r") != string::npos) {
+        cerr << "run-id must not contain tab or newline characters" << endl;
+        exit(1);
+    }
 
     string line;
     string read_old;
