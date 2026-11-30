@@ -7,10 +7,10 @@
  *  SPDX-License-Identifier: Apache-2.0 OR GPL-2.0-or-later
  */
 
-#ifndef MBEDTLS_CTR_H
-#define MBEDTLS_CTR_H
+#ifndef TF_PSA_CRYPTO_CTR_H
+#define TF_PSA_CRYPTO_CTR_H
 
-#include "common.h"
+#include "tf_psa_crypto_common.h"
 
 /**
  * \brief               Increment a big-endian 16-byte value.
@@ -32,4 +32,4 @@ static inline void mbedtls_ctr_increment_counter(uint8_t n[16])
     }
 }
 
-#endif /* MBEDTLS_CTR_H */
+#endif /* TF_PSA_CRYPTO_CTR_H */

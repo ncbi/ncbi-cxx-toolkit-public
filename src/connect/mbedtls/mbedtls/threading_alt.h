@@ -36,7 +36,7 @@
 #include <winsock2.h>
 #include <synchapi.h>
 
-typedef CRITICAL_SECTION mbedtls_threading_mutex_t;
-
+typedef CRITICAL_SECTION mbedtls_platform_mutex_t;
+typedef CONDITION_VARIABLE mbedtls_platform_condition_variable_t;
 
 #endif /*CONNECT___MBEDTLS__THREADING_ALT__H*/

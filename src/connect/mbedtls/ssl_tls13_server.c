@@ -5,7 +5,7 @@
  *  SPDX-License-Identifier: Apache-2.0 OR GPL-2.0-or-later
  */
 
-#include "common.h"
+#include "ssl_misc.h"
 
 #if defined(MBEDTLS_SSL_SRV_C) && defined(MBEDTLS_SSL_PROTO_TLS1_3)
 
@@ -16,12 +16,10 @@
 #include "mbedtls/oid.h"
 #include "mbedtls/psa_util.h"
 
-#include "ssl_misc.h"
 #include "ssl_tls13_keys.h"
 #include "ssl_tls13_invasive.h"
 #include "ssl_debug_helpers.h"
 
-#if defined(MBEDTLS_USE_PSA_CRYPTO)
 /* Define a local translating function to save code size by not using too many
  * arguments in each translating place. */
 static int local_err_translation(psa_status_t status)
@@ -31,7 +29,6 @@ static int local_err_translation(psa_status_t status)
                                  psa_generic_status_to_mbedtls);
 }
 #define PSA_TO_MBEDTLS_ERR(status) local_err_translation(status)
-#endif
 
 static const mbedtls_ssl_ciphersuite_t *ssl_tls13_validate_peer_ciphersuite(
     mbedtls_ssl_context *ssl,
@@ -444,9 +441,7 @@ static int ssl_tls13_offered_psks_check_binder_match(
                                               psk, psk_len, psk_type,
                                               transcript,
                                               server_computed_binder);
-#if defined(MBEDTLS_USE_PSA_CRYPTO)
     mbedtls_free((void *) psk);
-#endif
     if (ret != 0) {
         MBEDTLS_SSL_DEBUG_MSG(1, ("PSK binder calculation failed."));
         return MBEDTLS_ERR_SSL_HANDSHAKE_FAILURE;
@@ -801,11 +796,7 @@ static int ssl_tls13_write_server_pre_shared_key_ext(mbedtls_ssl_context *ssl,
     *olen = 0;
 
     int not_using_psk = 0;
-#if defined(MBEDTLS_USE_PSA_CRYPTO)
     not_using_psk = (mbedtls_svc_key_id_is_null(ssl->handshake->psk_opaque));
-#else
-    not_using_psk = (ssl->handshake->psk == NULL);
-#endif
     if (not_using_psk) {
         /* We shouldn't have called this extension writer unless we've
          * chosen to use a PSK. */
@@ -1162,16 +1153,15 @@ static int ssl_tls13_key_exchange_is_ephemeral_available(mbedtls_ssl_context *ss
 #if defined(MBEDTLS_X509_CRT_PARSE_C) && \
     defined(MBEDTLS_SSL_TLS1_3_KEY_EXCHANGE_MODE_EPHEMERAL_ENABLED)
 
-#if defined(MBEDTLS_USE_PSA_CRYPTO)
 static psa_algorithm_t ssl_tls13_iana_sig_alg_to_psa_alg(uint16_t sig_alg)
 {
     switch (sig_alg) {
         case MBEDTLS_TLS1_3_SIG_ECDSA_SECP256R1_SHA256:
-            return PSA_ALG_ECDSA(PSA_ALG_SHA_256);
+            return MBEDTLS_PK_ALG_ECDSA(PSA_ALG_SHA_256);
         case MBEDTLS_TLS1_3_SIG_ECDSA_SECP384R1_SHA384:
-            return PSA_ALG_ECDSA(PSA_ALG_SHA_384);
+            return MBEDTLS_PK_ALG_ECDSA(PSA_ALG_SHA_384);
         case MBEDTLS_TLS1_3_SIG_ECDSA_SECP521R1_SHA512:
-            return PSA_ALG_ECDSA(PSA_ALG_SHA_512);
+            return MBEDTLS_PK_ALG_ECDSA(PSA_ALG_SHA_512);
         case MBEDTLS_TLS1_3_SIG_RSA_PSS_RSAE_SHA256:
             return PSA_ALG_RSA_PSS(PSA_ALG_SHA_256);
         case MBEDTLS_TLS1_3_SIG_RSA_PSS_RSAE_SHA384:
@@ -1188,7 +1178,6 @@ static psa_algorithm_t ssl_tls13_iana_sig_alg_to_psa_alg(uint16_t sig_alg)
             return PSA_ALG_NONE;
     }
 }
-#endif /* MBEDTLS_USE_PSA_CRYPTO */
 
 /*
  * Pick best ( private key, certificate chain ) pair based on the signature
@@ -1223,9 +1212,7 @@ static int ssl_tls13_pick_key_cert(mbedtls_ssl_context *ssl)
 
         for (key_cert = key_cert_list; key_cert != NULL;
              key_cert = key_cert->next) {
-#if defined(MBEDTLS_USE_PSA_CRYPTO)
             psa_algorithm_t psa_alg = PSA_ALG_NONE;
-#endif /* MBEDTLS_USE_PSA_CRYPTO */
 
             MBEDTLS_SSL_DEBUG_CRT(3, "certificate (chain) candidate",
                                   key_cert->cert);
@@ -1249,17 +1236,13 @@ static int ssl_tls13_pick_key_cert(mbedtls_ssl_context *ssl)
                                    "check signature algorithm %s [%04x]",
                                    mbedtls_ssl_sig_alg_to_str(*sig_alg),
                                    *sig_alg));
-#if defined(MBEDTLS_USE_PSA_CRYPTO)
             psa_alg = ssl_tls13_iana_sig_alg_to_psa_alg(*sig_alg);
-#endif /* MBEDTLS_USE_PSA_CRYPTO */
 
             if (mbedtls_ssl_tls13_check_sig_alg_cert_key_match(
                     *sig_alg, &key_cert->cert->pk)
-#if defined(MBEDTLS_USE_PSA_CRYPTO)
                 && psa_alg != PSA_ALG_NONE &&
-                mbedtls_pk_can_do_ext(&key_cert->cert->pk, psa_alg,
-                                      PSA_KEY_USAGE_SIGN_HASH) == 1
-#endif /* MBEDTLS_USE_PSA_CRYPTO */
+                mbedtls_pk_can_do_psa(&key_cert->cert->pk, psa_alg,
+                                      PSA_KEY_USAGE_VERIFY_HASH) == 1
                 ) {
                 ssl->handshake->key_cert = key_cert;
                 MBEDTLS_SSL_DEBUG_MSG(3,
@@ -1498,12 +1481,6 @@ static int ssl_tls13_parse_client_hello(mbedtls_ssl_context *ssl,
     ssl->tls_version = MBEDTLS_SSL_VERSION_TLS1_3;
     ssl->session_negotiate->tls_version = MBEDTLS_SSL_VERSION_TLS1_3;
     ssl->session_negotiate->endpoint = ssl->conf->endpoint;
-
-    /* Before doing any crypto, make sure we can. */
-    ret = mbedtls_ssl_tls13_crypto_init(ssl);
-    if (ret != 0) {
-        return ret;
-    }
 
     /*
      * We are negotiating the version 1.3 of the protocol. Do what we have
@@ -2195,9 +2172,9 @@ static int ssl_tls13_prepare_server_hello(mbedtls_ssl_context *ssl)
     unsigned char *server_randbytes =
         ssl->handshake->randbytes + MBEDTLS_CLIENT_HELLO_RANDOM_LEN;
 
-    if ((ret = ssl->conf->f_rng(ssl->conf->p_rng, server_randbytes,
-                                MBEDTLS_SERVER_HELLO_RANDOM_LEN)) != 0) {
-        MBEDTLS_SSL_DEBUG_RET(1, "f_rng", ret);
+    if ((ret = psa_generate_random(server_randbytes,
+                                   MBEDTLS_SERVER_HELLO_RANDOM_LEN)) != 0) {
+        MBEDTLS_SSL_DEBUG_RET(1, "psa_generate_random", ret);
         return ret;
     }
 
@@ -2665,123 +2642,13 @@ static int ssl_tls13_prepare_hello_retry_request(mbedtls_ssl_context *ssl)
     return 0;
 }
 
-/* HRR preparation resets the transcript after TLS 1.3 crypto initialization.
- * The contexts recreated by the handshake reset therefore use the same
- * backend as the transcript saved here. */
-#if defined(MBEDTLS_USE_PSA_CRYPTO)
-static int ssl_tls13_clone_hrr_transcript(
-    mbedtls_ssl_handshake_params *handshake,
-    psa_hash_operation_t *saved_transcript)
-{
-#if defined(MBEDTLS_MD_CAN_SHA384)
-    if (handshake->ciphersuite_info->mac == MBEDTLS_MD_SHA384) {
-        return PSA_TO_MBEDTLS_ERR(
-            psa_hash_clone(&handshake->fin_sha384_psa, saved_transcript));
-    }
-#endif
-#if defined(MBEDTLS_MD_CAN_SHA256)
-    if (handshake->ciphersuite_info->mac == MBEDTLS_MD_SHA256) {
-        return PSA_TO_MBEDTLS_ERR(
-            psa_hash_clone(&handshake->fin_sha256_psa, saved_transcript));
-    }
-#endif
-    return MBEDTLS_ERR_SSL_INTERNAL_ERROR;
-}
-#else
-static int ssl_tls13_clone_hrr_transcript(
-    mbedtls_ssl_handshake_params *handshake,
-    mbedtls_md_context_t *saved_transcript)
-{
-    const mbedtls_md_context_t *transcript = NULL;
-
-#if defined(MBEDTLS_MD_CAN_SHA384)
-    if (handshake->ciphersuite_info->mac == MBEDTLS_MD_SHA384) {
-        transcript = &handshake->fin_sha384;
-    }
-#endif
-#if defined(MBEDTLS_MD_CAN_SHA256)
-    if (handshake->ciphersuite_info->mac == MBEDTLS_MD_SHA256) {
-        transcript = &handshake->fin_sha256;
-    }
-#endif
-    if (transcript == NULL) {
-        return MBEDTLS_ERR_SSL_INTERNAL_ERROR;
-    }
-
-    int ret = mbedtls_md_setup(saved_transcript,
-                               mbedtls_md_info_from_ctx(transcript), 0);
-    if (ret != 0) {
-        return ret;
-    }
-    return mbedtls_md_clone(saved_transcript, transcript);
-}
-#endif
-
-#if defined(MBEDTLS_USE_PSA_CRYPTO)
-static int ssl_tls13_restore_hrr_transcript(
-    mbedtls_ssl_handshake_params *handshake,
-    psa_hash_operation_t *saved_transcript)
-{
-#if defined(MBEDTLS_MD_CAN_SHA384)
-    if (handshake->ciphersuite_info->mac == MBEDTLS_MD_SHA384) {
-        psa_status_t status = psa_hash_abort(&handshake->fin_sha384_psa);
-        if (status != PSA_SUCCESS) {
-            return PSA_TO_MBEDTLS_ERR(status);
-        }
-        return PSA_TO_MBEDTLS_ERR(
-            psa_hash_clone(saved_transcript, &handshake->fin_sha384_psa));
-    }
-#endif
-#if defined(MBEDTLS_MD_CAN_SHA256)
-    if (handshake->ciphersuite_info->mac == MBEDTLS_MD_SHA256) {
-        psa_status_t status = psa_hash_abort(&handshake->fin_sha256_psa);
-        if (status != PSA_SUCCESS) {
-            return PSA_TO_MBEDTLS_ERR(status);
-        }
-        return PSA_TO_MBEDTLS_ERR(
-            psa_hash_clone(saved_transcript, &handshake->fin_sha256_psa));
-    }
-#endif
-    return MBEDTLS_ERR_SSL_INTERNAL_ERROR;
-}
-#else
-static int ssl_tls13_restore_hrr_transcript(
-    mbedtls_ssl_handshake_params *handshake,
-    mbedtls_md_context_t *saved_transcript)
-{
-    mbedtls_md_context_t *transcript = NULL;
-
-#if defined(MBEDTLS_MD_CAN_SHA384)
-    if (handshake->ciphersuite_info->mac == MBEDTLS_MD_SHA384) {
-        transcript = &handshake->fin_sha384;
-    }
-#endif
-#if defined(MBEDTLS_MD_CAN_SHA256)
-    if (handshake->ciphersuite_info->mac == MBEDTLS_MD_SHA256) {
-        transcript = &handshake->fin_sha256;
-    }
-#endif
-    if (transcript == NULL) {
-        return MBEDTLS_ERR_SSL_INTERNAL_ERROR;
-    }
-
-    mbedtls_md_free(transcript);
-    mbedtls_md_init(transcript);
-    int ret = mbedtls_md_setup(transcript,
-                               mbedtls_md_info_from_ctx(saved_transcript), 0);
-    if (ret != 0) {
-        return ret;
-    }
-    return mbedtls_md_clone(transcript, saved_transcript);
-}
-#endif
-
 MBEDTLS_CHECK_RETURN_CRITICAL
 MBEDTLS_STATIC_TESTABLE
 int mbedtls_ssl_tls13_reset_handshake_state_for_hrr(mbedtls_ssl_context *ssl)
 {
     int ret = MBEDTLS_ERR_ERROR_CORRUPTION_DETECTED;
     mbedtls_ssl_handshake_params *handshake = ssl->handshake;
+    psa_status_t status;
 
     /* Preserve the handshake and provisional session state needed to process
      * CH2 after sending an HRR: the selected ciphersuite and group,
@@ -2789,11 +2656,8 @@ int mbedtls_ssl_tls13_reset_handshake_state_for_hrr(mbedtls_ssl_context *ssl)
     const mbedtls_ssl_ciphersuite_t *ciphersuite_info =
         handshake->ciphersuite_info;
     uint16_t selected_group = handshake->hrr_selected_group;
-#if defined(MBEDTLS_USE_PSA_CRYPTO)
     psa_hash_operation_t saved_transcript = PSA_HASH_OPERATION_INIT;
-#else
-    mbedtls_md_context_t saved_transcript;
-#endif
+    psa_hash_operation_t *transcript = NULL;
 #if defined(MBEDTLS_SSL_SERVER_NAME_INDICATION)
     uint8_t ch1_sni_name_present = handshake->ch1_sni_name_present;
     unsigned char *ch1_sni_name = NULL;
@@ -2810,12 +2674,26 @@ int mbedtls_ssl_tls13_reset_handshake_state_for_hrr(mbedtls_ssl_context *ssl)
     uint32_t total_early_data_size = ssl->total_early_data_size;
 #endif
 
-#if !defined(MBEDTLS_USE_PSA_CRYPTO)
-    mbedtls_md_init(&saved_transcript);
+#if defined(PSA_WANT_ALG_SHA_384)
+    if (ciphersuite_info->mac == MBEDTLS_MD_SHA384) {
+        transcript = &handshake->fin_sha384_psa;
+    }
 #endif
+#if defined(PSA_WANT_ALG_SHA_256)
+    if (ciphersuite_info->mac == MBEDTLS_MD_SHA256) {
+        transcript = &handshake->fin_sha256_psa;
+    }
+#endif
+    if (transcript == NULL) {
+        ret = MBEDTLS_ERR_SSL_INTERNAL_ERROR;
+        goto cleanup;
+    }
 
-    MBEDTLS_SSL_PROC_CHK(
-        ssl_tls13_clone_hrr_transcript(handshake, &saved_transcript));
+    status = psa_hash_clone(transcript, &saved_transcript);
+    if (status != PSA_SUCCESS) {
+        ret = PSA_TO_MBEDTLS_ERR(status);
+        goto cleanup;
+    }
 
     /* Discard all other state derived while processing CH1. */
 #if defined(MBEDTLS_SSL_SERVER_NAME_INDICATION)
@@ -2847,8 +2725,33 @@ int mbedtls_ssl_tls13_reset_handshake_state_for_hrr(mbedtls_ssl_context *ssl)
     ssl->total_early_data_size = total_early_data_size;
 #endif
 
-    MBEDTLS_SSL_PROC_CHK(
-        ssl_tls13_restore_hrr_transcript(handshake, &saved_transcript));
+    transcript = NULL;
+#if defined(PSA_WANT_ALG_SHA_384)
+    if (ciphersuite_info->mac == MBEDTLS_MD_SHA384) {
+        transcript = &handshake->fin_sha384_psa;
+    }
+#endif
+#if defined(PSA_WANT_ALG_SHA_256)
+    if (ciphersuite_info->mac == MBEDTLS_MD_SHA256) {
+        transcript = &handshake->fin_sha256_psa;
+    }
+#endif
+    if (transcript == NULL) {
+        ret = MBEDTLS_ERR_SSL_INTERNAL_ERROR;
+        goto cleanup;
+    }
+
+    status = psa_hash_abort(transcript);
+    if (status != PSA_SUCCESS) {
+        ret = PSA_TO_MBEDTLS_ERR(status);
+        goto cleanup;
+    }
+
+    status = psa_hash_clone(&saved_transcript, transcript);
+    if (status != PSA_SUCCESS) {
+        ret = PSA_TO_MBEDTLS_ERR(status);
+        goto cleanup;
+    }
 
     mbedtls_ssl_optimize_checksum(ssl, ciphersuite_info);
 
@@ -2856,11 +2759,7 @@ cleanup:
 #if defined(MBEDTLS_SSL_SERVER_NAME_INDICATION)
     mbedtls_free(ch1_sni_name);
 #endif
-#if defined(MBEDTLS_USE_PSA_CRYPTO)
     psa_hash_abort(&saved_transcript);
-#else
-    mbedtls_md_free(&saved_transcript);
-#endif
     return ret;
 }
 
@@ -3020,8 +2919,8 @@ static int ssl_tls13_write_encrypted_extensions(mbedtls_ssl_context *ssl)
     if (mbedtls_ssl_tls13_key_exchange_mode_with_psk(ssl)) {
         mbedtls_ssl_handshake_set_state(ssl, MBEDTLS_SSL_SERVER_FINISHED);
 
-        /* Since we're not using a certificate, set verify_result to success */
-        ssl->session_negotiate->verify_result = 0;
+        /* Since we're not using a certificate, set verify_result to skipped */
+        ssl->session_negotiate->verify_result = MBEDTLS_X509_BADCERT_SKIP_VERIFY;
     } else {
         mbedtls_ssl_handshake_set_state(ssl, MBEDTLS_SSL_CERTIFICATE_REQUEST);
     }
@@ -3579,9 +3478,8 @@ static int ssl_tls13_prepare_new_session_ticket(mbedtls_ssl_context *ssl,
 #endif
 
     /* Generate ticket_age_add */
-    ret = ssl->conf->f_rng(ssl->conf->p_rng,
-                           (unsigned char *) &session->ticket_age_add,
-                           sizeof(session->ticket_age_add));
+    ret = psa_generate_random((unsigned char *) &session->ticket_age_add,
+                              sizeof(session->ticket_age_add));
     if (ret != 0) {
         MBEDTLS_SSL_DEBUG_RET(1, "generate_ticket_age_add", ret);
         return ret;
@@ -3590,7 +3488,7 @@ static int ssl_tls13_prepare_new_session_ticket(mbedtls_ssl_context *ssl,
                               (unsigned int) session->ticket_age_add));
 
     /* Generate ticket_nonce */
-    ret = ssl->conf->f_rng(ssl->conf->p_rng, ticket_nonce, ticket_nonce_size);
+    ret = psa_generate_random(ticket_nonce, ticket_nonce_size);
     if (ret != 0) {
         MBEDTLS_SSL_DEBUG_RET(1, "generate_ticket_nonce", ret);
         return ret;

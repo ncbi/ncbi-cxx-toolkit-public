@@ -6,10 +6,10 @@
  *  SPDX-License-Identifier: Apache-2.0 OR GPL-2.0-or-later
  */
 
-#ifndef PSA_CRYPTO_RANDOM_H
-#define PSA_CRYPTO_RANDOM_H
+#ifndef TF_PSA_CRYPTO_PSA_CRYPTO_RANDOM_H
+#define TF_PSA_CRYPTO_PSA_CRYPTO_RANDOM_H
 
-#include "common.h"
+#include "tf_psa_crypto_common.h"
 
 #if !defined(MBEDTLS_PSA_CRYPTO_EXTERNAL_RNG)
 
@@ -69,4 +69,4 @@ psa_status_t psa_random_internal_generate(
 
 #endif /* !defined(MBEDTLS_PSA_CRYPTO_EXTERNAL_RNG) */
 
-#endif /* PSA_CRYPTO_RANDOM_H */
+#endif /* TF_PSA_CRYPTO_PSA_CRYPTO_RANDOM_H */

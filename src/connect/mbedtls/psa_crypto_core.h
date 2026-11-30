@@ -6,20 +6,12 @@
  *  SPDX-License-Identifier: Apache-2.0 OR GPL-2.0-or-later
  */
 
-#ifndef PSA_CRYPTO_CORE_H
-#define PSA_CRYPTO_CORE_H
+#ifndef TF_PSA_CRYPTO_PSA_CRYPTO_CORE_H
+#define TF_PSA_CRYPTO_PSA_CRYPTO_CORE_H
 
-/*
- * Include the build-time configuration information header. Here, we do not
- * include `"mbedtls/build_info.h"` directly but `"psa/build_info.h"`, which
- * is basically just an alias to it. This is to ease the maintenance of the
- * TF-PSA-Crypto repository which has a different build system and
- * configuration.
- */
-#include "psa/build_info.h"
+#include "tf-psa-crypto/build_info.h"
 
 #include "psa/crypto.h"
-#include "psa/crypto_se_driver.h"
 #if defined(MBEDTLS_THREADING_C)
 #include "mbedtls/threading.h"
 #endif
@@ -196,20 +188,6 @@ static inline int psa_key_slot_has_readers(const psa_key_slot_t *slot)
     return slot->var.occupied.registered_readers > 0;
 }
 
-#if defined(MBEDTLS_PSA_CRYPTO_SE_C)
-/** Get the SE slot number of a key from the key slot storing its description.
- *
- * \param[in]  slot  The key slot to query. This must be a key slot storing
- *                   the description of a key of a dynamically registered
- *                   secure element, otherwise the behaviour is undefined.
- */
-static inline psa_key_slot_number_t psa_key_slot_get_slot_number(
-    const psa_key_slot_t *slot)
-{
-    return *((psa_key_slot_number_t *) (slot->key.data));
-}
-#endif
-
 /** Completely wipe a slot in memory, including its policy.
  *
  * Persistent storage is not affected.
@@ -279,6 +257,17 @@ psa_status_t psa_copy_key_material_into_slot(psa_key_slot_t *slot,
  * \return              The corresponding PSA error code
  */
 psa_status_t mbedtls_to_psa_error(int ret);
+
+/** Whether PSA is ready for a cipher operation.
+ *
+ * This is a legacy concept inherited from "driver-only" work in Mbed TLS 3.x.
+ * The block_cipher module uses this to determine whether to call a legacy
+ * module directly. This is necessary in some builds involving drivers, where
+ * the PSA RNG is powered by CTR_DRBG, but AES is not accelerated. This is
+ * an implementation kludge that should be fixed.
+ * https://github.com/Mbed-TLS/TF-PSA-Crypto/issues/469
+ */
+int psa_is_ready_for_cipher(void);
 
 /** Import a key in binary format.
  *
@@ -980,4 +969,4 @@ psa_status_t psa_crypto_local_output_alloc(uint8_t *output, size_t output_len,
  */
 psa_status_t psa_crypto_local_output_free(psa_crypto_local_output_t *local_output);
 
-#endif /* PSA_CRYPTO_CORE_H */
+#endif /* TF_PSA_CRYPTO_PSA_CRYPTO_CORE_H */

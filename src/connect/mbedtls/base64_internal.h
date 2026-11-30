@@ -8,10 +8,10 @@
  *  SPDX-License-Identifier: Apache-2.0 OR GPL-2.0-or-later
  */
 
-#ifndef MBEDTLS_BASE64_INTERNAL
-#define MBEDTLS_BASE64_INTERNAL
+#ifndef TF_PSA_CRYPTO_BASE64_INTERNAL_H
+#define TF_PSA_CRYPTO_BASE64_INTERNAL_H
 
-#include "common.h"
+#include "tf_psa_crypto_common.h"
 
 #if defined(MBEDTLS_TEST_HOOKS)
 
@@ -42,4 +42,4 @@ signed char mbedtls_ct_base64_dec_value(unsigned char c);
 
 #endif /* MBEDTLS_TEST_HOOKS */
 
-#endif /* MBEDTLS_BASE64_INTERNAL */
+#endif /* TF_PSA_CRYPTO_BASE64_INTERNAL_H */

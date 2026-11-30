@@ -66,13 +66,13 @@
  *  SPDX-License-Identifier: Apache-2.0 OR GPL-2.0-or-later
  */
 
-#ifndef MBEDTLS_BIGNUM_MOD_H
-#define MBEDTLS_BIGNUM_MOD_H
+#ifndef TF_PSA_CRYPTO_BIGNUM_MOD_H
+#define TF_PSA_CRYPTO_BIGNUM_MOD_H
 
-#include "common.h"
+#include "tf_psa_crypto_common.h"
 
 #if defined(MBEDTLS_BIGNUM_C)
-#include "mbedtls/bignum.h"
+#include "mbedtls/private/bignum.h"
 #endif
 
 /** How residues associated with a modulus are represented.
@@ -451,4 +451,4 @@ int mbedtls_mpi_mod_write(const mbedtls_mpi_mod_residue *r,
                           size_t buflen,
                           mbedtls_mpi_mod_ext_rep ext_rep);
 
-#endif /* MBEDTLS_BIGNUM_MOD_H */
+#endif /* TF_PSA_CRYPTO_BIGNUM_MOD_H */

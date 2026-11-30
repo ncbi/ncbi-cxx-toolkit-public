@@ -63,13 +63,13 @@
  *  SPDX-License-Identifier: Apache-2.0 OR GPL-2.0-or-later
  */
 
-#ifndef MBEDTLS_BIGNUM_MOD_RAW_H
-#define MBEDTLS_BIGNUM_MOD_RAW_H
+#ifndef TF_PSA_CRYPTO_BIGNUM_MOD_RAW_H
+#define TF_PSA_CRYPTO_BIGNUM_MOD_RAW_H
 
-#include "common.h"
+#include "tf_psa_crypto_common.h"
 
 #if defined(MBEDTLS_BIGNUM_C)
-#include "mbedtls/bignum.h"
+#include "mbedtls/private/bignum.h"
 #endif
 
 #include "bignum_mod.h"
@@ -413,4 +413,4 @@ void mbedtls_mpi_mod_raw_neg(mbedtls_mpi_uint *X,
                              const mbedtls_mpi_uint *A,
                              const mbedtls_mpi_mod_modulus *N);
 
-#endif /* MBEDTLS_BIGNUM_MOD_RAW_H */
+#endif /* TF_PSA_CRYPTO_BIGNUM_MOD_RAW_H */

@@ -86,8 +86,13 @@ try_local() {
         test -f "$d/include/lzo/lzo1.h"    &&  : ${LZO_PATH=$d}
         test -d "$d/include/mbedtls"       &&  : ${MBEDTLS_PATH=$d}
         test -d "$d/include/mimetic"       &&  : ${MIMETIC_PATH=$d}
-        test -d "$d/include/mongo"         &&  : ${MONGODB_PATH=$d}
-        test -d "$d/include/mongocxx"      &&  : ${MONGODB3_PATH=$d}
+        if test -d "$d/include/mongocxx"; then
+            if test -d "$d/include/mongocxx/v1"; then
+                : ${MONGODB_PATH=$d}
+            else
+                : ${MONGODB3_PATH=$d}
+            fi
+        fi
         test -f "$d/include/gsl/gsl"       &&  : ${MSGSL_PATH=$d}
         test -d "$d/include/muParser"      &&  : ${MUPARSER_PATH=$d}
         test -x "$d/bin/mysql-config"      &&  : ${MYSQL_PATH=$d}
@@ -298,11 +303,11 @@ case "$ncbi_platform" in
     *          ) : ${LZO_PATH=$NCBI/lzo-2.05} ;;
 esac
 
-: ${MBEDTLS_PATH=$NCBI/mbedtls-3.6.8}
+: ${MBEDTLS_PATH=$NCBI/mbedtls-4.1.2}
 
 : ${MIMETIC_PATH=$NCBI/mimetic-0.9.8-ncbi1}
 
-: ${MONGODB_PATH=$NCBI/mongodb-1.1.2}
+: ${MONGODB_PATH=$NCBI/mongodb-4.6.2}
 
 : ${MONGODB3_PATH=$NCBI/mongodb-3.11.0-ncbi1}
 

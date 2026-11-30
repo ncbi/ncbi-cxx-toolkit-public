@@ -13,22 +13,15 @@
  *  SPDX-License-Identifier: Apache-2.0 OR GPL-2.0-or-later
  */
 
-#ifndef PSA_CRYPTO_INVASIVE_H
-#define PSA_CRYPTO_INVASIVE_H
+#ifndef TF_PSA_CRYPTO_PSA_CRYPTO_INVASIVE_H
+#define TF_PSA_CRYPTO_PSA_CRYPTO_INVASIVE_H
 
-/*
- * Include the build-time configuration information header. Here, we do not
- * include `"mbedtls/build_info.h"` directly but `"psa/build_info.h"`, which
- * is basically just an alias to it. This is to ease the maintenance of the
- * TF-PSA-Crypto repository which has a different build system and
- * configuration.
- */
-#include "psa/build_info.h"
+#include "tf-psa-crypto/build_info.h"
 
 #include "psa/crypto.h"
-#include "common.h"
+#include "tf_psa_crypto_common.h"
 
-#include "mbedtls/entropy.h"
+#include "mbedtls/private/entropy.h"
 
 #if !defined(MBEDTLS_PSA_CRYPTO_EXTERNAL_RNG)
 /** \brief Configure entropy sources.
@@ -89,4 +82,4 @@ extern void (*psa_output_post_copy_hook)(const uint8_t *output, size_t output_le
 
 #endif /* MBEDTLS_TEST_HOOKS && MBEDTLS_PSA_CRYPTO_C */
 
-#endif /* PSA_CRYPTO_INVASIVE_H */
+#endif /* TF_PSA_CRYPTO_PSA_CRYPTO_INVASIVE_H */

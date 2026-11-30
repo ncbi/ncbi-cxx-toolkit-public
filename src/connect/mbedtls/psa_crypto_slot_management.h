@@ -6,12 +6,11 @@
  *  SPDX-License-Identifier: Apache-2.0 OR GPL-2.0-or-later
  */
 
-#ifndef PSA_CRYPTO_SLOT_MANAGEMENT_H
-#define PSA_CRYPTO_SLOT_MANAGEMENT_H
+#ifndef TF_PSA_CRYPTO_PSA_CRYPTO_SLOT_MANAGEMENT_H
+#define TF_PSA_CRYPTO_PSA_CRYPTO_SLOT_MANAGEMENT_H
 
 #include "psa/crypto.h"
 #include "psa_crypto_core.h"
-#include "psa_crypto_se.h"
 
 /** Range of volatile key identifiers.
  *
@@ -303,23 +302,6 @@ static inline int psa_key_lifetime_is_external(psa_key_lifetime_t lifetime)
            != PSA_KEY_LOCATION_LOCAL_STORAGE;
 }
 
-/** Validate a key's location.
- *
- * This function checks whether the key's attributes point to a location that
- * is known to the PSA Core, and returns the driver function table if the key
- * is to be found in an external location.
- *
- * \param[in] lifetime      The key lifetime attribute.
- * \param[out] p_drv        On success, when a key is located in external
- *                          storage, returns a pointer to the driver table
- *                          associated with the key's storage location.
- *
- * \retval #PSA_SUCCESS \emptydescription
- * \retval #PSA_ERROR_INVALID_ARGUMENT \emptydescription
- */
-psa_status_t psa_validate_key_location(psa_key_lifetime_t lifetime,
-                                       psa_se_drv_table_entry_t **p_drv);
-
 /** Validate the persistence of a key.
  *
  * \param[in] lifetime  The key lifetime attribute.
@@ -330,15 +312,19 @@ psa_status_t psa_validate_key_location(psa_key_lifetime_t lifetime,
  */
 psa_status_t psa_validate_key_persistence(psa_key_lifetime_t lifetime);
 
-/** Validate a key identifier.
+/** Test whether a key identifier belongs to the user key range.
  *
- * \param[in] key           The key identifier.
- * \param[in] vendor_ok     Non-zero to indicate that key identifiers in the
- *                          vendor range are allowed, volatile key identifiers
- *                          excepted \c 0 otherwise.
+ * \param key_id  Key identifier to test.
  *
- * \retval <> 0 if the key identifier is valid, 0 otherwise.
+ * \retval 1
+ *         The key identifier is a user key identifier.
+ * \retval 0
+ *         The key identifier is not a user key identifier.
  */
-int psa_is_valid_key_id(mbedtls_svc_key_id_t key, int vendor_ok);
+static inline int psa_key_id_is_user(psa_key_id_t key_id)
+{
+    return (key_id >= PSA_KEY_ID_USER_MIN) &&
+           (key_id <= PSA_KEY_ID_USER_MAX);
+}
 
-#endif /* PSA_CRYPTO_SLOT_MANAGEMENT_H */
+#endif /* TF_PSA_CRYPTO_PSA_CRYPTO_SLOT_MANAGEMENT_H */

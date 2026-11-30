@@ -11,13 +11,12 @@
  *  Copyright The Mbed TLS Contributors
  *  SPDX-License-Identifier: Apache-2.0 OR GPL-2.0-or-later
  */
-#ifndef MBEDTLS_AESCE_H
-#define MBEDTLS_AESCE_H
+#ifndef TF_PSA_CRYPTO_AESCE_H
+#define TF_PSA_CRYPTO_AESCE_H
 
-#include "mbedtls/build_info.h"
-#include "common.h"
+#include "tf_psa_crypto_common.h"
 
-#include "mbedtls/aes.h"
+#include "mbedtls/private/aes.h"
 
 
 #if defined(MBEDTLS_AESCE_C) \
@@ -140,4 +139,4 @@ int mbedtls_aesce_setkey_enc(unsigned char *rk,
 #endif /* MBEDTLS_AESCE_C && MBEDTLS_ARCH_IS_ARMV8_A && MBEDTLS_HAVE_NEON_INTRINSICS &&
           (MBEDTLS_COMPILER_IS_GCC || __clang__ || MSC_VER) */
 
-#endif /* MBEDTLS_AESCE_H */
+#endif /* TF_PSA_CRYPTO_AESCE_H */

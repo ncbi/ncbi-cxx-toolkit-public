@@ -11,10 +11,10 @@
  *  Copyright The Mbed TLS Contributors
  *  SPDX-License-Identifier: Apache-2.0 OR GPL-2.0-or-later
  */
-#ifndef MBEDTLS_MD_WRAP_H
-#define MBEDTLS_MD_WRAP_H
+#ifndef TF_PSA_CRYPTO_MD_WRAP_H
+#define TF_PSA_CRYPTO_MD_WRAP_H
 
-#include "mbedtls/build_info.h"
+#include "tf-psa-crypto/build_info.h"
 
 #include "mbedtls/md.h"
 
@@ -43,4 +43,4 @@ struct mbedtls_md_info_t {
 }
 #endif
 
-#endif /* MBEDTLS_MD_WRAP_H */
+#endif /* TF_PSA_CRYPTO_MD_WRAP_H */

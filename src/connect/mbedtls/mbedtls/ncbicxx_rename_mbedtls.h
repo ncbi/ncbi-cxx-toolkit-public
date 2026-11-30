@@ -1,6 +1,8 @@
 /*
- cd $NCBI/mbedtls-3.6.8/src/Debug64MT/library/CMakeFiles && \
- ls mbed*[^c].dir/?*.o | sort -t/ -k2 | \
+ cd $NCBI/mbedtls-4.1.2/src/Debug64MT && \
+ find * -name '*_static.dir' | \
+ while read d; do find ${d%_static.dir}.dir -name '*.o'; done | \
+ sed -e 's,[^/]*$,& &,' | sort -k2 | cut -d' ' -f1 | \
  while read x; do nm -g -arch all --defined-only $x 2>/dev/null | \
  grep -v '_self_test' | sed -ne '/ [A-TV-Z] /s/ _/ /p' | sort -k3 -u; done | \
  awk '/ / { s=substr($3, 1); print "#define", s " \\\n        " s "_ncbicxx_3_6_8" }'
@@ -17,28 +19,16 @@
         mbedtls_aes_crypt_ecb_ncbicxx_3_6_8
 #define mbedtls_aes_crypt_ofb \
         mbedtls_aes_crypt_ofb_ncbicxx_3_6_8
-#define mbedtls_aes_crypt_xts \
-        mbedtls_aes_crypt_xts_ncbicxx_3_6_8
 #define mbedtls_aes_free \
         mbedtls_aes_free_ncbicxx_3_6_8
+#define mbedtls_aes_get_implementation \
+        mbedtls_aes_get_implementation_ncbicxx_3_6_8
 #define mbedtls_aes_init \
         mbedtls_aes_init_ncbicxx_3_6_8
 #define mbedtls_aes_setkey_dec \
         mbedtls_aes_setkey_dec_ncbicxx_3_6_8
 #define mbedtls_aes_setkey_enc \
         mbedtls_aes_setkey_enc_ncbicxx_3_6_8
-#define mbedtls_aes_xts_free \
-        mbedtls_aes_xts_free_ncbicxx_3_6_8
-#define mbedtls_aes_xts_init \
-        mbedtls_aes_xts_init_ncbicxx_3_6_8
-#define mbedtls_aes_xts_setkey_dec \
-        mbedtls_aes_xts_setkey_dec_ncbicxx_3_6_8
-#define mbedtls_aes_xts_setkey_enc \
-        mbedtls_aes_xts_setkey_enc_ncbicxx_3_6_8
-#define mbedtls_internal_aes_decrypt \
-        mbedtls_internal_aes_decrypt_ncbicxx_3_6_8
-#define mbedtls_internal_aes_encrypt \
-        mbedtls_internal_aes_encrypt_ncbicxx_3_6_8
 #define mbedtls_aesce_crypt_ecb \
         mbedtls_aesce_crypt_ecb_ncbicxx_3_6_8
 #define mbedtls_aesce_gcm_mult \
@@ -75,8 +65,6 @@
         mbedtls_aria_setkey_enc_ncbicxx_3_6_8
 #define mbedtls_asn1_find_named_data \
         mbedtls_asn1_find_named_data_ncbicxx_3_6_8
-#define mbedtls_asn1_free_named_data \
-        mbedtls_asn1_free_named_data_ncbicxx_3_6_8
 #define mbedtls_asn1_free_named_data_list \
         mbedtls_asn1_free_named_data_list_ncbicxx_3_6_8
 #define mbedtls_asn1_free_named_data_list_shallow \
@@ -95,10 +83,10 @@
         mbedtls_asn1_get_enum_ncbicxx_3_6_8
 #define mbedtls_asn1_get_int \
         mbedtls_asn1_get_int_ncbicxx_3_6_8
+#define mbedtls_asn1_get_integer \
+        mbedtls_asn1_get_integer_ncbicxx_3_6_8
 #define mbedtls_asn1_get_len \
         mbedtls_asn1_get_len_ncbicxx_3_6_8
-#define mbedtls_asn1_get_mpi \
-        mbedtls_asn1_get_mpi_ncbicxx_3_6_8
 #define mbedtls_asn1_get_sequence_of \
         mbedtls_asn1_get_sequence_of_ncbicxx_3_6_8
 #define mbedtls_asn1_get_tag \
@@ -123,10 +111,10 @@
         mbedtls_asn1_write_ia5_string_ncbicxx_3_6_8
 #define mbedtls_asn1_write_int \
         mbedtls_asn1_write_int_ncbicxx_3_6_8
+#define mbedtls_asn1_write_integer \
+        mbedtls_asn1_write_integer_ncbicxx_3_6_8
 #define mbedtls_asn1_write_len \
         mbedtls_asn1_write_len_ncbicxx_3_6_8
-#define mbedtls_asn1_write_mpi \
-        mbedtls_asn1_write_mpi_ncbicxx_3_6_8
 #define mbedtls_asn1_write_named_bitstring \
         mbedtls_asn1_write_named_bitstring_ncbicxx_3_6_8
 #define mbedtls_asn1_write_null \
@@ -149,6 +137,10 @@
         mbedtls_base64_decode_ncbicxx_3_6_8
 #define mbedtls_base64_encode \
         mbedtls_base64_encode_ncbicxx_3_6_8
+#define mbedtls_asn1_get_mpi \
+        mbedtls_asn1_get_mpi_ncbicxx_3_6_8
+#define mbedtls_asn1_write_mpi \
+        mbedtls_asn1_write_mpi_ncbicxx_3_6_8
 #define mbedtls_mpi_add_abs \
         mbedtls_mpi_add_abs_ncbicxx_3_6_8
 #define mbedtls_mpi_add_int \
@@ -367,6 +359,8 @@
         mbedtls_chacha20_starts_ncbicxx_3_6_8
 #define mbedtls_chacha20_update \
         mbedtls_chacha20_update_ncbicxx_3_6_8
+#define mbedtls_chacha20_update \
+        mbedtls_chacha20_update_ncbicxx_3_6_8
 #define mbedtls_chachapoly_auth_decrypt \
         mbedtls_chachapoly_auth_decrypt_ncbicxx_3_6_8
 #define mbedtls_chachapoly_encrypt_and_tag \
@@ -485,108 +479,14 @@
         mbedtls_debug_print_buf_ncbicxx_3_6_8
 #define mbedtls_debug_print_crt \
         mbedtls_debug_print_crt_ncbicxx_3_6_8
-#define mbedtls_debug_print_ecp \
-        mbedtls_debug_print_ecp_ncbicxx_3_6_8
-#define mbedtls_debug_print_mpi \
-        mbedtls_debug_print_mpi_ncbicxx_3_6_8
 #define mbedtls_debug_print_msg \
         mbedtls_debug_print_msg_ncbicxx_3_6_8
 #define mbedtls_debug_print_ret \
         mbedtls_debug_print_ret_ncbicxx_3_6_8
-#define mbedtls_debug_printf_ecdh \
-        mbedtls_debug_printf_ecdh_ncbicxx_3_6_8
 #define mbedtls_debug_set_threshold \
         mbedtls_debug_set_threshold_ncbicxx_3_6_8
 #define mbedtls_debug_snprintf \
         mbedtls_debug_snprintf_ncbicxx_3_6_8
-#define mbedtls_des3_crypt_cbc \
-        mbedtls_des3_crypt_cbc_ncbicxx_3_6_8
-#define mbedtls_des3_crypt_ecb \
-        mbedtls_des3_crypt_ecb_ncbicxx_3_6_8
-#define mbedtls_des3_free \
-        mbedtls_des3_free_ncbicxx_3_6_8
-#define mbedtls_des3_init \
-        mbedtls_des3_init_ncbicxx_3_6_8
-#define mbedtls_des3_set2key_dec \
-        mbedtls_des3_set2key_dec_ncbicxx_3_6_8
-#define mbedtls_des3_set2key_enc \
-        mbedtls_des3_set2key_enc_ncbicxx_3_6_8
-#define mbedtls_des3_set3key_dec \
-        mbedtls_des3_set3key_dec_ncbicxx_3_6_8
-#define mbedtls_des3_set3key_enc \
-        mbedtls_des3_set3key_enc_ncbicxx_3_6_8
-#define mbedtls_des_crypt_cbc \
-        mbedtls_des_crypt_cbc_ncbicxx_3_6_8
-#define mbedtls_des_crypt_ecb \
-        mbedtls_des_crypt_ecb_ncbicxx_3_6_8
-#define mbedtls_des_free \
-        mbedtls_des_free_ncbicxx_3_6_8
-#define mbedtls_des_init \
-        mbedtls_des_init_ncbicxx_3_6_8
-#define mbedtls_des_key_check_key_parity \
-        mbedtls_des_key_check_key_parity_ncbicxx_3_6_8
-#define mbedtls_des_key_check_weak \
-        mbedtls_des_key_check_weak_ncbicxx_3_6_8
-#define mbedtls_des_key_set_parity \
-        mbedtls_des_key_set_parity_ncbicxx_3_6_8
-#define mbedtls_des_setkey \
-        mbedtls_des_setkey_ncbicxx_3_6_8
-#define mbedtls_des_setkey_dec \
-        mbedtls_des_setkey_dec_ncbicxx_3_6_8
-#define mbedtls_des_setkey_enc \
-        mbedtls_des_setkey_enc_ncbicxx_3_6_8
-#define mbedtls_dhm_calc_secret \
-        mbedtls_dhm_calc_secret_ncbicxx_3_6_8
-#define mbedtls_dhm_free \
-        mbedtls_dhm_free_ncbicxx_3_6_8
-#define mbedtls_dhm_get_bitlen \
-        mbedtls_dhm_get_bitlen_ncbicxx_3_6_8
-#define mbedtls_dhm_get_len \
-        mbedtls_dhm_get_len_ncbicxx_3_6_8
-#define mbedtls_dhm_get_value \
-        mbedtls_dhm_get_value_ncbicxx_3_6_8
-#define mbedtls_dhm_init \
-        mbedtls_dhm_init_ncbicxx_3_6_8
-#define mbedtls_dhm_make_params \
-        mbedtls_dhm_make_params_ncbicxx_3_6_8
-#define mbedtls_dhm_make_public \
-        mbedtls_dhm_make_public_ncbicxx_3_6_8
-#define mbedtls_dhm_parse_dhm \
-        mbedtls_dhm_parse_dhm_ncbicxx_3_6_8
-#define mbedtls_dhm_parse_dhmfile \
-        mbedtls_dhm_parse_dhmfile_ncbicxx_3_6_8
-#define mbedtls_dhm_read_params \
-        mbedtls_dhm_read_params_ncbicxx_3_6_8
-#define mbedtls_dhm_read_public \
-        mbedtls_dhm_read_public_ncbicxx_3_6_8
-#define mbedtls_dhm_set_group \
-        mbedtls_dhm_set_group_ncbicxx_3_6_8
-#define mbedtls_ecdh_calc_secret \
-        mbedtls_ecdh_calc_secret_ncbicxx_3_6_8
-#define mbedtls_ecdh_can_do \
-        mbedtls_ecdh_can_do_ncbicxx_3_6_8
-#define mbedtls_ecdh_compute_shared \
-        mbedtls_ecdh_compute_shared_ncbicxx_3_6_8
-#define mbedtls_ecdh_free \
-        mbedtls_ecdh_free_ncbicxx_3_6_8
-#define mbedtls_ecdh_gen_public \
-        mbedtls_ecdh_gen_public_ncbicxx_3_6_8
-#define mbedtls_ecdh_get_grp_id \
-        mbedtls_ecdh_get_grp_id_ncbicxx_3_6_8
-#define mbedtls_ecdh_get_params \
-        mbedtls_ecdh_get_params_ncbicxx_3_6_8
-#define mbedtls_ecdh_init \
-        mbedtls_ecdh_init_ncbicxx_3_6_8
-#define mbedtls_ecdh_make_params \
-        mbedtls_ecdh_make_params_ncbicxx_3_6_8
-#define mbedtls_ecdh_make_public \
-        mbedtls_ecdh_make_public_ncbicxx_3_6_8
-#define mbedtls_ecdh_read_params \
-        mbedtls_ecdh_read_params_ncbicxx_3_6_8
-#define mbedtls_ecdh_read_public \
-        mbedtls_ecdh_read_public_ncbicxx_3_6_8
-#define mbedtls_ecdh_setup \
-        mbedtls_ecdh_setup_ncbicxx_3_6_8
 #define mbedtls_ecdsa_can_do \
         mbedtls_ecdsa_can_do_ncbicxx_3_6_8
 #define mbedtls_ecdsa_free \
@@ -721,8 +621,6 @@
         mbedtls_ecp_tls_write_group_ncbicxx_3_6_8
 #define mbedtls_ecp_tls_write_point \
         mbedtls_ecp_tls_write_point_ncbicxx_3_6_8
-#define mbedtls_ecp_write_key \
-        mbedtls_ecp_write_key_ncbicxx_3_6_8
 #define mbedtls_ecp_write_key_ext \
         mbedtls_ecp_write_key_ext_ncbicxx_3_6_8
 #define mbedtls_ecp_write_public_key \
@@ -745,14 +643,8 @@
         mbedtls_entropy_update_seed_file_ncbicxx_3_6_8
 #define mbedtls_entropy_write_seed_file \
         mbedtls_entropy_write_seed_file_ncbicxx_3_6_8
-#define mbedtls_platform_dev_random \
-        mbedtls_platform_dev_random_ncbicxx_3_6_8
-#define mbedtls_platform_entropy_poll \
-        mbedtls_platform_entropy_poll_ncbicxx_3_6_8
-#define mbedtls_high_level_strerr \
-        mbedtls_high_level_strerr_ncbicxx_3_6_8
-#define mbedtls_low_level_strerr \
-        mbedtls_low_level_strerr_ncbicxx_3_6_8
+#define mbedtls_entropy_poll_platform \
+        mbedtls_entropy_poll_platform_ncbicxx_3_6_8
 #define mbedtls_strerror \
         mbedtls_strerror_ncbicxx_3_6_8
 #define mbedtls_gcm_auth_decrypt \
@@ -773,12 +665,6 @@
         mbedtls_gcm_update_ncbicxx_3_6_8
 #define mbedtls_gcm_update_ad \
         mbedtls_gcm_update_ad_ncbicxx_3_6_8
-#define mbedtls_hkdf \
-        mbedtls_hkdf_ncbicxx_3_6_8
-#define mbedtls_hkdf_expand \
-        mbedtls_hkdf_expand_ncbicxx_3_6_8
-#define mbedtls_hkdf_extract \
-        mbedtls_hkdf_extract_ncbicxx_3_6_8
 #define mbedtls_hmac_drbg_free \
         mbedtls_hmac_drbg_free_ncbicxx_3_6_8
 #define mbedtls_hmac_drbg_init \
@@ -817,8 +703,6 @@
         mbedtls_lmots_public_init_ncbicxx_3_6_8
 #define mbedtls_lmots_verify \
         mbedtls_lmots_verify_ncbicxx_3_6_8
-#define mbedtls_lms_error_from_psa \
-        mbedtls_lms_error_from_psa_ncbicxx_3_6_8
 #define mbedtls_lms_export_public_key \
         mbedtls_lms_export_public_key_ncbicxx_3_6_8
 #define mbedtls_lms_import_public_key \
@@ -853,6 +737,8 @@
         mbedtls_md_hmac_finish_ncbicxx_3_6_8
 #define mbedtls_md_hmac_reset \
         mbedtls_md_hmac_reset_ncbicxx_3_6_8
+#define mbedtls_md_hmac_setup \
+        mbedtls_md_hmac_setup_ncbicxx_3_6_8
 #define mbedtls_md_hmac_starts \
         mbedtls_md_hmac_starts_ncbicxx_3_6_8
 #define mbedtls_md_hmac_update \
@@ -873,8 +759,6 @@
         mbedtls_md_starts_ncbicxx_3_6_8
 #define mbedtls_md_update \
         mbedtls_md_update_ncbicxx_3_6_8
-#define mbedtls_internal_md5_process \
-        mbedtls_internal_md5_process_ncbicxx_3_6_8
 #define mbedtls_md5 \
         mbedtls_md5_ncbicxx_3_6_8
 #define mbedtls_md5_clone \
@@ -927,36 +811,18 @@
         mbedtls_net_set_nonblock_ncbicxx_3_6_8
 #define mbedtls_net_usleep \
         mbedtls_net_usleep_ncbicxx_3_6_8
-#define mbedtls_nist_kw_free \
-        mbedtls_nist_kw_free_ncbicxx_3_6_8
-#define mbedtls_nist_kw_init \
-        mbedtls_nist_kw_init_ncbicxx_3_6_8
-#define mbedtls_nist_kw_setkey \
-        mbedtls_nist_kw_setkey_ncbicxx_3_6_8
 #define mbedtls_nist_kw_unwrap \
         mbedtls_nist_kw_unwrap_ncbicxx_3_6_8
 #define mbedtls_nist_kw_wrap \
         mbedtls_nist_kw_wrap_ncbicxx_3_6_8
-#define mbedtls_oid_from_numeric_string \
-        mbedtls_oid_from_numeric_string_ncbicxx_3_6_8
-#define mbedtls_oid_get_attr_short_name \
-        mbedtls_oid_get_attr_short_name_ncbicxx_3_6_8
-#define mbedtls_oid_get_certificate_policies \
-        mbedtls_oid_get_certificate_policies_ncbicxx_3_6_8
 #define mbedtls_oid_get_cipher_alg \
         mbedtls_oid_get_cipher_alg_ncbicxx_3_6_8
 #define mbedtls_oid_get_ec_grp \
         mbedtls_oid_get_ec_grp_ncbicxx_3_6_8
 #define mbedtls_oid_get_ec_grp_algid \
         mbedtls_oid_get_ec_grp_algid_ncbicxx_3_6_8
-#define mbedtls_oid_get_extended_key_usage \
-        mbedtls_oid_get_extended_key_usage_ncbicxx_3_6_8
-#define mbedtls_oid_get_md_alg \
-        mbedtls_oid_get_md_alg_ncbicxx_3_6_8
 #define mbedtls_oid_get_md_hmac \
         mbedtls_oid_get_md_hmac_ncbicxx_3_6_8
-#define mbedtls_oid_get_numeric_string \
-        mbedtls_oid_get_numeric_string_ncbicxx_3_6_8
 #define mbedtls_oid_get_oid_by_ec_grp \
         mbedtls_oid_get_oid_by_ec_grp_ncbicxx_3_6_8
 #define mbedtls_oid_get_oid_by_ec_grp_algid \
@@ -965,18 +831,8 @@
         mbedtls_oid_get_oid_by_md_ncbicxx_3_6_8
 #define mbedtls_oid_get_oid_by_pk_alg \
         mbedtls_oid_get_oid_by_pk_alg_ncbicxx_3_6_8
-#define mbedtls_oid_get_oid_by_sig_alg \
-        mbedtls_oid_get_oid_by_sig_alg_ncbicxx_3_6_8
 #define mbedtls_oid_get_pk_alg \
         mbedtls_oid_get_pk_alg_ncbicxx_3_6_8
-#define mbedtls_oid_get_pkcs12_pbe_alg \
-        mbedtls_oid_get_pkcs12_pbe_alg_ncbicxx_3_6_8
-#define mbedtls_oid_get_sig_alg \
-        mbedtls_oid_get_sig_alg_ncbicxx_3_6_8
-#define mbedtls_oid_get_sig_alg_desc \
-        mbedtls_oid_get_sig_alg_desc_ncbicxx_3_6_8
-#define mbedtls_oid_get_x509_ext_type \
-        mbedtls_oid_get_x509_ext_type_ncbicxx_3_6_8
 #define mbedtls_pem_free \
         mbedtls_pem_free_ncbicxx_3_6_8
 #define mbedtls_pem_init \
@@ -987,24 +843,22 @@
         mbedtls_pem_write_buffer_ncbicxx_3_6_8
 #define mbedtls_pk_can_do \
         mbedtls_pk_can_do_ncbicxx_3_6_8
+#define mbedtls_pk_can_do_ext \
+        mbedtls_pk_can_do_ext_ncbicxx_3_6_8
+#define mbedtls_pk_can_do_psa \
+        mbedtls_pk_can_do_psa_ncbicxx_3_6_8
 #define mbedtls_pk_check_pair \
         mbedtls_pk_check_pair_ncbicxx_3_6_8
 #define mbedtls_pk_copy_from_psa \
         mbedtls_pk_copy_from_psa_ncbicxx_3_6_8
 #define mbedtls_pk_copy_public_from_psa \
         mbedtls_pk_copy_public_from_psa_ncbicxx_3_6_8
-#define mbedtls_pk_debug \
-        mbedtls_pk_debug_ncbicxx_3_6_8
-#define mbedtls_pk_decrypt \
-        mbedtls_pk_decrypt_ncbicxx_3_6_8
-#define mbedtls_pk_encrypt \
-        mbedtls_pk_encrypt_ncbicxx_3_6_8
 #define mbedtls_pk_free \
         mbedtls_pk_free_ncbicxx_3_6_8
 #define mbedtls_pk_get_bitlen \
         mbedtls_pk_get_bitlen_ncbicxx_3_6_8
-#define mbedtls_pk_get_name \
-        mbedtls_pk_get_name_ncbicxx_3_6_8
+#define mbedtls_pk_get_key_type \
+        mbedtls_pk_get_key_type_ncbicxx_3_6_8
 #define mbedtls_pk_get_psa_attributes \
         mbedtls_pk_get_psa_attributes_ncbicxx_3_6_8
 #define mbedtls_pk_get_type \
@@ -1015,10 +869,10 @@
         mbedtls_pk_info_from_type_ncbicxx_3_6_8
 #define mbedtls_pk_init \
         mbedtls_pk_init_ncbicxx_3_6_8
+#define mbedtls_pk_set_pubkey_from_prv \
+        mbedtls_pk_set_pubkey_from_prv_ncbicxx_3_6_8
 #define mbedtls_pk_setup \
         mbedtls_pk_setup_ncbicxx_3_6_8
-#define mbedtls_pk_setup_rsa_alt \
-        mbedtls_pk_setup_rsa_alt_ncbicxx_3_6_8
 #define mbedtls_pk_sign \
         mbedtls_pk_sign_ncbicxx_3_6_8
 #define mbedtls_pk_sign_ext \
@@ -1031,36 +885,34 @@
         mbedtls_pk_verify_ext_ncbicxx_3_6_8
 #define mbedtls_pk_verify_restartable \
         mbedtls_pk_verify_restartable_ncbicxx_3_6_8
+#define mbedtls_pk_wrap_psa \
+        mbedtls_pk_wrap_psa_ncbicxx_3_6_8
 #define mbedtls_pk_ecc_set_group \
         mbedtls_pk_ecc_set_group_ncbicxx_3_6_8
 #define mbedtls_pk_ecc_set_key \
         mbedtls_pk_ecc_set_key_ncbicxx_3_6_8
 #define mbedtls_pk_ecc_set_pubkey \
         mbedtls_pk_ecc_set_pubkey_ncbicxx_3_6_8
-#define mbedtls_pk_ecc_set_pubkey_from_prv \
-        mbedtls_pk_ecc_set_pubkey_from_prv_ncbicxx_3_6_8
+#define mbedtls_pk_rsa_set_key \
+        mbedtls_pk_rsa_set_key_ncbicxx_3_6_8
+#define mbedtls_pk_rsa_set_pubkey \
+        mbedtls_pk_rsa_set_pubkey_ncbicxx_3_6_8
 #define mbedtls_ecdsa_info \
         mbedtls_ecdsa_info_ncbicxx_3_6_8
+#define mbedtls_ecdsa_opaque_info \
+        mbedtls_ecdsa_opaque_info_ncbicxx_3_6_8
 #define mbedtls_eckey_info \
         mbedtls_eckey_info_ncbicxx_3_6_8
 #define mbedtls_eckeydh_info \
         mbedtls_eckeydh_info_ncbicxx_3_6_8
-#define mbedtls_rsa_alt_info \
-        mbedtls_rsa_alt_info_ncbicxx_3_6_8
+#define mbedtls_pk_psa_rsa_sign_ext \
+        mbedtls_pk_psa_rsa_sign_ext_ncbicxx_3_6_8
 #define mbedtls_rsa_info \
         mbedtls_rsa_info_ncbicxx_3_6_8
-#define mbedtls_pkcs12_derivation \
-        mbedtls_pkcs12_derivation_ncbicxx_3_6_8
-#define mbedtls_pkcs12_pbe \
-        mbedtls_pkcs12_pbe_ncbicxx_3_6_8
-#define mbedtls_pkcs12_pbe_ext \
-        mbedtls_pkcs12_pbe_ext_ncbicxx_3_6_8
-#define mbedtls_pkcs5_pbes2 \
-        mbedtls_pkcs5_pbes2_ncbicxx_3_6_8
+#define mbedtls_rsa_opaque_info \
+        mbedtls_rsa_opaque_info_ncbicxx_3_6_8
 #define mbedtls_pkcs5_pbes2_ext \
         mbedtls_pkcs5_pbes2_ext_ncbicxx_3_6_8
-#define mbedtls_pkcs5_pbkdf2_hmac \
-        mbedtls_pkcs5_pbkdf2_hmac_ncbicxx_3_6_8
 #define mbedtls_pkcs5_pbkdf2_hmac_ext \
         mbedtls_pkcs5_pbkdf2_hmac_ext_ncbicxx_3_6_8
 #define mbedtls_pkcs7_free \
@@ -1095,12 +947,18 @@
         mbedtls_pk_write_pubkey_der_ncbicxx_3_6_8
 #define mbedtls_pk_write_pubkey_pem \
         mbedtls_pk_write_pubkey_pem_ncbicxx_3_6_8
+#define mbedtls_pk_write_pubkey_psa \
+        mbedtls_pk_write_pubkey_psa_ncbicxx_3_6_8
 #define mbedtls_platform_setup \
         mbedtls_platform_setup_ncbicxx_3_6_8
 #define mbedtls_platform_teardown \
         mbedtls_platform_teardown_ncbicxx_3_6_8
 #define mbedtls_ms_time \
         mbedtls_ms_time_ncbicxx_3_6_8
+#define mbedtls_platform_dev_random \
+        mbedtls_platform_dev_random_ncbicxx_3_6_8
+#define mbedtls_platform_get_entropy \
+        mbedtls_platform_get_entropy_ncbicxx_3_6_8
 #define mbedtls_platform_gmtime_r \
         mbedtls_platform_gmtime_r_ncbicxx_3_6_8
 #define mbedtls_platform_zeroize \
@@ -1173,8 +1031,6 @@
         psa_asymmetric_decrypt_ncbicxx_3_6_8
 #define psa_asymmetric_encrypt \
         psa_asymmetric_encrypt_ncbicxx_3_6_8
-#define psa_can_do_cipher \
-        psa_can_do_cipher_ncbicxx_3_6_8
 #define psa_can_do_hash \
         psa_can_do_hash_ncbicxx_3_6_8
 #define psa_cipher_abort \
@@ -1235,14 +1091,28 @@
         psa_export_public_key_ncbicxx_3_6_8
 #define psa_export_public_key_internal \
         psa_export_public_key_internal_ncbicxx_3_6_8
+#define psa_export_public_key_iop_abort \
+        psa_export_public_key_iop_abort_ncbicxx_3_6_8
+#define psa_export_public_key_iop_complete \
+        psa_export_public_key_iop_complete_ncbicxx_3_6_8
+#define psa_export_public_key_iop_get_num_ops \
+        psa_export_public_key_iop_get_num_ops_ncbicxx_3_6_8
+#define psa_export_public_key_iop_setup \
+        psa_export_public_key_iop_setup_ncbicxx_3_6_8
 #define psa_generate_key \
         psa_generate_key_ncbicxx_3_6_8
 #define psa_generate_key_custom \
         psa_generate_key_custom_ncbicxx_3_6_8
-#define psa_generate_key_ext \
-        psa_generate_key_ext_ncbicxx_3_6_8
 #define psa_generate_key_internal \
         psa_generate_key_internal_ncbicxx_3_6_8
+#define psa_generate_key_iop_abort \
+        psa_generate_key_iop_abort_ncbicxx_3_6_8
+#define psa_generate_key_iop_complete \
+        psa_generate_key_iop_complete_ncbicxx_3_6_8
+#define psa_generate_key_iop_get_num_ops \
+        psa_generate_key_iop_get_num_ops_ncbicxx_3_6_8
+#define psa_generate_key_iop_setup \
+        psa_generate_key_iop_setup_ncbicxx_3_6_8
 #define psa_generate_random \
         psa_generate_random_ncbicxx_3_6_8
 #define psa_get_key_attributes \
@@ -1271,6 +1141,18 @@
         psa_interruptible_get_max_ops_ncbicxx_3_6_8
 #define psa_interruptible_set_max_ops \
         psa_interruptible_set_max_ops_ncbicxx_3_6_8
+#define psa_is_ready_for_cipher \
+        psa_is_ready_for_cipher_ncbicxx_3_6_8
+#define psa_key_agreement \
+        psa_key_agreement_ncbicxx_3_6_8
+#define psa_key_agreement_iop_abort \
+        psa_key_agreement_iop_abort_ncbicxx_3_6_8
+#define psa_key_agreement_iop_complete \
+        psa_key_agreement_iop_complete_ncbicxx_3_6_8
+#define psa_key_agreement_iop_get_num_ops \
+        psa_key_agreement_iop_get_num_ops_ncbicxx_3_6_8
+#define psa_key_agreement_iop_setup \
+        psa_key_agreement_iop_setup_ncbicxx_3_6_8
 #define psa_key_agreement_raw_builtin \
         psa_key_agreement_raw_builtin_ncbicxx_3_6_8
 #define psa_key_derivation_abort \
@@ -1291,12 +1173,14 @@
         psa_key_derivation_output_key_ncbicxx_3_6_8
 #define psa_key_derivation_output_key_custom \
         psa_key_derivation_output_key_custom_ncbicxx_3_6_8
-#define psa_key_derivation_output_key_ext \
-        psa_key_derivation_output_key_ext_ncbicxx_3_6_8
 #define psa_key_derivation_set_capacity \
         psa_key_derivation_set_capacity_ncbicxx_3_6_8
 #define psa_key_derivation_setup \
         psa_key_derivation_setup_ncbicxx_3_6_8
+#define psa_key_derivation_verify_bytes \
+        psa_key_derivation_verify_bytes_ncbicxx_3_6_8
+#define psa_key_derivation_verify_key \
+        psa_key_derivation_verify_key_ncbicxx_3_6_8
 #define psa_mac_abort \
         psa_mac_abort_ncbicxx_3_6_8
 #define psa_mac_compute \
@@ -1315,14 +1199,14 @@
         psa_mac_verify_setup_ncbicxx_3_6_8
 #define psa_pake_abort \
         psa_pake_abort_ncbicxx_3_6_8
-#define psa_pake_get_implicit_key \
-        psa_pake_get_implicit_key_ncbicxx_3_6_8
+#define psa_pake_get_shared_key \
+        psa_pake_get_shared_key_ncbicxx_3_6_8
 #define psa_pake_input \
         psa_pake_input_ncbicxx_3_6_8
 #define psa_pake_output \
         psa_pake_output_ncbicxx_3_6_8
-#define psa_pake_set_password_key \
-        psa_pake_set_password_key_ncbicxx_3_6_8
+#define psa_pake_set_context \
+        psa_pake_set_context_ncbicxx_3_6_8
 #define psa_pake_set_peer \
         psa_pake_set_peer_ncbicxx_3_6_8
 #define psa_pake_set_role \
@@ -1377,6 +1261,16 @@
         psa_verify_message_builtin_ncbicxx_3_6_8
 #define psa_wipe_key_slot \
         psa_wipe_key_slot_ncbicxx_3_6_8
+#define psa_xof_abort \
+        psa_xof_abort_ncbicxx_3_6_8
+#define psa_xof_output \
+        psa_xof_output_ncbicxx_3_6_8
+#define psa_xof_set_context \
+        psa_xof_set_context_ncbicxx_3_6_8
+#define psa_xof_setup \
+        psa_xof_setup_ncbicxx_3_6_8
+#define psa_xof_update \
+        psa_xof_update_ncbicxx_3_6_8
 #define mbedtls_psa_aead_abort \
         mbedtls_psa_aead_abort_ncbicxx_3_6_8
 #define mbedtls_psa_aead_decrypt \
@@ -1515,18 +1409,12 @@
         mbedtls_psa_rsa_verify_hash_ncbicxx_3_6_8
 #define mbedtls_psa_get_stats \
         mbedtls_psa_get_stats_ncbicxx_3_6_8
-#define psa_close_key \
-        psa_close_key_ncbicxx_3_6_8
 #define psa_free_key_slot \
         psa_free_key_slot_ncbicxx_3_6_8
 #define psa_get_and_lock_key_slot \
         psa_get_and_lock_key_slot_ncbicxx_3_6_8
 #define psa_initialize_key_slots \
         psa_initialize_key_slots_ncbicxx_3_6_8
-#define psa_is_valid_key_id \
-        psa_is_valid_key_id_ncbicxx_3_6_8
-#define psa_open_key \
-        psa_open_key_ncbicxx_3_6_8
 #define psa_purge_key \
         psa_purge_key_ncbicxx_3_6_8
 #define psa_reserve_free_key_slot \
@@ -1535,8 +1423,6 @@
         psa_unregister_read_ncbicxx_3_6_8
 #define psa_unregister_read_under_mutex \
         psa_unregister_read_under_mutex_ncbicxx_3_6_8
-#define psa_validate_key_location \
-        psa_validate_key_location_ncbicxx_3_6_8
 #define psa_validate_key_persistence \
         psa_validate_key_persistence_ncbicxx_3_6_8
 #define psa_wipe_all_key_slots \
@@ -1555,6 +1441,16 @@
         psa_parse_key_data_from_storage_ncbicxx_3_6_8
 #define psa_save_persistent_key \
         psa_save_persistent_key_ncbicxx_3_6_8
+#define mbedtls_psa_xof_abort \
+        mbedtls_psa_xof_abort_ncbicxx_3_6_8
+#define mbedtls_psa_xof_output \
+        mbedtls_psa_xof_output_ncbicxx_3_6_8
+#define mbedtls_psa_xof_set_context \
+        mbedtls_psa_xof_set_context_ncbicxx_3_6_8
+#define mbedtls_psa_xof_setup \
+        mbedtls_psa_xof_setup_ncbicxx_3_6_8
+#define mbedtls_psa_xof_update \
+        mbedtls_psa_xof_update_ncbicxx_3_6_8
 #define psa_its_get \
         psa_its_get_ncbicxx_3_6_8
 #define psa_its_get_info \
@@ -1563,16 +1459,16 @@
         psa_its_remove_ncbicxx_3_6_8
 #define psa_its_set \
         psa_its_set_ncbicxx_3_6_8
-#define mbedtls_ecc_group_from_psa \
-        mbedtls_ecc_group_from_psa_ncbicxx_3_6_8
-#define mbedtls_ecc_group_to_psa \
-        mbedtls_ecc_group_to_psa_ncbicxx_3_6_8
 #define mbedtls_ecdsa_der_to_raw \
         mbedtls_ecdsa_der_to_raw_ncbicxx_3_6_8
 #define mbedtls_ecdsa_raw_to_der \
         mbedtls_ecdsa_raw_to_der_ncbicxx_3_6_8
 #define mbedtls_psa_get_random \
         mbedtls_psa_get_random_ncbicxx_3_6_8
+#define mbedtls_ecc_group_from_psa \
+        mbedtls_ecc_group_from_psa_ncbicxx_3_6_8
+#define mbedtls_ecc_group_to_psa \
+        mbedtls_ecc_group_to_psa_ncbicxx_3_6_8
 #define psa_generic_status_to_mbedtls \
         psa_generic_status_to_mbedtls_ncbicxx_3_6_8
 #define psa_pk_status_to_mbedtls \
@@ -1583,12 +1479,10 @@
         psa_to_lms_errors_ncbicxx_3_6_8
 #define psa_to_md_errors \
         psa_to_md_errors_ncbicxx_3_6_8
+#define psa_to_pk_ecdsa_errors \
+        psa_to_pk_ecdsa_errors_ncbicxx_3_6_8
 #define psa_to_pk_rsa_errors \
         psa_to_pk_rsa_errors_ncbicxx_3_6_8
-#define psa_to_ssl_errors \
-        psa_to_ssl_errors_ncbicxx_3_6_8
-#define mbedtls_internal_ripemd160_process \
-        mbedtls_internal_ripemd160_process_ncbicxx_3_6_8
 #define mbedtls_ripemd160 \
         mbedtls_ripemd160_ncbicxx_3_6_8
 #define mbedtls_ripemd160_clone \
@@ -1609,18 +1503,8 @@
         mbedtls_rsa_check_pub_priv_ncbicxx_3_6_8
 #define mbedtls_rsa_check_pubkey \
         mbedtls_rsa_check_pubkey_ncbicxx_3_6_8
-#define mbedtls_rsa_complete \
-        mbedtls_rsa_complete_ncbicxx_3_6_8
 #define mbedtls_rsa_copy \
         mbedtls_rsa_copy_ncbicxx_3_6_8
-#define mbedtls_rsa_decrypt_decompose_ret \
-        mbedtls_rsa_decrypt_decompose_ret_ncbicxx_3_6_8
-#define mbedtls_rsa_export \
-        mbedtls_rsa_export_ncbicxx_3_6_8
-#define mbedtls_rsa_export_crt \
-        mbedtls_rsa_export_crt_ncbicxx_3_6_8
-#define mbedtls_rsa_export_raw \
-        mbedtls_rsa_export_raw_ncbicxx_3_6_8
 #define mbedtls_rsa_free \
         mbedtls_rsa_free_ncbicxx_3_6_8
 #define mbedtls_rsa_gen_key \
@@ -1633,10 +1517,6 @@
         mbedtls_rsa_get_md_alg_ncbicxx_3_6_8
 #define mbedtls_rsa_get_padding_mode \
         mbedtls_rsa_get_padding_mode_ncbicxx_3_6_8
-#define mbedtls_rsa_import \
-        mbedtls_rsa_import_ncbicxx_3_6_8
-#define mbedtls_rsa_import_raw \
-        mbedtls_rsa_import_raw_ncbicxx_3_6_8
 #define mbedtls_rsa_init \
         mbedtls_rsa_init_ncbicxx_3_6_8
 #define mbedtls_rsa_parse_key \
@@ -1661,20 +1541,18 @@
         mbedtls_rsa_rsaes_oaep_encrypt_ncbicxx_3_6_8
 #define mbedtls_rsa_rsaes_pkcs1_v15_decrypt \
         mbedtls_rsa_rsaes_pkcs1_v15_decrypt_ncbicxx_3_6_8
+#define mbedtls_rsa_rsaes_pkcs1_v15_decrypt_ext \
+        mbedtls_rsa_rsaes_pkcs1_v15_decrypt_ext_ncbicxx_3_6_8
 #define mbedtls_rsa_rsaes_pkcs1_v15_encrypt \
         mbedtls_rsa_rsaes_pkcs1_v15_encrypt_ncbicxx_3_6_8
 #define mbedtls_rsa_rsassa_pkcs1_v15_sign \
         mbedtls_rsa_rsassa_pkcs1_v15_sign_ncbicxx_3_6_8
 #define mbedtls_rsa_rsassa_pkcs1_v15_verify \
         mbedtls_rsa_rsassa_pkcs1_v15_verify_ncbicxx_3_6_8
-#define mbedtls_rsa_rsassa_pss_sign \
-        mbedtls_rsa_rsassa_pss_sign_ncbicxx_3_6_8
 #define mbedtls_rsa_rsassa_pss_sign_ext \
         mbedtls_rsa_rsassa_pss_sign_ext_ncbicxx_3_6_8
 #define mbedtls_rsa_rsassa_pss_sign_no_mode_check \
         mbedtls_rsa_rsassa_pss_sign_no_mode_check_ncbicxx_3_6_8
-#define mbedtls_rsa_rsassa_pss_verify \
-        mbedtls_rsa_rsassa_pss_verify_ncbicxx_3_6_8
 #define mbedtls_rsa_rsassa_pss_verify_ext \
         mbedtls_rsa_rsassa_pss_verify_ext_ncbicxx_3_6_8
 #define mbedtls_rsa_set_padding \
@@ -1685,16 +1563,12 @@
         mbedtls_rsa_write_pubkey_ncbicxx_3_6_8
 #define mbedtls_rsa_deduce_crt \
         mbedtls_rsa_deduce_crt_ncbicxx_3_6_8
-#define mbedtls_rsa_deduce_primes \
-        mbedtls_rsa_deduce_primes_ncbicxx_3_6_8
 #define mbedtls_rsa_deduce_private_exponent \
         mbedtls_rsa_deduce_private_exponent_ncbicxx_3_6_8
 #define mbedtls_rsa_validate_crt \
         mbedtls_rsa_validate_crt_ncbicxx_3_6_8
 #define mbedtls_rsa_validate_params \
         mbedtls_rsa_validate_params_ncbicxx_3_6_8
-#define mbedtls_internal_sha1_process \
-        mbedtls_internal_sha1_process_ncbicxx_3_6_8
 #define mbedtls_sha1 \
         mbedtls_sha1_ncbicxx_3_6_8
 #define mbedtls_sha1_clone \
@@ -1709,8 +1583,6 @@
         mbedtls_sha1_starts_ncbicxx_3_6_8
 #define mbedtls_sha1_update \
         mbedtls_sha1_update_ncbicxx_3_6_8
-#define mbedtls_internal_sha256_process \
-        mbedtls_internal_sha256_process_ncbicxx_3_6_8
 #define mbedtls_sha256 \
         mbedtls_sha256_ncbicxx_3_6_8
 #define mbedtls_sha256_clone \
@@ -1739,8 +1611,6 @@
         mbedtls_sha3_starts_ncbicxx_3_6_8
 #define mbedtls_sha3_update \
         mbedtls_sha3_update_ncbicxx_3_6_8
-#define mbedtls_internal_sha512_process \
-        mbedtls_internal_sha512_process_ncbicxx_3_6_8
 #define mbedtls_sha512 \
         mbedtls_sha512_ncbicxx_3_6_8
 #define mbedtls_sha512_clone \
@@ -1787,6 +1657,10 @@
         mbedtls_ssl_get_ciphersuite_sig_alg_ncbicxx_3_6_8
 #define mbedtls_ssl_get_ciphersuite_sig_pk_alg \
         mbedtls_ssl_get_ciphersuite_sig_pk_alg_ncbicxx_3_6_8
+#define mbedtls_ssl_get_ciphersuite_sig_pk_psa_alg \
+        mbedtls_ssl_get_ciphersuite_sig_pk_psa_alg_ncbicxx_3_6_8
+#define mbedtls_ssl_get_ciphersuite_sig_pk_psa_usage \
+        mbedtls_ssl_get_ciphersuite_sig_pk_psa_usage_ncbicxx_3_6_8
 #define mbedtls_ssl_list_ciphersuites \
         mbedtls_ssl_list_ciphersuites_ncbicxx_3_6_8
 #define mbedtls_ssl_write_client_hello \
@@ -1847,6 +1721,8 @@
         mbedtls_ssl_flush_output_ncbicxx_3_6_8
 #define mbedtls_ssl_get_bytes_avail \
         mbedtls_ssl_get_bytes_avail_ncbicxx_3_6_8
+#define mbedtls_ssl_get_fatal_alert \
+        mbedtls_ssl_get_fatal_alert_ncbicxx_3_6_8
 #define mbedtls_ssl_get_record_expansion \
         mbedtls_ssl_get_record_expansion_ncbicxx_3_6_8
 #define mbedtls_ssl_handle_message_type \
@@ -1925,8 +1801,6 @@
         mbedtls_ssl_call_sni_callback_ncbicxx_3_6_8
 #define mbedtls_ssl_check_cert_usage \
         mbedtls_ssl_check_cert_usage_ncbicxx_3_6_8
-#define mbedtls_ssl_check_curve \
-        mbedtls_ssl_check_curve_ncbicxx_3_6_8
 #define mbedtls_ssl_check_curve_tls_id \
         mbedtls_ssl_check_curve_tls_id_ncbicxx_3_6_8
 #define mbedtls_ssl_cipher_to_psa \
@@ -1945,16 +1819,8 @@
         mbedtls_ssl_conf_cid_ncbicxx_3_6_8
 #define mbedtls_ssl_conf_ciphersuites \
         mbedtls_ssl_conf_ciphersuites_ncbicxx_3_6_8
-#define mbedtls_ssl_conf_curves \
-        mbedtls_ssl_conf_curves_ncbicxx_3_6_8
 #define mbedtls_ssl_conf_dbg \
         mbedtls_ssl_conf_dbg_ncbicxx_3_6_8
-#define mbedtls_ssl_conf_dh_param_bin \
-        mbedtls_ssl_conf_dh_param_bin_ncbicxx_3_6_8
-#define mbedtls_ssl_conf_dh_param_ctx \
-        mbedtls_ssl_conf_dh_param_ctx_ncbicxx_3_6_8
-#define mbedtls_ssl_conf_dhm_min_bitlen \
-        mbedtls_ssl_conf_dhm_min_bitlen_ncbicxx_3_6_8
 #define mbedtls_ssl_conf_dtls_anti_replay \
         mbedtls_ssl_conf_dtls_anti_replay_ncbicxx_3_6_8
 #define mbedtls_ssl_conf_dtls_badmac_limit \
@@ -1975,10 +1841,6 @@
         mbedtls_ssl_conf_legacy_renegotiation_ncbicxx_3_6_8
 #define mbedtls_ssl_conf_max_frag_len \
         mbedtls_ssl_conf_max_frag_len_ncbicxx_3_6_8
-#define mbedtls_ssl_conf_max_version \
-        mbedtls_ssl_conf_max_version_ncbicxx_3_6_8
-#define mbedtls_ssl_conf_min_version \
-        mbedtls_ssl_conf_min_version_ncbicxx_3_6_8
 #define mbedtls_ssl_conf_new_session_tickets \
         mbedtls_ssl_conf_new_session_tickets_ncbicxx_3_6_8
 #define mbedtls_ssl_conf_own_cert \
@@ -1987,6 +1849,8 @@
         mbedtls_ssl_conf_psk_ncbicxx_3_6_8
 #define mbedtls_ssl_conf_psk_cb \
         mbedtls_ssl_conf_psk_cb_ncbicxx_3_6_8
+#define mbedtls_ssl_conf_psk_opaque \
+        mbedtls_ssl_conf_psk_opaque_ncbicxx_3_6_8
 #define mbedtls_ssl_conf_read_timeout \
         mbedtls_ssl_conf_read_timeout_ncbicxx_3_6_8
 #define mbedtls_ssl_conf_renegotiation \
@@ -1995,8 +1859,6 @@
         mbedtls_ssl_conf_renegotiation_enforced_ncbicxx_3_6_8
 #define mbedtls_ssl_conf_renegotiation_period \
         mbedtls_ssl_conf_renegotiation_period_ncbicxx_3_6_8
-#define mbedtls_ssl_conf_rng \
-        mbedtls_ssl_conf_rng_ncbicxx_3_6_8
 #define mbedtls_ssl_conf_session_cache \
         mbedtls_ssl_conf_session_cache_ncbicxx_3_6_8
 #define mbedtls_ssl_conf_session_tickets \
@@ -2005,12 +1867,8 @@
         mbedtls_ssl_conf_session_tickets_cb_ncbicxx_3_6_8
 #define mbedtls_ssl_conf_sig_algs \
         mbedtls_ssl_conf_sig_algs_ncbicxx_3_6_8
-#define mbedtls_ssl_conf_sig_hashes \
-        mbedtls_ssl_conf_sig_hashes_ncbicxx_3_6_8
 #define mbedtls_ssl_conf_sni \
         mbedtls_ssl_conf_sni_ncbicxx_3_6_8
-#define mbedtls_ssl_conf_tls13_enable_signal_new_session_tickets \
-        mbedtls_ssl_conf_tls13_enable_signal_new_session_tickets_ncbicxx_3_6_8
 #define mbedtls_ssl_conf_tls13_key_exchange_modes \
         mbedtls_ssl_conf_tls13_key_exchange_modes_ncbicxx_3_6_8
 #define mbedtls_ssl_conf_transport \
@@ -2043,8 +1901,6 @@
         mbedtls_ssl_get_current_mtu_ncbicxx_3_6_8
 #define mbedtls_ssl_get_curve_name_from_tls_id \
         mbedtls_ssl_get_curve_name_from_tls_id_ncbicxx_3_6_8
-#define mbedtls_ssl_get_ecp_group_id_from_tls_id \
-        mbedtls_ssl_get_ecp_group_id_from_tls_id_ncbicxx_3_6_8
 #define mbedtls_ssl_get_extension_id \
         mbedtls_ssl_get_extension_id_ncbicxx_3_6_8
 #define mbedtls_ssl_get_extension_mask \
@@ -2053,8 +1909,6 @@
         mbedtls_ssl_get_extension_name_ncbicxx_3_6_8
 #define mbedtls_ssl_get_handshake_transcript \
         mbedtls_ssl_get_handshake_transcript_ncbicxx_3_6_8
-#define mbedtls_ssl_get_hostname_pointer \
-        mbedtls_ssl_get_hostname_pointer_ncbicxx_3_6_8
 #define mbedtls_ssl_get_hs_msg_name \
         mbedtls_ssl_get_hs_msg_name_ncbicxx_3_6_8
 #define mbedtls_ssl_get_hs_sni \
@@ -2087,8 +1941,12 @@
         mbedtls_ssl_get_session_cache_context_ncbicxx_3_6_8
 #define mbedtls_ssl_get_session_ticket_context \
         mbedtls_ssl_get_session_ticket_context_ncbicxx_3_6_8
-#define mbedtls_ssl_get_tls_id_from_ecp_group_id \
-        mbedtls_ssl_get_tls_id_from_ecp_group_id_ncbicxx_3_6_8
+#define mbedtls_ssl_get_supported_group_list \
+        mbedtls_ssl_get_supported_group_list_ncbicxx_3_6_8
+#define mbedtls_ssl_get_supported_tls_id_count \
+        mbedtls_ssl_get_supported_tls_id_count_ncbicxx_3_6_8
+#define mbedtls_ssl_get_tls_id_from_curve_info \
+        mbedtls_ssl_get_tls_id_from_curve_info_ncbicxx_3_6_8
 #define mbedtls_ssl_get_verify_result \
         mbedtls_ssl_get_verify_result_ncbicxx_3_6_8
 #define mbedtls_ssl_get_version \
@@ -2107,8 +1965,12 @@
         mbedtls_ssl_handshake_wrapup_free_hs_transform_ncbicxx_3_6_8
 #define mbedtls_ssl_hash_from_md_alg \
         mbedtls_ssl_hash_from_md_alg_ncbicxx_3_6_8
+#define mbedtls_ssl_iana_tls_group_info \
+        mbedtls_ssl_iana_tls_group_info_ncbicxx_3_6_8
 #define mbedtls_ssl_init \
         mbedtls_ssl_init_ncbicxx_3_6_8
+#define mbedtls_ssl_is_tls_id_supported \
+        mbedtls_ssl_is_tls_id_supported_ncbicxx_3_6_8
 #define mbedtls_ssl_md_alg_from_hash \
         mbedtls_ssl_md_alg_from_hash_ncbicxx_3_6_8
 #define mbedtls_ssl_optimize_checksum \
@@ -2123,16 +1985,14 @@
         mbedtls_ssl_parse_server_name_ext_ncbicxx_3_6_8
 #define mbedtls_ssl_parse_sig_alg_ext \
         mbedtls_ssl_parse_sig_alg_ext_ncbicxx_3_6_8
-#define mbedtls_ssl_pk_alg_from_sig \
-        mbedtls_ssl_pk_alg_from_sig_ncbicxx_3_6_8
+#define mbedtls_ssl_pk_sig_alg_from_sig \
+        mbedtls_ssl_pk_sig_alg_from_sig_ncbicxx_3_6_8
 #define mbedtls_ssl_print_extension \
         mbedtls_ssl_print_extension_ncbicxx_3_6_8
 #define mbedtls_ssl_print_extensions \
         mbedtls_ssl_print_extensions_ncbicxx_3_6_8
 #define mbedtls_ssl_print_ticket_flags \
         mbedtls_ssl_print_ticket_flags_ncbicxx_3_6_8
-#define mbedtls_ssl_psk_derive_premaster \
-        mbedtls_ssl_psk_derive_premaster_ncbicxx_3_6_8
 #define mbedtls_ssl_renegotiate \
         mbedtls_ssl_renegotiate_ncbicxx_3_6_8
 #define mbedtls_ssl_resend_hello_request \
@@ -2179,6 +2039,8 @@
         mbedtls_ssl_set_hs_own_cert_ncbicxx_3_6_8
 #define mbedtls_ssl_set_hs_psk \
         mbedtls_ssl_set_hs_psk_ncbicxx_3_6_8
+#define mbedtls_ssl_set_hs_psk_opaque \
+        mbedtls_ssl_set_hs_psk_opaque_ncbicxx_3_6_8
 #define mbedtls_ssl_set_hs_session_cache_context \
         mbedtls_ssl_set_hs_session_cache_context_ncbicxx_3_6_8
 #define mbedtls_ssl_set_hs_session_ticket_context \
@@ -2217,6 +2079,8 @@
         mbedtls_ssl_write_finished_ncbicxx_3_6_8
 #define mbedtls_ssl_write_sig_alg_ext \
         mbedtls_ssl_write_sig_alg_ext_ncbicxx_3_6_8
+#define psa_to_ssl_errors \
+        psa_to_ssl_errors_ncbicxx_3_6_8
 #define mbedtls_ssl_handshake_client_step \
         mbedtls_ssl_handshake_client_step_ncbicxx_3_6_8
 #define mbedtls_ssl_tls12_write_client_hello_exts \
@@ -2245,8 +2109,6 @@
         mbedtls_ssl_tls13_check_received_extension_ncbicxx_3_6_8
 #define mbedtls_ssl_tls13_check_sig_alg_cert_key_match \
         mbedtls_ssl_tls13_check_sig_alg_cert_key_match_ncbicxx_3_6_8
-#define mbedtls_ssl_tls13_crypto_init \
-        mbedtls_ssl_tls13_crypto_init_ncbicxx_3_6_8
 #define mbedtls_ssl_tls13_fetch_handshake_msg \
         mbedtls_ssl_tls13_fetch_handshake_msg_ncbicxx_3_6_8
 #define mbedtls_ssl_tls13_generate_and_write_xxdh_key_exchange \
@@ -2311,14 +2173,38 @@
         mbedtls_ssl_tls13_populate_transform_ncbicxx_3_6_8
 #define mbedtls_ssl_tls13_handshake_server_step \
         mbedtls_ssl_tls13_handshake_server_step_ncbicxx_3_6_8
+#define tf_psa_crypto_version_get_number \
+        tf_psa_crypto_version_get_number_ncbicxx_3_6_8
+#define tf_psa_crypto_version_get_string \
+        tf_psa_crypto_version_get_string_ncbicxx_3_6_8
+#define tf_psa_crypto_version_get_string_full \
+        tf_psa_crypto_version_get_string_full_ncbicxx_3_6_8
+#define mbedtls_condition_variable_broadcast \
+        mbedtls_condition_variable_broadcast_ncbicxx_3_6_8
+#define mbedtls_condition_variable_free \
+        mbedtls_condition_variable_free_ncbicxx_3_6_8
+#define mbedtls_condition_variable_init \
+        mbedtls_condition_variable_init_ncbicxx_3_6_8
+#define mbedtls_condition_variable_signal \
+        mbedtls_condition_variable_signal_ncbicxx_3_6_8
+#define mbedtls_condition_variable_wait \
+        mbedtls_condition_variable_wait_ncbicxx_3_6_8
 #define mbedtls_mutex_free \
         mbedtls_mutex_free_ncbicxx_3_6_8
+#define mbedtls_mutex_free_ptr \
+        mbedtls_mutex_free_ptr_ncbicxx_3_6_8
 #define mbedtls_mutex_init \
         mbedtls_mutex_init_ncbicxx_3_6_8
+#define mbedtls_mutex_init_ptr \
+        mbedtls_mutex_init_ptr_ncbicxx_3_6_8
 #define mbedtls_mutex_lock \
         mbedtls_mutex_lock_ncbicxx_3_6_8
+#define mbedtls_mutex_lock_ptr \
+        mbedtls_mutex_lock_ptr_ncbicxx_3_6_8
 #define mbedtls_mutex_unlock \
         mbedtls_mutex_unlock_ncbicxx_3_6_8
+#define mbedtls_mutex_unlock_ptr \
+        mbedtls_mutex_unlock_ptr_ncbicxx_3_6_8
 #define mbedtls_threading_key_slot_mutex \
         mbedtls_threading_key_slot_mutex_ncbicxx_3_6_8
 #define mbedtls_threading_psa_globaldata_mutex \
@@ -2343,6 +2229,8 @@
         mbedtls_version_get_string_full_ncbicxx_3_6_8
 #define mbedtls_version_check_feature \
         mbedtls_version_check_feature_ncbicxx_3_6_8
+#define mbedtls_oid_get_numeric_string \
+        mbedtls_oid_get_numeric_string_ncbicxx_3_6_8
 #define mbedtls_x509_dn_gets \
         mbedtls_x509_dn_gets_ncbicxx_3_6_8
 #define mbedtls_x509_free_subject_alt_name \
@@ -2383,6 +2271,8 @@
         mbedtls_x509_key_size_helper_ncbicxx_3_6_8
 #define mbedtls_x509_parse_subject_alt_name \
         mbedtls_x509_parse_subject_alt_name_ncbicxx_3_6_8
+#define mbedtls_x509_pk_type_as_string \
+        mbedtls_x509_pk_type_as_string_ncbicxx_3_6_8
 #define mbedtls_x509_serial_gets \
         mbedtls_x509_serial_gets_ncbicxx_3_6_8
 #define mbedtls_x509_sig_alg_gets \
@@ -2395,6 +2285,8 @@
         mbedtls_x509_time_is_future_ncbicxx_3_6_8
 #define mbedtls_x509_time_is_past \
         mbedtls_x509_time_is_past_ncbicxx_3_6_8
+#define mbedtls_oid_from_numeric_string \
+        mbedtls_oid_from_numeric_string_ncbicxx_3_6_8
 #define mbedtls_x509_set_extension \
         mbedtls_x509_set_extension_ncbicxx_3_6_8
 #define mbedtls_x509_string_to_names \
@@ -2479,6 +2371,22 @@
         mbedtls_x509_csr_parse_der_with_ext_cb_ncbicxx_3_6_8
 #define mbedtls_x509_csr_parse_file \
         mbedtls_x509_csr_parse_file_ncbicxx_3_6_8
+#define mbedtls_x509_oid_get_attr_short_name \
+        mbedtls_x509_oid_get_attr_short_name_ncbicxx_3_6_8
+#define mbedtls_x509_oid_get_certificate_policies \
+        mbedtls_x509_oid_get_certificate_policies_ncbicxx_3_6_8
+#define mbedtls_x509_oid_get_extended_key_usage \
+        mbedtls_x509_oid_get_extended_key_usage_ncbicxx_3_6_8
+#define mbedtls_x509_oid_get_md_alg \
+        mbedtls_x509_oid_get_md_alg_ncbicxx_3_6_8
+#define mbedtls_x509_oid_get_oid_by_sig_alg \
+        mbedtls_x509_oid_get_oid_by_sig_alg_ncbicxx_3_6_8
+#define mbedtls_x509_oid_get_sig_alg \
+        mbedtls_x509_oid_get_sig_alg_ncbicxx_3_6_8
+#define mbedtls_x509_oid_get_sig_alg_desc \
+        mbedtls_x509_oid_get_sig_alg_desc_ncbicxx_3_6_8
+#define mbedtls_x509_oid_get_x509_ext_type \
+        mbedtls_x509_oid_get_x509_ext_type_ncbicxx_3_6_8
 #define mbedtls_x509_write_set_san_common \
         mbedtls_x509_write_set_san_common_ncbicxx_3_6_8
 #define mbedtls_x509write_crt_der \
@@ -2507,8 +2415,6 @@
         mbedtls_x509write_crt_set_md_alg_ncbicxx_3_6_8
 #define mbedtls_x509write_crt_set_ns_cert_type \
         mbedtls_x509write_crt_set_ns_cert_type_ncbicxx_3_6_8
-#define mbedtls_x509write_crt_set_serial \
-        mbedtls_x509write_crt_set_serial_ncbicxx_3_6_8
 #define mbedtls_x509write_crt_set_serial_raw \
         mbedtls_x509write_crt_set_serial_raw_ncbicxx_3_6_8
 #define mbedtls_x509write_crt_set_subject_alternative_name \
