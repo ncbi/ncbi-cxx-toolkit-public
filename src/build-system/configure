@@ -19475,6 +19475,22 @@ if test "x${with_mbedtls-no}" != xno; then
     /*) MBEDTLS_PATH=${ncbi_fix_dir_tmp#/System/Volumes/Data} ;;
  esac
    fi
+   for x in lib${bit64_sfx} lib; do
+      if test -d "$MBEDTLS_PATH/$x"; then
+         MBEDTLS_LIBDIR=$MBEDTLS_PATH/$x
+         break
+      fi
+   done
+   mbedtls_config="eval PKG_CONFIG_PATH=\"$MBEDTLS_LIBDIR/pkgconfig\" \
+                        pkg-config mbedtls"
+   if pkg-config --version >/dev/null 2>&1; then
+      mbedtls_deps="`$mbedtls_config --libs-only-l --static \
+                     | sed -e 's/-lmbedtls //'`"
+   elif test -d "$MBEDTLS_PATH/include/private"; then
+      mbedtls_deps="-lmbedx509 -ltfpsacrypto"
+   else
+      mbedtls_deps="-lmbedx509 -lmbedcrypto"
+   fi
    if test "$with_mbedtls" != "no"; then
     case "$MBEDTLS_PATH:$with_mbedtls" in
        *:yes | *: | $with_mbedtls* ) ;;
@@ -19550,10 +19566,10 @@ if test "x${with_mbedtls-no}" != xno; then
     MBEDTLS_LIBPATH="${ncbi_rp_L_flags}${ncbi_rp_R_flags}"
  fi
        fi
-       MBEDTLS_LIBS="$MBEDTLS_LIBPATH -lmbedtls -lmbedx509 -lmbedcrypto $Z_LIBS"
+       MBEDTLS_LIBS="$MBEDTLS_LIBPATH -lmbedtls $mbedtls_deps $Z_LIBS"
     else
        MBEDTLS_INCLUDE=""
-       MBEDTLS_LIBS="-lmbedtls -lmbedx509 -lmbedcrypto $Z_LIBS"
+       MBEDTLS_LIBS="-lmbedtls $mbedtls_deps $Z_LIBS"
        in_path=
     fi
     { $as_echo "$as_me:${as_lineno-$LINENO}: checking for libmbedtls$in_path" >&5
@@ -19606,7 +19622,8 @@ $as_echo "#define HAVE_LIBMBEDTLS 1" >>confdefs.h
 
    if test -n "$MBEDTLS_LIBS" -a -f "$MBEDTLS_PATH/lib/libmbedtls-static.a" \
       -a "x$with_static_mbedtls" = xyes; then
-      MBEDTLS_LIBS="-L$MBEDTLS_PATH/lib -lmbedtls-static -lmbedx509-static -lmbedcrypto-static $Z_LIBS"
+      mbedtls_deps="`echo $mbedtls_deps | sed -e 's/-l^ */&-static/g'`"
+      MBEDTLS_LIBS="-L$MBEDTLS_PATH/lib -lmbedtls-static $mbedtls_deps $Z_LIBS"
    fi
 fi
 if test -z "$MBEDTLS_LIBS"; then

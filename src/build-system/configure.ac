@@ -5115,13 +5115,30 @@ if test "x${with_mbedtls-no}" != xno; then
    if test -d "$MBEDTLS_PATH"; then
       NCBI_FIX_DIR(MBEDTLS_PATH)
    fi
+   for x in lib${bit64_sfx} lib; do
+      if test -d "$MBEDTLS_PATH/$x"; then
+         MBEDTLS_LIBDIR=$MBEDTLS_PATH/$x
+         break
+      fi
+   done
+   mbedtls_config="eval PKG_CONFIG_PATH=\"$MBEDTLS_LIBDIR/pkgconfig\" \
+                        pkg-config mbedtls"
+   if pkg-config --version >/dev/null 2>&1; then
+      mbedtls_deps="`$mbedtls_config --libs-only-l --static \
+                     | sed -e 's/-lmbedtls //'`"
+   elif test -d "$MBEDTLS_PATH/include/private"; then
+      mbedtls_deps="-lmbedx509 -ltfpsacrypto"
+   else
+      mbedtls_deps="-lmbedx509 -lmbedcrypto"
+   fi
    NCBI_CHECK_THIRD_PARTY_LIB(mbedtls,
       [AC_LANG_PROGRAM([@%:@include <mbedtls/ssl.h>],
            [[mbedtls_ssl_context ssl; mbedtls_ssl_init(&ssl);]])],
-      [[-lmbedx509 -lmbedcrypto $Z_LIBS]])
+      [[$mbedtls_deps $Z_LIBS]])
    if test -n "$MBEDTLS_LIBS" -a -f "$MBEDTLS_PATH/lib/libmbedtls-static.a" \
       -a "x$with_static_mbedtls" = xyes; then
-      MBEDTLS_LIBS="-L$MBEDTLS_PATH/lib -lmbedtls-static -lmbedx509-static -lmbedcrypto-static $Z_LIBS"
+      mbedtls_deps="`echo $mbedtls_deps | sed -e 's/-l[^ ]*/&-static/g'`"
+      MBEDTLS_LIBS="-L$MBEDTLS_PATH/lib -lmbedtls-static $mbedtls_deps $Z_LIBS"
    fi
 fi
 if test -z "$MBEDTLS_LIBS"; then
