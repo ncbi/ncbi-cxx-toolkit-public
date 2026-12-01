@@ -625,9 +625,12 @@ static void s_TEST_IsIdentical(void)
 
 static void s_TEST_File(void)
 {
+    CFileDeleteList cleanup;
+
     {{
         // Create test file 
         s_CreateTestFile("file1");
+        cleanup.Add("file1");
     
         CFile f("file1");
         CFile f1 = f;
@@ -655,6 +658,7 @@ static void s_TEST_File(void)
         assert( err );
 
         s_CreateTestFile(f2.GetPath());
+        cleanup.Add(f2.GetPath());
         assert( !f.IsNewer(f2.GetPath(), 0) );
         f2.Remove();
         assert( f2.GetLength() == -1);
@@ -672,9 +676,11 @@ static void s_TEST_File(void)
 
         assert( !f3.Exists() );
         assert( f1.Copy(f3.GetPath(), CFile::fCF_PreserveAll) );
+        cleanup.Add(f3.GetPath());
         assert( f3.Exists() );
 
         assert( f1.Backup() );
+        cleanup.Add("file1.bak");
         assert( CFile("file1").Exists() );
         assert( CFile("file1.bak").Exists() );
         assert( CFile("file1.bak").Remove() );
@@ -697,6 +703,7 @@ static void s_TEST_File(void)
         assert( f2.Exists() );
 
         assert( f2.Rename(f3.GetPath(), CFile::fRF_Backup) );
+        cleanup.Add("file3" + string(f3.GetBackupSuffix()));
         assert( f2.Exists() );
         assert( f3.Exists() );
         assert( CFile("file3" + string(f3.GetBackupSuffix())).Exists() );
@@ -797,10 +804,12 @@ static void s_TEST_File(void)
 #  if defined(NCBI_OS_MSWIN)  ||  defined(NCBI_OS_UNIX)
         fn = CFile::GetTmpName(CFile::eTmpFileCreate);
         assert( !fn.empty() );
+        cleanup.Add(fn);
         assert( CFile(fn).Exists() );
         CFile(fn).Remove();
         fn = CFile::GetTmpNameEx(".", "tmp_", CFile::eTmpFileCreate);
         assert( !fn.empty() );
+        cleanup.Add(fn);
         assert( CFile(fn).Exists() );
         CFile(fn).Remove();
 #  endif
@@ -814,6 +823,8 @@ static void s_TEST_File(void)
 
 static void s_TEST_Dir(void)
 {
+    CFileDeleteList cleanup;
+
     // Errors
     {{
         const char* kNoExist = "not_existing_dir";
@@ -850,6 +861,7 @@ static void s_TEST_Dir(void)
     {{
         // Create directory
         assert( CDir("dir1").Create() );
+        cleanup.Add("dir1");
         // Try to create it second time -- should be OK
         assert( CDir("dir1").Create() );
 
@@ -870,6 +882,7 @@ static void s_TEST_Dir(void)
 
         // Copy the directory
         assert( CDir("dir1").Copy("dir3") );
+        cleanup.Add("dir3");
         assert( !CDir("dir1").Copy("dir3") );
         cout << "Expected error " << CNcbiError::GetLast() << endl;
         assert ( CNcbiError::GetLast() );
@@ -879,6 +892,7 @@ static void s_TEST_Dir(void)
         assert( CFile("dir3/file1.bak").Exists() );
         assert( !CDir("dir3.bak").Exists() );
         assert( CDir("dir1").Copy("dir3", CDir::fCF_Backup | CDir::fCF_TopDirOnly) );
+        cleanup.Add("dir3.bak");
         assert( !CFile("dir3/file1.bak").Exists() );
         assert( CDir("dir3.bak").Exists() );
         assert( CDir("dir3.bak").Remove() );
@@ -889,6 +903,7 @@ static void s_TEST_Dir(void)
 
         // Rename the directory
         assert( CDir("dir1").Rename("dir2") );
+        cleanup.Add("dir2");
 
         // Remove the directory
         assert( !CDirEntry("dir2").Remove(CDirEntry::eOnlyEmpty) );
@@ -1054,15 +1069,18 @@ static void s_TEST_SymLink(void)
 {
 #if defined(NCBI_OS_UNIX)
     {{
+        CFileDeleteList cleanup;
         CDir dir("dir1");
         assert( !dir.Exists() );
         assert( dir.Create() );
+        cleanup.Add(dir.GetPath());
         assert( dir.Exists() );
     
         // Create link
         CSymLink link("link1");
         assert( !link.Exists() );
         assert( link.Create("dir1") );
+        cleanup.Add(link.GetPath());
         assert( link.Exists() );
     
         // Check link
@@ -1076,6 +1094,7 @@ static void s_TEST_SymLink(void)
         // Copy link with fCF_FollowLinks flag, set by default
         CDir dir2("dir2");
         assert( link.Copy("dir2") );
+        cleanup.Add(dir2.GetPath());
         assert( dir2.IsDir() );
         assert( dir2.Remove() );
         assert( !dir2.Exists() );
@@ -1084,6 +1103,7 @@ static void s_TEST_SymLink(void)
         CSymLink link2("link2");
         assert( !link2.Exists() );
         assert( link.Copy("link2", CDirEntry::fCF_Overwrite) );
+        cleanup.Add(link2.GetPath());
         assert( !link.Copy("link2") );
         cout << "Expected error " << CNcbiError::GetLast() << endl;
         assert( CNcbiError::GetLast());
@@ -1117,10 +1137,49 @@ static void s_TEST_SymLink(void)
         assert( !dir.Exists() );
     }}
     
+    // Safe symlink copy must preserve the destination on failure.
+    {{
+        CDir dir(CDirEntry::GetTmpNameEx(".", "safe_symlink_"));
+        assert( dir.Create() );
+        CFileDeleteList cleanup;
+        cleanup.Add(dir.GetPath());
+
+        CSymLink source(CDirEntry::MakePath(dir.GetPath(), "source"));
+        CSymLink destination(CDirEntry::MakePath(dir.GetPath(), "destination"));
+        assert( source.Create("new-target") );
+        assert( destination.Create("old-target") );
+
+        // A regular file makes readlink() fail after temporary-name creation.
+        CFile regular(CDirEntry::MakePath(dir.GetPath(), "regular"));
+        s_CreateTestFile(regular.GetPath());
+        CSymLink invalid_source(regular.GetPath());
+        assert( !invalid_source.Copy(destination.GetPath(), CDirEntry::fCF_Safe) );
+        assert( destination.Exists() );
+        assert( destination.LookupLink() == "old-target" );
+
+        // Failed replacement of a directory must leave its contents intact.
+        CDir existing_dir(CDirEntry::MakePath(dir.GetPath(), "existing_dir"));
+        assert( existing_dir.Create() );
+        CFile marker(CDirEntry::MakePath(existing_dir.GetPath(), "marker"));
+        s_CreateTestFile(marker.GetPath());
+        assert( !source.Copy(existing_dir.GetPath(), CDirEntry::fCF_Safe) );
+        assert( existing_dir.Exists() );
+        assert( marker.Exists() );
+        assert( marker.Compare(regular.GetPath()) );
+
+        // Successful safe copying replaces the existing link, not the source.
+        assert( source.Copy(destination.GetPath(), CDirEntry::fCF_Safe) );
+        assert( destination.Exists() );
+        assert( destination.LookupLink() == "new-target" );
+        assert( source.LookupLink() == "new-target" );
+    }}
+
     // DereferencePath() test
     {{
+        CFileDeleteList cleanup;
         // Create structure
         assert( CDir("dir").Create() );
+        cleanup.Add("dir");
         assert( CDir("dir/dir1").Create() );
         assert( CSymLink("dir/dir2").Create("dir1") );
         assert( CDir("dir/dir2/entry").Create() );
@@ -1148,6 +1207,8 @@ static void s_TEST_SymLink(void)
 
 static void s_TEST_MemoryFile(void)
 {
+    CFileDeleteList cleanup;
+
     const char   s_FileName[] = "test.tmp";
     const char   s_Data[]     = "test data";
     const char   s_DataTest[] = "teen data";
@@ -1161,6 +1222,7 @@ static void s_TEST_MemoryFile(void)
         assert( !f.Exists() );
         CNcbiOfstream fs(s_FileName, ios::out | ios::binary);
         assert( fs.good() );
+        cleanup.Add(s_FileName);
         fs.close();
         // Check if the file exists now and it size is 0
         assert( f.Exists() );
@@ -1406,6 +1468,8 @@ static void s_TEST_MemoryFile(void)
 
 static void s_TEST_FileIO(void)
 {
+    CFileDeleteList cleanup;
+
     const char*  filename = "test_fio.tmp";
     const char   data[]   = "test data";
     const size_t data_len = sizeof(data) - 1;
@@ -1432,6 +1496,7 @@ static void s_TEST_FileIO(void)
     // Create test file 
     {{
         fio.Open(filename, CFileIO::eCreate, CFileIO::eWrite);
+        cleanup.Add(filename);
         assert( f.Exists() );
         n = fio.Write(data, data_len);
         assert( n == data_len );
@@ -1588,6 +1653,8 @@ static void s_TEST_FileIO_LargeFiles(void)
     ERR_POST(Warning << "The large files test is disabled on this platform, size_t type is too small.");
     return;
 #else
+    CFileDeleteList cleanup;
+
     const Uint8  kSize_1GB  = NCBI_CONST_UINT8(1*1024*1024*1024);
     const Uint8  kSize_5GB  = NCBI_CONST_UINT8(5*1024*1024*1024);
     const Uint8  kSize_6GB  = NCBI_CONST_UINT8(6*1024*1024*1024);
@@ -1638,6 +1705,7 @@ static void s_TEST_FileIO_LargeFiles(void)
     {{
         // Create new file
         fio.Open(filename, CFileIO::eCreate, CFileIO::eReadWrite);
+        cleanup.Add(filename);
 
         // Write file >4GB (5GB)
         n = fio.Write(buf_src, kDataSize);
