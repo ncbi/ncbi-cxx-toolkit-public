@@ -4706,10 +4706,6 @@ bool CSymLink::Copy(const string& new_path, TCopyFlags flags, size_t buf_size) c
                 return false;
             }
         }
-        // Overwrite destination entry
-        if ( F_ISSET(flags, fCF_Overwrite) ) {
-            dst.Remove();
-        } 
     }
     // Safe copy -- create temporary symlink and rename later
     if (F_ISSET(flags, fCF_Safe)) {
@@ -4744,13 +4740,16 @@ bool CSymLink::Copy(const string& new_path, TCopyFlags flags, size_t buf_size) c
 
     // Safe copy -- renaming
     if (F_ISSET(flags, fCF_Safe)) {
-        if (!dst.Rename(dst_safe_path, fRF_Overwrite)) {
-            dst.Remove();
-            LOG_ERROR_NCBI(84, "CSymLink:Copy():"
-                               " Cannot rename temporary symlink " + dst.GetPath() +
-                               " to " + dst_safe_path, CNcbiError::eIoError);
+        if (NcbiSys_rename(_T_XCSTRING(dst.GetPath()),
+                           _T_XCSTRING(dst_safe_path)) != 0) {
+            int saved_errno = errno;
+            dst.RemoveEntry();
+            errno = saved_errno;
+            LOG_ERROR_ERRNO(84,
+                "CSymLink::Copy(): Cannot replace destination: " + dst_safe_path);
             return false;
         }
+        dst.Reset(dst_safe_path);
     }
     // Preserve attributes
     if (flags & fCF_PreserveAll) {
@@ -6603,6 +6602,7 @@ void CFileIO::Open(const string& filename,
     }
     m_Pathname = filename;
     m_AutoClose = true;
+    m_AutoRemove = eDoNotRemove;
 }
 
 
