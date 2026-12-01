@@ -8597,34 +8597,54 @@ NCBI_CHECK_THIRD_PARTY_LIB(sasl2,
    [[sasl_client_init(NULL);]])])
 
 
-# legacy MongoDB
-case "$with_mongodb" in
-   yes | no | '' ) ;;
-   *             ) MONGODB_PATH=$with_mongodb ;;
-esac
-if test -d "$MONGODB_PATH"; then
-   NCBI_FIX_DIR(MONGODB_PATH)
+# MongoDB 4+
+if test "$with_mongodb" != no; then
+   case "$with_mongodb" in
+      yes | '' ) ;;
+      *        ) MONGODB_PATH=$with_mongodb ;;
+   esac
+   NCBI_FIND_ARCH_PATH(MONGODB)
+   MONGODB_PATH=$MONGODB_ARCH_PATH
+   if test -d "$MONGODB_PATH$san_sfx"; then
+      MONGODB_PATH="$MONGODB_PATH$san_sfx"
+   fi
+   if test -d "$MONGODB_PATH"; then
+      NCBI_FIX_DIR(MONGODB_PATH)
+   fi
 fi
 if test -d $MONGODB_PATH/lib${bit64_sfx}; then
    MONGODB_LIBDIR=$MONGODB_PATH/lib${bit64_sfx}
 else
    MONGODB_LIBDIR=$MONGODB_PATH/lib
 fi
-# need Boost rpath
-NCBI_RPATHIFY(MONGODB_LIBPATH, $MONGODB_LIBDIR)
-NCBI_CHECK_THIRD_PARTY_LIB_EX(mongodb, MONGODB, mongoclient,
-   [AC_LANG_PROGRAM([@%:@include <mongo/client/dbclient.h>],
-      [std::vector<mongo::HostAndPort> v;
-       mongo::DBClientReplicaSet client("foo", v);
-       client.connect();])],
-   [$BOOST_LIBPATH $boost_fs_lib $BOOST_REGEX_LIBS $BOOST_THREAD_LIBS $OPENSSL_LIBS $SASL2_LIBS], [],
-   [$BOOST_INCLUDE])
-# MongoDB's own library is normally static, but its supporting Boost
-# libraries might not be by default.
+mdbpc="env PKG_CONFIG_PATH=$MONGODB_LIBDIR/pkgconfig pkg-config libmongocxx1"
+if $mdbpc --exists >/dev/null 2>&1; then
+   MONGODB_FULL_INCLUDE=`$mdbpc --cflags`
+   NCBI_RPATHIFY_OUTPUT(MONGODB_FULL_LIBS, [$mdbpc --libs --static],
+      [$no_usr_lib])
+fi
+NCBI_CHECK_THIRD_PARTY_LIB_EX(mongodb, MONGODB, mongocxx1,
+   [AC_LANG_PROGRAM([@%:@include <mongocxx/client.hpp>],
+      [mongocxx::client mongo_client;])],
+   [], [$MONGODB_FULL_LIBS],
+   [$MONGODB_FULL_INCLUDE])
 if test -n "$MONGODB_LIBS"; then
-   MONGODB_STATIC_LIBS="$MONGODB_LIBPATH -lmongoclient $BOOST_LIBPATH $boost_fs_static_lib $BOOST_REGEX_STATIC_LIBS $BOOST_THREAD_STATIC_LIBS $OPENSSL_LIBS $SASL2_LIBS"
-else
-   MONGODB_STATIC_LIBS=
+   MONGODB_INCLUDE=$MONGODB_FULL_INCLUDE
+   MONGODB_LIBS=$MONGODB_FULL_LIBS
+   if $mdbpc-static --exists >/dev/null 2>&1; then
+      MONGODB_STATIC_LIBS=`$mdbpc-static --libs --static`
+   elif test -f $MONGODB_LIBDIR/libmongocxx1-static.a; then
+      MONGODB_STATIC_LIBS=`echo "$MONGODB_LIBS" | \
+        [sed -e 's/-lmongo[^ ]*/&-static/g; s/-lbson[^ ]*/&-static/g' \
+             -e 's/\(-l[^ ]*-static[^ ]*\)-static/\1/g']`
+   else
+      MONGODB_STATIC_LIBS=$MONGODB_LIBS
+   fi
+   if test -n "$ZSTD_LIBS"; then
+      zsed="s@ -lzstd @ $ZSTD_LIBS @; s/^ //; s/ $//"
+      MONGODB_LIBS=`echo " $MONGODB_LIBS " | sed -e "$zsed"`
+      MONGODB_STATIC_LIBS=`echo " $MONGODB_STATIC_LIBS " | sed -e "$zsed"`
+   fi
 fi
 
 
