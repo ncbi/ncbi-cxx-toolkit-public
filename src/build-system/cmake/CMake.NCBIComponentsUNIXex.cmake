@@ -845,7 +845,18 @@ NCBIcomponent_report(SGE)
 
 #############################################################################
 # MONGOCXX
-NCBI_define_Xcomponent(NAME MONGOC INTERFACELIB mongoc::mongoc LIB mongoc-1.0 bson-1.0)
+if(NCBI_PTBCFG_COMPONENT_StaticComponents)
+    set(mongo_type static)
+else()
+    set(mongo_type shared)
+endif()
+NCBI_define_Xcomponent(NAME MONGOC CMAKE_PACKAGE mongoc CMAKE_LIB mongoc)
+if(NOT NCBI_COMPONENT_MONGOC_FOUND)
+   set(NCBI_ThirdParty_MONGOC1 ${NCBI_ThirdParty_MONGOC})
+   NCBI_define_Xcomponent(NAME MONGOC1 CMAKE_PACKAGE mongoc-1.0
+                          CMAKE_LIB mongo::mongoc_${mongo_type}
+                          INTERFACELIB mongo::mongoc_${mongo_type})
+endif()
 if(OFF)
 if(NCBI_COMPONENT_MONGOC_FOUND)
     list(GET NCBI_COMPONENT_MONGOC_LIBS 0 NCBI_COMPONENT_MONGOC_LIBS_0)
@@ -861,9 +872,17 @@ if(NCBI_COMPONENT_MONGOC_FOUND)
     endif()
 endif()
 endif()
-NCBI_define_Xcomponent(NAME MONGOCXX INTERFACELIB mongocxx::mongocxx MODULE libmongocxx LIB mongocxx bsoncxx INCLUDE mongocxx/v_noabi bsoncxx/v_noabi)
+NCBI_define_Xcomponent(NAME MONGOCXX CMAKE_PACKAGE mongocxx
+                       CMAKE_LIB mongo::mongocxx_${mongo_type}
+                       INTERFACELIB mongo::mongocxx_${mongo_type})
 NCBIcomponent_report(MONGOCXX)
-NCBIcomponent_add(MONGOCXX MONGOC)
+if(NCBI_COMPONENT_MONGOCXX_FOUND)
+    if(NCBI_COMPONENT_MONGOC_FOUND)
+        NCBIcomponent_add(MONGOCXX MONGOC)
+    else()
+        NCBIcomponent_add(MONGOCXX MONGOC1)
+    endif()
+endif()
 
 #############################################################################
 # LEVELDB
