@@ -16,8 +16,8 @@ LIBS = $(GENBANK_THIRD_PARTY_LIBS) $(BOOST_LIBPATH) $(BOOST_THREAD_LIBS) $(SRA_S
 
 POST_LINK = $(VDB_POST_LINK)
 
-CHECK_COPY     = test_wgs_loader_mt.ini
-CHECK_CMD      = test_wgs_loader_mt
+CHECK_COPY     = test_wgs_loader_mt.ini test_wgs_loader_mt.sh
+CHECK_CMD      = test_wgs_loader_mt.sh
 CHECK_TIMEOUT  = 300
 
 WATCHERS = vasilche ucko
