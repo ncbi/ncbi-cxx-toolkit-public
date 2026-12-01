@@ -541,6 +541,9 @@ def main():
                       help="SVN commit message (default: NOJIRA). "
                            "Affects 'tag', 'conf' and 'build' actions "
                            "if --local option is not given.")
+    parser.add_option("--skip-config",
+                      action="store_true", dest="skip_config", default=False,
+                      help="skip preparing configuration files for compare action (default: False)")
 
     options, args = parser.parse_args()
     if len(args) == 0:
@@ -1552,17 +1555,22 @@ def compare(commands, options, args):
             print_error(f'Error copying {testDir}{name} to {artefactDir}')
             return 1
 
-
-    prepareConfigFile(f'{artefactDir}pubseq_gateway.ini.baseline',
-                      f'{artefactDir}pubseq_gateway.ini-{oldVersion}',
-                      {'si2csi.db': f'{artefactDir}si2csi.db',
-                       'bioseq_info.db': f'{artefactDir}bioseq_info.db',
-                       'blob_prop.db': f'{artefactDir}blob_prop.db',
-                       'port': f'{PORT1}',
-                       'ssl_enable': 'false',
-                       'ssl_cert': '',
-                       'ssl_key': '',
-                       'http_max_running': MAX_RUNNING})
+    if options.skip_config:
+        # Config is supposed to be there already
+        if not os.path.exists(f'{artefactDir}pubseq_gateway.ini-{oldVersion}'):
+            print_error(f'Cannot find prepared config file {artefactDir}pubseq_gateway.ini-{oldVersion}')
+            return 1
+    else:
+        prepareConfigFile(f'{artefactDir}pubseq_gateway.ini.baseline',
+                          f'{artefactDir}pubseq_gateway.ini-{oldVersion}',
+                          {'si2csi.db': f'{artefactDir}si2csi.db',
+                           'bioseq_info.db': f'{artefactDir}bioseq_info.db',
+                           'blob_prop.db': f'{artefactDir}blob_prop.db',
+                           'port': f'{PORT1}',
+                           'ssl_enable': 'false',
+                           'ssl_cert': '',
+                           'ssl_key': '',
+                           'http_max_running': MAX_RUNNING})
 
     # Run the old server
     logFile = f'{artefactDir}pubseq_gateway-compare-{oldVersion}.log'
@@ -1575,16 +1583,22 @@ def compare(commands, options, args):
     time.sleep(AFTER_START_DELAY)
 
     # Prepare the currently built server
-    prepareConfigFile(f'{artefactDir}pubseq_gateway.ini.baseline',
-                      f'{artefactDir}pubseq_gateway.ini',
-                      {'si2csi.db': f'{artefactDir}si2csi.db',
-                       'bioseq_info.db': f'{artefactDir}bioseq_info.db',
-                       'blob_prop.db': f'{artefactDir}blob_prop.db',
-                       'port': f'{PORT2}',
-                       'ssl_enable': 'false',
-                       'ssl_cert': '',
-                       'ssl_key': '',
-                       'http_max_running': MAX_RUNNING})
+    if options.skip_config:
+        # Config is supposed to be there already
+        if not os.path.exists(f'{artefactDir}pubseq_gateway.ini'):
+            print_error(f'Cannot find prepared config file {artefactDir}pubseq_gateway.ini')
+            return 1
+    else:
+        prepareConfigFile(f'{artefactDir}pubseq_gateway.ini.baseline',
+                          f'{artefactDir}pubseq_gateway.ini',
+                          {'si2csi.db': f'{artefactDir}si2csi.db',
+                           'bioseq_info.db': f'{artefactDir}bioseq_info.db',
+                           'blob_prop.db': f'{artefactDir}blob_prop.db',
+                           'port': f'{PORT2}',
+                           'ssl_enable': 'false',
+                           'ssl_cert': '',
+                           'ssl_key': '',
+                           'http_max_running': MAX_RUNNING})
 
     # Run the currently built server
     logFile = f'{artefactDir}pubseq_gateway-compare.log'
