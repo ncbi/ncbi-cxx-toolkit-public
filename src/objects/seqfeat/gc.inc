@@ -206,6 +206,12 @@ static const char* const s_GenCodeTblMemStr[] = {
     "  id 33 ,",
     "  ncbieaa  \"FFLLSSSSYYY*CCWWLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSSKVVVVAAAADDEEGGGG\",",
     "  sncbieaa \"---M-------*-------M---------------M---------------M------------\"",
+    " } ,",
+    " {",
+    "  name \"Alternative Archaeal\" ,",
+    "  id 34 ,",
+    "  ncbieaa  \"FFLLSSSSYY*OCC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG\",",
+    "  sncbieaa \"---M------*---*--------------------M---------------M------------\"",
     " }",
     "}"
 };
