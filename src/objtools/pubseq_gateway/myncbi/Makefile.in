@@ -7,7 +7,7 @@ LIB_PROJ = psg_myncbi
 # Build it manually if you need it
 #SUB_PROJ = test
 
-REQUIRES = CASSANDRA MT Linux GCC
+REQUIRES = CASSANDRA MT Linux
 
 srcdir = @srcdir@
 include @builddir@/Makefile.meta

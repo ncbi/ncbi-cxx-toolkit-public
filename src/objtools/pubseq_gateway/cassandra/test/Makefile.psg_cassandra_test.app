@@ -7,7 +7,7 @@ SRC = psg_cassandra_test unit/blob_record unit/cluster_meta unit/fullscan_plan \
     unit/sync_object
 
 WATCHERS=saprykin
-REQUIRES = CASSANDRA MT Linux GCC
+REQUIRES = CASSANDRA MT Linux
 
 #COVERAGE_FLAGS=-fprofile-arcs -ftest-coverage
 CPPFLAGS=$(ORIG_CPPFLAGS) $(GMOCK_INCLUDE) $(CASSANDRA_INCLUDE) $(COVERAGE_FLAGS)

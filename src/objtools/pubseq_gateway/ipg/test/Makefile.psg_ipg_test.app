@@ -2,7 +2,7 @@ APP = psg_ipg_test
 SRC = psg_ipg_test unit/fetch_report
 
 WATCHERS=saprykin
-REQUIRES = CASSANDRA MT Linux GCC
+REQUIRES = CASSANDRA MT Linux
 
 MY_LIB=psg_ipg psg_cassandra $(COMPRESS_LIBS) \
     xobjutil id2 seqsplit seqset $(SEQ_LIBS) pub medline biblio general xconnect xser xutil
