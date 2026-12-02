@@ -518,7 +518,18 @@ void CUnpublishedReport::ReportUnpublished(const CPub& pub)
 CEutilsClient& CUnpublishedReport::GetEUtils() const
 {
     if (! m_eutils) {
-        m_eutils.reset(new CEutilsClient);
+        string url;
+        if (auto* app = CNcbiApplicationAPI::Instance()) {
+            string_view sv = app->GetConfig().Get("EUtils", "Base_URL");
+            if (sv.ends_with("/entrez/eutils/"sv)) {
+                sv.remove_suffix("/entrez/eutils/"sv.size());
+                url = sv;
+            }
+        }
+        if (url.empty())
+            m_eutils.reset(new CEutilsClient);
+        else
+            m_eutils.reset(new CEutilsClient(url));
     }
     return *m_eutils;
 }
