@@ -1067,7 +1067,7 @@ bool CDirEntry::SetModeEntry(TMode user_mode, TMode group_mode,
             LOG_ERROR_ERRNO(6, "CDirEntry::SetModeEntry(): stat() failed for: " + GetPath());
             return false;
         }
-        ModeFromModeT(st.st_mode, &user, &group, &other);
+        ModeFromModeT(st.st_mode, &user, &group, &other, &special);
     }
     
     UPDATE_PERMS(user,    user_mode);
@@ -6543,13 +6543,9 @@ void CFileIO::Open(const string& filename,
             flags |= (O_CREAT | O_TRUNC);
             break;
         case eCreateNew:
-            if ( CFile(filename).Exists() ) {
-                NCBI_THROW(CFileException, eFileIO,
-                           "Open mode is eCreateNew but file already exists: "
-                           + filename );
-            }
-            flags |= O_CREAT;
-            break;
+            // both flags makes file checking and creation atomic on open()
+            flags |= (O_CREAT | O_EXCL);
+            break;            
         case eOpen:
             // by default
             break;
