@@ -547,19 +547,18 @@ static int x_MbedTlsPull(void* ctx, unsigned char* buf, size_t size)
 static EIO_Status s_MbedTlsRead(void* session, void* buf,
                                 size_t n_todo, size_t* n_done, int* error)
 {
+    mbedtls_ssl_context* const ctx = (mbedtls_ssl_context*) session;
     EIO_Status status;
     int        x_read;
 
     assert(session  &&  buf  &&  n_todo > 0);
 
 again:
-    x_read = mbedtls_ssl_read((mbedtls_ssl_context*) session,
-                              (unsigned char*) buf, n_todo);
+    x_read = mbedtls_ssl_read(ctx, (unsigned char*) buf, n_todo);
     assert(x_read < 0  ||  (size_t) x_read <= n_todo);
 
     if (x_read <= 0) {
-        status = x_ErrorToStatus(x_read, (mbedtls_ssl_context*) session,
-                                 eIO_Read);
+        status = x_ErrorToStatus(x_read, ctx, eIO_Read);
 #ifdef MBEDTLS_ERR_SSL_RECEIVED_NEW_SESSION_TICKET
         if (x_read == MBEDTLS_ERR_SSL_RECEIVED_NEW_SESSION_TICKET) {
             char errbuf[256];
@@ -568,8 +567,18 @@ again:
             goto again;
         }
 #endif
-        if (status == eIO_Success  &&  x_read == MBEDTLS_ERR_SSL_WANT_READ)
-            goto again;
+        if (status == eIO_Success  &&  x_read == MBEDTLS_ERR_SSL_WANT_READ) {
+#if MBEDTLS_VERSION_MAJOR >= 3
+            SOCK sock = ((SNcbiSSLctx*)(ctx->MBEDTLS_PRIVATE(p_bio)))->sock;
+#else
+            SOCK sock = ((SNcbiSSLctx*)(ctx->p_bio))->sock;
+#endif
+            const STimeout* timeout = SOCK_GetTimeout(sock, eIO_Read);
+            status = SOCK_Wait(sock, eIO_Read, timeout);
+            if (status == eIO_Success) {
+                goto again;
+            }
+        }
         *error = x_read;
         x_read = 0;
     } else
