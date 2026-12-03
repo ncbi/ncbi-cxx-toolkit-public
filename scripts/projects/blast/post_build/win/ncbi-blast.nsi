@@ -198,13 +198,20 @@ Section "DefaultSection" SecDflt
 
   SetOutPath "$INSTDIR\bin"
 
+  ; ncbi.ini is per-user, including for all-users installations.
+  SetShellVarContext current
+
   ; Sharing is on only when explicitly 1; any other value means "false".
   ${If} $share_data_opt_in == 1
-    WriteINIStr "$INSTDIR\bin\ncbi.ini" BLAST BLAST_USAGE_REPORT true
+    WriteINIStr "$APPDATA\ncbi.ini" BLAST BLAST_USAGE_REPORT true
   ${Else}
-    WriteINIStr "$INSTDIR\bin\ncbi.ini" BLAST BLAST_USAGE_REPORT false
+    WriteINIStr "$APPDATA\ncbi.ini" BLAST BLAST_USAGE_REPORT false
   ${EndIf}
+  WriteINIStr "$APPDATA\ncbi.ini" NCBI ".Inherits" "$\"-%NCBI%\\ncbi.ini, -C:\\Windows\\ncbi.ini$\""
 
+  ${If} $install_mode == "all"
+    SetShellVarContext all
+  ${EndIf}
 
   File "blastn.exe"
   File "blastp.exe"
@@ -235,6 +242,10 @@ Section "DefaultSection" SecDflt
   File "blastn_vdb.exe"
   File "tblastn_vdb.exe"
   File "blast_formatter_vdb.exe"
+  File "blast_usage_report.exe"
+  File "makeclusterdb.exe"
+  File "clusterdbcmd.exe"
+
 
   SetOutPath "$INSTDIR\doc"
   File "README.txt"
@@ -309,6 +320,9 @@ Section "Uninstall"
   Delete "$INSTDIR\bin\blastn_vdb.exe"
   Delete "$INSTDIR\bin\tblastn_vdb.exe"
   Delete "$INSTDIR\bin\blast_formatter_vdb.exe"
+  Delete "$INSTDIR\bin\blast_usage_report.exe"
+  Delete "$INSTDIR\bin\makeclusterdb.exe"
+  Delete "$INSTDIR\bin\clusterdbcmd.exe"
   Delete "$INSTDIR\doc\README.txt"
   Delete "$INSTDIR\doc\BLAST_PRIVACY"
   RmDir "$INSTDIR\bin"
