@@ -3977,7 +3977,7 @@ static EIO_Status s_SelectStallsafe(size_t                n,
             /* try to upread immediately readable sockets */
             if (polls[i].revent == eIO_Read  &&  polls[i].event == eIO_Write) {
                 size_t dummy/*dontcare*/;
-                ESwitch old_r_on_w = sock->r_on_w;
+                ESwitch old_r_on_w = polls[i].sock->r_on_w;
                 sock = polls[i].sock;
                 assert(sock                          &&
                        sock->sock != SOCK_INVALID    &&
