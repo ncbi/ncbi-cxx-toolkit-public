@@ -116,6 +116,11 @@ void  ncbi::CNcbiError::SetErrno( int, std::string&& )                          
 void  ncbi::CNcbiError::SetErrno( int, const char* )                            {}
 void  ncbi::CNcbiError::SetErrno( int, const std::string& )                     {}
 void  ncbi::CNcbiError::SetErrno( int, const ncbi::CTempString )                {}
+const ncbi::CNcbiError& ncbi::CNcbiError::GetLast(void)   {
+    ncbi::CNcbiError* p = nullptr;
+    return *p;
+}
+ncbi::CNcbiError::ECode ncbi::CNcbiError::Code(void) const {return eUnknown;}
 #endif
 
 #if defined(NCBI_OS_MSWIN)
