@@ -2366,13 +2366,18 @@ void CDirEntry::DereferenceLink(ENormalizePath normalize)
     // Not implemented
     return;
 #endif
-    string prev;
+    constexpr unsigned int kMaxLinkDepth = 1024;
+    unsigned int link_depth = 0;
     while ( IsLink() ) {
+        if (++link_depth > kMaxLinkDepth) {
+            CNcbiError::Set(CNcbiError::eTooManySymbolicLinkLevels);
+            NCBI_THROW(CFileException, eFileIO,
+                       "CDirEntry::DereferenceLink(): Symbolic link depth limit exceeded for: " + GetPath());
+        }
         string name = LookupLink();
-        if ( name.empty() ||  name == prev ) {
+        if ( name.empty() ) {
             return;
         }
-        prev = name;
         if ( IsAbsolutePath(name) ) {
             Reset(name);
         } else {
@@ -3403,7 +3408,7 @@ bool CFile::Copy(const string& newname, TCopyFlags flags, size_t buf_size) const
         // UNIX: check on copying file into yourself.
         // MS Window's ::CopyFile() can recognize such case.
 #if defined(NCBI_OS_UNIX)
-        if ( src.IsIdentical(dst.GetPath()) ) {
+        if ( src.IsIdentical(dst.GetPath(), eFollowLinks) ) {
             LOG_ERROR_NCBI(41, "CFile::Copy(): Cannot copy into itself: " + src.GetPath(),
                            CNcbiError::eOperationNotPermitted);
             return false;
@@ -4403,15 +4408,23 @@ bool CDir::Remove(TRemoveFlags flags) const
     }
 
 #if !defined(NCBI_OS_MSWIN)
-    // Make directory writable for user to remove any entry inside
+    // Make directory writable for user to remove any entry inside.
+    // Change permissions on this directory itself, without processing its contents.
+    // Amd preserve fIgnoreMissing if the caller supplied it.
     SetMode(CDirEntry::fWrite | static_cast<TMode>(CDirEntry::fModeAdd), 
             CDirEntry::fModeNoChange,
-            CDirEntry::fModeNoChange);
+            CDirEntry::fModeNoChange,
+            0,
+            eEntryOnly | (flags & fIgnoreMissing));
 #endif
 
     // Read all entries in directory
     unique_ptr<TEntries> contents(GetEntriesPtr());
     if (!contents.get()) {
+        if ((flags & fIgnoreMissing) &&
+            CNcbiError::GetLast().Code() == CNcbiError::eNoSuchFileOrDirectory) {
+            return true;
+        }
         LOG_ERROR(72, "CDir::Remove(): Cannot get content of: " + GetPath());
         return false;
     }
@@ -4516,6 +4529,10 @@ bool CDir::SetMode(TMode user_mode,  TMode group_mode,
     // Read all entries in directory
     unique_ptr<TEntries> contents(GetEntriesPtr());
     if (!contents.get()) {
+        if ((flags & fIgnoreMissing) &&
+            CNcbiError::GetLast().Code() == CNcbiError::eNoSuchFileOrDirectory) {
+            return true;
+        }
         LOG_ERROR(74, "CDir::SetMode(): Cannot get content of: " + GetPath());
         return false;
     }
@@ -6465,6 +6482,11 @@ void CFileIO::Open(const string& filename,
                    EAccessMode   access_mode,
                    EShareMode    share_mode)
 {
+    if (m_Handle != kInvalidHandle) {
+        // Previous file must be closed explicitly before trying to use another one.
+        NCBI_THROW(CFileException, eFileIO,
+                "CFileIO::Open(): Handle already open");
+    }
     string errmsg;
 
 #if defined(NCBI_OS_MSWIN)
@@ -6607,6 +6629,7 @@ void CFileIO::CreateTemporary(const string& dir,
                               EAutoRemove auto_remove)
 {
     if (m_Handle != kInvalidHandle) {
+       // Previous file must be closed explicitly before trying to use another one.
        NCBI_THROW(CFileException, eFileIO,
                   "Cannot create temporary: Handle already open");
     }
@@ -7336,12 +7359,31 @@ void CFileLock::x_Init(const char* filename, EType type, TOffsetType offset, siz
     if (filename) {
         m_CloseHandle = true;
     }
-    m_Lock = new SLock;
 
-    // Lock file if necessary
-    if (F_ISSET(m_Flags, fLockNow)) {
-         Lock(type, offset, length);
+    // Catch exceptions from Lock() to close already opened handles
+    try {
+        m_Lock = new SLock;
+        if (F_ISSET(m_Flags, fLockNow)) {
+            Lock(type, offset, length);
+        }
     }
+    catch (...) {
+        x_CloseHandle();
+        throw;
+    }
+}
+
+void CFileLock::x_CloseHandle(void)
+{
+    if (m_CloseHandle && m_Handle != kInvalidHandle) {
+#if defined(NCBI_OS_MSWIN)
+        ::CloseHandle(m_Handle);
+#elif defined(NCBI_OS_UNIX)
+        ::close(m_Handle);
+#endif
+    }
+    m_Handle = kInvalidHandle;
+    m_CloseHandle = false;
 }
 
 
@@ -7359,14 +7401,7 @@ CFileLock::~CFileLock()
     catch (const CException& e) {
         NCBI_REPORT_EXCEPTION_X(4, "CFileLock::~CFileLock(): Cannot unlock", e);
     }
-
-    if (m_CloseHandle) {
-#if defined(NCBI_OS_MSWIN)
-        ::CloseHandle(m_Handle);
-#elif defined(NCBI_OS_UNIX)
-        ::close(m_Handle);
-#endif
-    }
+    x_CloseHandle();
     return;
 }
 

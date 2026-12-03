@@ -539,7 +539,8 @@ public:
         fCF_Backup          = (1 << 3) | fCF_Overwrite,
 
         /// Safe copy (copy to temporary object and rename).
-        /// Be aware if used together with fCF_TopDirOnly for copying directories: 
+        /// @warning
+        ///   Be aware if used together with fCF_TopDirOnly for copying directories: 
         ///    if specified -- full copy of the source directory will be created,
         ///        after successful copying it replaces the destination.
         ///    if not specified -- existing destination directory will be "upgraded"
@@ -607,6 +608,11 @@ public:
                    size_t buf_size = 0) const;
 
     /// Rename flags
+    ///
+    /// @warning
+    ///   Be aware using fRF_[Overwrite|Update|Backup] flags if your source
+    ///   and destination overlap; for example, if you try to rename a directory
+    ///   into some of its subdirectory. In that case it can remove original files.
     enum ERenameFlags {
         /// Remove destination if it exists.
         fRF_Overwrite   = (1 << 1),
@@ -895,6 +901,9 @@ public:
     /// @note
     ///   This method dereference only last component of the path.
     ///   To dereference all path components use DereferencePath() method.
+    /// @throws
+    ///   CFileException on Unix if resolving the entry requires following
+    ///   more than 1024 symbolic links.
     /// @sa 
     ///   DereferencePath, IsLink, LookupLink, NormalizePath
     void DereferenceLink(ENormalizePath normalize = eNormalizePath);
@@ -1972,6 +1981,9 @@ public:
     ///   TRUE if operation successful; FALSE, otherwise.
     /// @sa
     ///   CDirEntry::TCopyFlags, CDirEntry::Copy, CFile::Copy
+    /// @warning
+    ///   Target directory should be different.
+    ///   Never copy directory into its subdirectory, that can lead to infinity loop.
     virtual bool Copy(const string& new_path, TCopyFlags flags = fCF_Default,
                       size_t buf_size = 0) const;
 
@@ -3884,6 +3896,8 @@ public:
 protected:
     /// Auxiliary method for constructors.
     void x_Init(const char* filename, EType type, TOffsetType offset, size_t length);
+    // Close file handle
+    void x_CloseHandle(void);
 
 private:
     TFileHandle    m_Handle;      ///< System file handle.

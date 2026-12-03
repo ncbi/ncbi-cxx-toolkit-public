@@ -1200,6 +1200,57 @@ static void s_TEST_SymLink(void)
 #endif
 }
 
+// DereferenceLink() must resolve repeated targets and reject loops.
+
+static void s_TEST_SymLink_DereferenceLink_Loop(void)
+{
+#if defined(NCBI_OS_UNIX)
+    CDir dir(CDirEntry::GetTmpNameEx(".", "dereference_"));
+    assert( dir.Create() );
+    CFileDeleteList cleanup;
+    cleanup.Add(dir.GetPath());
+
+    string nested = CDirEntry::MakePath(dir.GetPath(), "sub/sub");
+    assert( CDir(nested).CreatePath() );
+    CFile target(CDirEntry::MakePath(nested, "link"));
+    s_CreateTestFile(target.GetPath());
+    CSymLink first(CDirEntry::MakePath(dir.GetPath(), "link"));
+    CSymLink second(CDirEntry::MakePath(dir.GetPath(), "sub/link"));
+    assert( first.Create("sub/link") );
+    assert( second.Create("sub/link") );
+
+    CSymLink self(CDirEntry::MakePath(dir.GetPath(), "self"));
+    CSymLink cycle_a(CDirEntry::MakePath(dir.GetPath(), "cycle_a"));
+    CSymLink cycle_b(CDirEntry::MakePath(dir.GetPath(), "cycle_b"));
+    assert( self.Create("self") );
+    assert( cycle_a.Create("cycle_b") );
+    assert( cycle_b.Create("cycle_a") );
+    const CSymLink* cyclic_links[] = { &self, &cycle_a };
+
+    for (auto normalize : { eNormalizePath, eNotNormalizePath }) {
+        CDirEntry entry(first.GetPath());
+        entry.DereferenceLink(normalize);
+        assert( entry.IsFile(eIgnoreLinks) );
+        assert( entry.IsIdentical(target.GetPath()) );
+
+        for (const auto* link : cyclic_links) {
+            CDirEntry cyclic_entry(link->GetPath());
+            bool caught = false;
+            try {
+                cyclic_entry.DereferenceLink(normalize);
+            }
+            catch (const CFileException& ex) {
+                caught = true;
+                assert( ex.GetErrCode() == CFileException::eFileIO );
+                assert( CNcbiError::GetLast().Code() ==
+                        CNcbiError::eTooManySymbolicLinkLevels );
+            }
+            assert( caught );
+        }
+    }
+#endif
+}
+
 
 //----------------------------------------------------------------------------
 // Memory mapping
@@ -1845,14 +1896,20 @@ int CTest::Run(void)
         s_TEST_MatchesMask();
         s_TEST_StrToMode();
         s_TEST_IsIdentical();
+
         // CFile
         s_TEST_File();
+
         // CDir
         s_TEST_Dir();
+
         // CSymLink
         s_TEST_SymLink();
+        s_TEST_SymLink_DereferenceLink_Loop();
+
         // CMemoryFile
         s_TEST_MemoryFile();
+
         // CFileIO
         s_TEST_FileIO();
     }
