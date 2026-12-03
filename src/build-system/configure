@@ -892,6 +892,8 @@ serial
 XCONNEXT
 CONNEXT
 OPT_GROUPS
+POP_STATE
+PUSH_STATE
 NO_WHOLE_ARCHIVE
 WHOLE_ARCHIVE
 NO_AS_NEEDED
@@ -38673,6 +38675,12 @@ c_ncbi_runpath=`echo "$ncbi_runpath" | sed -e 's:\\$\\$:\\$:g'`
 
 
 #AC_SUBST(real_srcdir)
+
+
+
+
+
+
 
 
 
