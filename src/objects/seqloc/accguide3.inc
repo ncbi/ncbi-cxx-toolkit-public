@@ -30,9 +30,9 @@
  *
  */
 
-/* time_t value corresponding to Wed Nov 18 10:42:03 EST 2026; formally
+/* time_t value corresponding to Mon Nov 30 10:11:18 EST 2026; formally
  * expressed as unsigned long so output can stand fully on its own. */
-static const unsigned long kBuiltInGuide_Timestamp = 1795016523UL;
+static const unsigned long kBuiltInGuide_Timestamp = 1796051478UL;
 static const char* const kBuiltInGuide[] = {
     "# $Id$",
     "version  3 # of file format",
