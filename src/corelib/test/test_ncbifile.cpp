@@ -720,17 +720,7 @@ static void s_TEST_File(void)
         user = group = other = 0;
         assert ( f.GetMode(&user, &group, &other) );
         cout << "File type : " << file_type << endl;
-        cout << "File mode : "
-             << ((user  & CDirEntry::fRead)    ? "r" : "-")
-             << ((user  & CDirEntry::fWrite)   ? "w" : "-")
-             << ((user  & CDirEntry::fExecute) ? "x" : "-")
-             << ((group & CDirEntry::fRead)    ? "r" : "-")
-             << ((group & CDirEntry::fWrite)   ? "w" : "-")
-             << ((group & CDirEntry::fExecute) ? "x" : "-")
-             << ((other & CDirEntry::fRead)    ? "r" : "-")
-             << ((other & CDirEntry::fWrite)   ? "w" : "-")
-             << ((other & CDirEntry::fExecute) ? "x" : "-")
-             << endl;
+        cout << "File mode : " << f.ModeToString(user, group, other, 0, CDirEntry::eModeFormat_List) << endl;
         string owner_name, group_name;
         assert( f.GetOwner(&owner_name, &group_name) );
         cout << "File owner: " << owner_name << ":" << group_name << endl;

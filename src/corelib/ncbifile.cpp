@@ -248,6 +248,17 @@ NCBI_PARAM_DEF_EX(bool, NCBI, FileAPILogging, DEFAULT_LOGGING_VALUE,
 // CDirEntry
 //
 
+CDirEntry::CDirEntry(void)
+    : CDirEntry(kEmptyStr)
+{
+    m_DefaultMode[eUser]    = m_DefaultModeGlobal[eFile][eUser];
+    m_DefaultMode[eGroup]   = m_DefaultModeGlobal[eFile][eGroup];
+    m_DefaultMode[eOther]   = m_DefaultModeGlobal[eFile][eOther];
+    m_DefaultMode[eSpecial] = m_DefaultModeGlobal[eFile][eSpecial];
+    return;
+}
+
+
 CDirEntry::CDirEntry(const string& name)
 {
     Reset(name);
@@ -6331,10 +6342,11 @@ void x_Glob(const string& path,
 
 void FindFiles(const string& pattern,  std::list<string>& result, TFindFiles flags)
 {
-    TFindFiles find_type = flags & fFF_All;
-    if ( find_type == 0 ) {
+    // If not explicitly specified search for files and directories
+    if ((flags & fFF_All) == 0) {
         flags |= fFF_All;
     }
+    const TFindFiles find_type = flags & fFF_All;
 
     string kDirSep(1, CDirEntry::GetPathSeparator());
     string abs_path = CDirEntry::CreateAbsolutePath(pattern);

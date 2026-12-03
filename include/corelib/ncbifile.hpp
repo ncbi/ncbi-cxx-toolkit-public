@@ -3048,10 +3048,12 @@ void FindFilesInDir(const CDir&            dir,
                     TFindFunc&             find_func,
                     TFindFiles             flags = fFF_Default)
 {
-    TFindFiles find_type = flags & fFF_All;
-    if ( find_type == 0 ) {
+    // If not explicitly specified search for files and directories
+    if ((flags & fFF_All) == 0) {
         flags |= fFF_All;
     }
+    const TFindFiles find_type = flags & fFF_All;
+
     unique_ptr<CDir::TEntries> 
         contents(dir.GetEntriesPtr(kEmptyStr, CDir::fIgnoreRecursive | CDir::fIgnorePath));
     if (contents.get() == NULL) {
@@ -3101,10 +3103,12 @@ void FindFilesInDir(const CDir&   dir,
                     TFindFunc&    find_func,
                     TFindFiles    flags = fFF_Default)
 {
-    TFindFiles find_type = flags & fFF_All;
-    if ( find_type == 0 ) {
+    // If not explicitly specified search for files and directories
+    if ((flags & fFF_All) == 0) {
         flags |= fFF_All;
     }
+    const TFindFiles find_type = flags & fFF_All;
+
     unique_ptr<CDir::TEntries> 
         contents(dir.GetEntriesPtr(kEmptyStr, CDir::fIgnoreRecursive |  CDir::fIgnorePath));
     if (contents.get() == NULL) {
@@ -3924,13 +3928,6 @@ private:
 
 
 // CDirEntry
-
-inline
-CDirEntry::CDirEntry(void)
-    : m_DefaultMode{0}
-{
-    return;
-}
 
 inline
 const string& CDirEntry::GetPath(void) const
