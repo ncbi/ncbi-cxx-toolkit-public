@@ -13,7 +13,8 @@ if(NCBI_PTBCFG_USECONAN)
     NCBI_notice("#############################################################################")
     NCBI_notice("Installing Conan packages")
     find_program(NCBI_CONAN_APP conan${CMAKE_EXECUTABLE_SUFFIX})
-    if(NCBI_CONAN_APP)
+    NCBI_notice("Conan: ${NCBI_CONAN_APP}")
+    if(EXISTS "${NCBI_CONAN_APP}")
         execute_process(
             COMMAND ${NCBI_CONAN_APP} version
             WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
@@ -26,7 +27,6 @@ if(NCBI_PTBCFG_USECONAN)
             set(NCBI_CONAN_VERSION 1)
             message(FATAL_ERROR "Conan v1.x is not supported")
         endif()
-        NCBI_notice("Conan: ${NCBI_CONAN_APP}")
         execute_process(
             COMMAND ${NCBI_CONAN_APP} --version
         )
