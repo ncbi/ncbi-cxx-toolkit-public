@@ -279,13 +279,13 @@ void CPSGS_CDDProcessor::x_ReportResultStatus(SPSGS_AnnotRequest::EPSGS_ResultSt
 void CPSGS_CDDProcessor::Process()
 {
     _ASSERT(GetRequest());
-    CRequestContextResetter     context_resetter;
-    GetRequest()->SetRequestContext();
     if (x_IsCanceled()) {
         return;
     }
-
     x_SetState("processing");
+
+    CRequestContextResetter     context_resetter;
+    GetRequest()->SetRequestContext();
     try {
         auto req_type = GetRequest()->GetRequestType();
         switch (req_type) {

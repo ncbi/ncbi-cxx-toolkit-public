@@ -203,13 +203,13 @@ string CPSGS_WGSProcessor::GetGroupName() const
 
 void CPSGS_WGSProcessor::Process()
 {
-    CRequestContextResetter context_resetter;
-    GetRequest()->SetRequestContext();
     if ( x_IsCanceled() ) {
         return;
     }
-
     x_SetState("processing");
+
+    CRequestContextResetter context_resetter;
+    GetRequest()->SetRequestContext();
     m_NeedTrace = GetRequest()->NeedTrace();
     try {
         auto req_type = GetRequest()->GetRequestType();

@@ -296,14 +296,13 @@ void CPSGS_SNPProcessor::x_SendError(const string& msg, const exception& exc)
 
 void CPSGS_SNPProcessor::Process()
 {
-    CRequestContextResetter context_resetter;
-    GetRequest()->SetRequestContext();
-
     if (x_IsCanceled()) {
         return;
     }
-    
     x_SetState("processing");
+
+    CRequestContextResetter context_resetter;
+    GetRequest()->SetRequestContext();
     try {
         auto req_type = GetRequest()->GetRequestType();
         switch (req_type) {
@@ -935,13 +934,13 @@ void CPSGS_SNPProcessor::x_Finish(EPSGS_Status status)
 
 void CPSGS_SNPProcessor::x_OnSeqIdResolveFinished(SBioseqResolution&& bioseq_resolution)
 {
-    CRequestContextResetter context_resetter;
-    GetRequest()->SetRequestContext();
     m_PreResolving = false;
     if (x_IsCanceled()) {
         return;
     }
 
+    CRequestContextResetter context_resetter;
+    GetRequest()->SetRequestContext();
     if ( GetRequest()->NeedTrace() ) {
         SendTrace(kSNPProcessorName +
                   " processor finished resolving the requested seq-id");
@@ -981,12 +980,13 @@ void CPSGS_SNPProcessor::x_OnSeqIdResolveError(
     EDiagSev severity,
     const string& message)
 {
-    CRequestContextResetter context_resetter;
-    GetRequest()->SetRequestContext();
     m_PreResolving = false;
     if (x_IsCanceled()) {
         return;
     }
+
+    CRequestContextResetter context_resetter;
+    GetRequest()->SetRequestContext();
     if ( GetRequest()->NeedTrace() ) {
         SendTrace(kSNPProcessorName +
                   " processor failed to resolve the requested seq-id");
@@ -1004,8 +1004,6 @@ void CPSGS_SNPProcessor::x_OnSeqIdResolveError(
 
 void CPSGS_SNPProcessor::x_OnResolutionGoodData(void)
 {
-    CRequestContextResetter context_resetter;
-    GetRequest()->SetRequestContext();
     if (x_IsCanceled()) {
         return;
     }
