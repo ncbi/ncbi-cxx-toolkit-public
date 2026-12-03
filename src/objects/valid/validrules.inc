@@ -30,9 +30,9 @@
  *
  */
 
-/* time_t value corresponding to Thu Aug 27 13:11:19 EDT 2026; formally
+/* time_t value corresponding to Mon Nov 30 10:11:18 EST 2026; formally
  * expressed as unsigned long so output can stand fully on its own. */
-static const unsigned long s_Defaultvalidrules_Timestamp = 1787850679UL;
+static const unsigned long s_Defaultvalidrules_Timestamp = 1796051478UL;
 static const char* const s_Defaultvalidrules[] = {
     "Comment-set ::= {",
     "  {",
