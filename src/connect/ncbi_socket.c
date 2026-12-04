@@ -3977,7 +3977,6 @@ static EIO_Status s_SelectStallsafe(size_t                n,
             /* try to upread immediately readable sockets */
             if (polls[i].revent == eIO_Read  &&  polls[i].event == eIO_Write) {
                 size_t dummy/*dontcare*/;
-                ESwitch old_r_on_w = polls[i].sock->r_on_w;
                 sock = polls[i].sock;
                 assert(sock                          &&
                        sock->sock != SOCK_INVALID    &&
@@ -3988,9 +3987,7 @@ static EIO_Status s_SelectStallsafe(size_t                n,
                        (sock->r_on_w == eOn
                         ||  (sock->r_on_w == eDefault
                              &&  s_ReadOnWrite == eOn)));
-                sock->r_on_w = eOff;
                 (void) s_Read_(sock, 0, 0, &dummy, -1/*upread*/);
-                sock->r_on_w = old_r_on_w;
                 if (sock->w_status == eIO_Closed) {
                     polls[i].revent = eIO_Write;
                     ++x_ready;
@@ -4135,10 +4132,12 @@ static EIO_Status s_Send(SOCK        sock,
             SSOCK_Poll            poll;
             EIO_Status            status;
             const struct timeval* timeout;
+            ESwitch               old_r_on_w = sock->r_on_w;
 
 #ifdef NCBI_OS_MSWIN
             struct timeval        slice;
             unsigned int          writable = sock->writable;
+
 
             /* special send()'s semantics of IO event recording reset */
             sock->writable = 0/*false*/;
@@ -4188,7 +4187,11 @@ static EIO_Status s_Send(SOCK        sock,
             poll.event  = eIO_Write;
             poll.revent = eIO_Open;
             /* stall protection:  try pulling incoming data from the socket */
+            if (sock->sslctx) {
+                sock->r_on_w = eOff;
+            }
             status = s_SelectStallsafe(1, &poll, timeout, 0);
+            sock->r_on_w = old_r_on_w;
             assert(poll.event == eIO_Write);
 #ifdef NCBI_OS_MSWIN
             if (error == WSAENOBUFS) {
@@ -4491,6 +4494,21 @@ static EIO_Status s_Write(SOCK        sock,
                           int/*bool*/ oob)
 {
     EIO_Status status = s_Write_(sock, data, size, n_written, oob);
+    if (status == eIO_Timeout  &&  sock->sslctx
+        &&  (sock->r_on_w == eOn
+             ||  (sock->r_on_w == eDefault  &&  s_ReadOnWrite == eOn))) {
+        SSOCK_Poll            poll;
+        const struct timeval* timeout = SOCK_GET_TIMEOUT(sock, w);
+        poll.sock   = sock;
+        poll.event  = eIO_Write;
+        poll.revent = eIO_Open;
+        if (s_SelectStallsafe(1, &poll, timeout, 0) == eIO_Success) {
+            size_t n = 0;
+            status = s_Write_(sock, (const char*) data + *n_written,
+                              size - *n_written, &n, oob);
+            *n_written += n;
+        }
+    }
     if (s_ErrHook  &&  status != eIO_Success) {
         SSOCK_ErrInfo info;
         char          addr[SOCK_ADDRSTRLEN];
