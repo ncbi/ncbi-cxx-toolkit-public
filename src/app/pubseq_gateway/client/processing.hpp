@@ -210,7 +210,7 @@ private:
     inline static auto sm_DataLimit = numeric_limits<size_t>::max();
     inline static auto sm_PreviewSize = numeric_limits<size_t>::max();
     inline static auto m_OutputFormat = eSerial_None;
-    inline thread_local static SDataDeserializer tsm_Deserializer = m_OutputFormat;
+    static thread_local SDataDeserializer tsm_Deserializer;
 };
 
 struct SDataOnly

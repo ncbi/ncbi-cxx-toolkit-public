@@ -51,6 +51,7 @@
 BEGIN_NCBI_SCOPE
 
 bool CJsonResponse::sm_SetReplyType = true;
+thread_local SDataDeserializer CJsonResponse::tsm_Deserializer = m_OutputFormat;
 EDiagSev SParams::min_severity = eDiag_Warning;
 bool SParams::verbose = false;
 
