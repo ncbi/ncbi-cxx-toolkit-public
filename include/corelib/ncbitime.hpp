@@ -90,23 +90,28 @@ typedef Int8 TSeconds;
 /// Number of nanoseconds in one second.
 ///
 /// Interval for it is from 0 to 999,999,999.
-const long kNanoSecondsPerSecond = 1000000000;
+constexpr long kNanoSecondsPerSecond = 1000000000;
 
 /// Number of microseconds in one second.
 ///
 /// Interval for it is from 0 to 999,999.
-const long kMicroSecondsPerSecond = 1000000;
+constexpr long kMicroSecondsPerSecond = 1000000;
 
 /// Number milliseconds in one second.
 ///
 /// Interval for it is from 0 to 999.
-const long kMilliSecondsPerSecond = 1000;
+constexpr long kMilliSecondsPerSecond = 1000;
+
+/// Number seconds in one hour.
+///
+/// Interval for it is from 0 to 3599.
+constexpr time_t kSecondsPerHour = 3600;
 
 /// The average length of the year in the Gregorian (modern) calendar (in days)
-const double   kAverageDaysPerYear     = 365.2425;
+constexpr double   kAverageDaysPerYear     = 365.2425;
 /// The average length of the year in the Gregorian (modern) calendar (in seconds)
-const TSeconds kAverageSecondsPerYear  = 31556952;  // 365.2425*24*3600
-const TSeconds kAverageSecondsPerMonth = kAverageSecondsPerYear/12;
+constexpr TSeconds kAverageSecondsPerYear  = 31556952;  // 365.2425*24*3600
+constexpr TSeconds kAverageSecondsPerMonth = kAverageSecondsPerYear/12;
 
 
 // Time formats in databases (always contain local time only!)
@@ -1889,6 +1894,9 @@ NCBI_DEPRECATED typedef CDeadline CAbsTimeout;
 /// Getting local time may trigger request to a time server daemon,
 /// thus potentially causing a relatively significant delay,
 /// so we 'll need a caching local timer.
+///
+/// @note:
+///   The cached UTC offset can lag a real DST transition until the next tuneup.
 
 class NCBI_XNCBI_EXPORT CFastLocalTime
 {
@@ -1898,31 +1906,37 @@ public:
     /// an hour. Default:  check once, 5 seconds after each hour.
     CFastLocalTime(unsigned int sec_after_hour = 5);
 
-    /// Get local time
+    /// Get local time, extrapolated from the last tuneup.
     CTime GetLocalTime(void);
 
-    /// Get difference in seconds between UTC and current local time
-    /// (daylight information included)
+    /// Get UTC minus local time in seconds, including daylight saving at the last tuneup.
     int GetLocalTimezone(void);
 
     /// Do unscheduled check
     void Tuneup(void);
 
 private:
+    /// Get local time from a system timer
+    CTime x_GetLocalTime(time_t& timer);
+
     /// Internal version of Tuneup()
     bool x_Tuneup(time_t timer, long nanosec);
 
-private:
-    unsigned int m_SecAfterHour;  ///< Time interval in seconds after hour
-                              ///< in which we should avoid to do Tuneup().
-    CTime   m_LocalTime;      ///< Current local time
-    CTime   m_TunedTime;      ///< Last tuned time (changed by Tuneup())
+    /// Check if this is a time to make Tuneup
+    bool x_IsTuneupDue(time_t timer);
 
-    time_t  m_LastTuneupTime; ///< Last Tuneup() time
-    time_t  m_LastSysTime;    ///< Last system time
-    int     m_Timezone;       ///< Cached timezone adjustment for local time
-    int     m_Daylight;       ///< Cached system daylight information
-    void* volatile m_IsTuneup;///< (bool) Tuneup() in progress (MT)
+private:
+    unsigned int m_SecAfterHour;///< Time interval in seconds after hour
+                                ///< in which we should avoid to do Tuneup().
+    CTime   m_LocalTime;        ///< Current local time
+    CTime   m_TunedTime;        ///< Last tuned time (changed by Tuneup())
+
+    time_t  m_LastTuneupTime;   ///< Last Tuneup() time_t
+    time_t  m_LastSysTime;      ///< System second represented by m_LocalTime
+    int     m_Timezone;         ///< Cached timezone adjustment for local time
+    int     m_Daylight;         ///< Cached system daylight information
+
+    void* volatile m_IsTuneup;  ///< (bool) Tuneup() in progress (MT)
 };
 
 

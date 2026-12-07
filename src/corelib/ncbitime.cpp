@@ -3985,6 +3985,10 @@ CFastLocalTime::CFastLocalTime(unsigned int sec_after_hour)
       m_LastTuneupTime(0), m_LastSysTime(0),
       m_Timezone(0), m_IsTuneup(NULL)
 {
+    if (sec_after_hour >= static_cast<unsigned int>(kSecondsPerHour)) {
+        NCBI_THROW(CTimeException, eArgument,
+                   "Fast local time tuneup delay must be between 0 and 3599 seconds");
+    }
 #if !defined(NCBI_TIMEZONE_IS_UNDEFINED)
     // MT-Safe protect: use CTime locking mutex
 #if USE_TIME_MUTEX
@@ -4016,11 +4020,32 @@ void CFastLocalTime::Tuneup(void)
 }
 
 
+bool CFastLocalTime::x_IsTuneupDue(time_t timer)
+{
+    if (!m_LastTuneupTime) {
+        return true;
+    }
+    const time_t current_hour = timer / kSecondsPerHour;
+    const time_t last_tuneup_hour = m_LastTuneupTime / kSecondsPerHour;
+    const time_t second_of_hour = timer % kSecondsPerHour;
+
+    return current_hour != last_tuneup_hour &&
+           (current_hour > last_tuneup_hour + 1 ||
+            second_of_hour >= static_cast<time_t>(m_SecAfterHour));
+}
+
+
 bool CFastLocalTime::x_Tuneup(time_t timer, long nanosec)
 {
     // Tuneup in progress
     if (SwapPointers(&m_IsTuneup, (void*)1))
         return false;
+
+    // Guard to automatically reset m_IsTuneup
+    struct STuneupGuard {
+        void* volatile* flag;
+        ~STuneupGuard() { SwapPointers(flag, nullptr); }
+    } tuneup_guard{&m_IsTuneup};
 
     // MT-Safe protect: use CTime locking mutex
 #if USE_TIME_MUTEX
@@ -4041,11 +4066,8 @@ bool CFastLocalTime::x_Tuneup(time_t timer, long nanosec)
     // Copy tuned time to cached local time
     CMutexGuard FLT_LOCK(s_FastLocalTimeMutex);
     m_LastTuneupTime = timer;
-    m_LocalTime   = m_TunedTime;
-    m_LastSysTime = m_LastTuneupTime;
-
-    // Clear flag
-    m_IsTuneup = NULL;
+    m_LocalTime      = m_TunedTime;
+    m_LastSysTime    = m_LastTuneupTime;
 
     return true;
 }
@@ -4053,16 +4075,19 @@ bool CFastLocalTime::x_Tuneup(time_t timer, long nanosec)
 
 CTime CFastLocalTime::GetLocalTime(void)
 {
+    time_t timer;
+    return x_GetLocalTime(timer);
+}
+
+
+CTime CFastLocalTime::x_GetLocalTime(time_t& timer)
+{
     CMutexGuard LOCK(eEmptyGuard);
 
 retry:
-    // Get system time
-    time_t timer;
-    long ns;
-    CTime::GetCurrentTimeT(&timer, &ns);
+    long nanosec;
+    CTime::GetCurrentTimeT(&timer, &nanosec);
 
-    // Avoid to make time tune up in first m_SecAfterHour for each hour
-    // Otherwise do this at each hours/timezone change.
     if ( !m_IsTuneup ) {
 #if !defined(NCBI_TIMEZONE_IS_UNDEFINED)
         // Get current timezone
@@ -4077,70 +4102,39 @@ retry:
             x_daylight = Daylight();
         }}
 #endif
-        if ( !m_LastTuneupTime  ||
-            ((timer / 3600 != m_LastTuneupTime / 3600)  &&
-             (timer % 3600 >  (time_t)m_SecAfterHour))
+        if ( x_IsTuneupDue(timer)
 #if !defined(NCBI_TIMEZONE_IS_UNDEFINED)
             ||  (x_timezone != m_Timezone  ||  x_daylight != m_Daylight)
 #endif
         ) {
-            if (x_Tuneup(timer, ns)) {
-                return m_LocalTime;
-            }
+            x_Tuneup(timer, nanosec);
         }
     }
-    // MT-Safe protect
-    LOCK.Guard(s_FastLocalTimeMutex);
 
-    if ( !m_LastTuneupTime ) {
+    LOCK.Guard(s_FastLocalTimeMutex);
+    if (!m_LastTuneupTime) {
+        // Tuneup in progress, waut
         LOCK.Release();
         NCBI_SCHED_YIELD();
         goto retry;
-    } else {
-        // Adjust local time on base of system time without any system calls
-        m_LocalTime.AddSecond(timer - m_LastSysTime, CTime::eIgnoreDaylight);
-        m_LocalTime.SetNanoSecond(ns);
     }
+    // Advance the cached wall time by the elapsed system time.
+    // (without any system calls)
+    m_LocalTime.AddSecond(timer - m_LastSysTime, CTime::eIgnoreDaylight);
+    m_LocalTime.SetNanoSecond(nanosec);
     m_LastSysTime = timer;
 
-    // Return computed local time
     return m_LocalTime;
 }
 
 
 int CFastLocalTime::GetLocalTimezone(void)
 {
-#if !defined(NCBI_TIMEZONE_IS_UNDEFINED)
-    // Get system timer
     time_t timer;
-    long ns;
-    CTime::GetCurrentTimeT(&timer, &ns);
-
-    // Avoid to make time tune up in first m_SecAfterHour for each hour
-    // Otherwise do this at each hours/timezone change.
-    if ( !m_IsTuneup ) {
-        // Get current timezone
-        TSeconds x_timezone;
-        int x_daylight;
-        {{
-            // MT-Safe protect: use CTime locking mutex
-#if USE_TIME_MUTEX
-            CMutexGuard LOCK(s_TimeMutex);
-#endif
-            x_timezone = TimeZone();
-            x_daylight = Daylight();
-        }}
-        if ( !m_LastTuneupTime  ||
-            ((timer / 3600 != m_LastTuneupTime / 3600)  &&
-             (timer % 3600 >  (time_t)m_SecAfterHour))
-            ||  (x_timezone != m_Timezone  ||  x_daylight != m_Daylight)
-        ) {
-            x_Tuneup(timer, ns);
-        }
-    }
-#endif
-    // Return local timezone
-    return m_Timezone;
+    // Use the same sample for the cached wall time and its UTC counterpart.
+    CTime local(x_GetLocalTime(timer));
+    local.SetTimeZone(CTime::eUTC);
+    return static_cast<int>(CTime(timer).DiffSecond(local));
 }
 
 
