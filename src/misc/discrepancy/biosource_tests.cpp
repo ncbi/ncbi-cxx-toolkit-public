@@ -1255,7 +1255,7 @@ DISCREPANCY_SUMMARIZE(INCONSISTENT_BIOSOURCE)
 
 // INCONSISTENT_PLASMID_COMPLETE
 
-DISCREPANCY_CASE(INCONSISTENT_PLASMID_COMPLETE, SEQUENCE, eDisc | eSubmitter | eSmart, "Inconsistent BioSource")
+DISCREPANCY_CASE(INCONSISTENT_PLASMID_COMPLETE, SEQUENCE, eDisc | eOncaller | eSubmitter | eSmart | eBig | eFatal, "Inconsistent BioSource")
 {
     const CBioseq& bioseq = context.CurrentBioseq();
     if (bioseq.IsNa()) {
@@ -1325,7 +1325,7 @@ DISCREPANCY_SUMMARIZE(INCONSISTENT_PLASMID_COMPLETE)
         for (vector<string>::iterator itc = complete_plasmid_names.begin(); itc != complete_plasmid_names.end(); itc++)  {
             string match = *itc;
             if (name == match) {
-                rep["Plasmid " + name + " should not appear [n] times"].Add(it.second->GetObjects());
+                rep["Plasmid " + name + " should not appear [n] times"].Add(it.second->GetObjects()).Fatal();
             }
         }
     }
@@ -2015,8 +2015,7 @@ static string GetSubtypeName(const CSubSource& qual)
 static const char* kDupSrc = "[n] source[s] [has] two or more qualifiers with the same value";
 
 
-DISCREPANCY_CASE1(DUP_SRC_QUAL, BIOSRC, eDisc | eOncaller | eSmart, "Each qualifier on a source should have different value",
-    "DUP_SRC_QUAL_DATA")
+DISCREPANCY_CASE1(DUP_SRC_QUAL, BIOSRC, eDisc | eOncaller | eSmart, "Each qualifier on a source should have different value", "DUP_SRC_QUAL_DATA")
 {
     for (const CBioSource* biosrc : context.GetBiosources()) {
         map<string, vector<string> > Map;
