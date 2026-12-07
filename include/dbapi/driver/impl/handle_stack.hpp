@@ -85,6 +85,8 @@ public:
             return m_UserHandler.GetPointer() == handler;
         }
 
+        CUserHandlerWrapper& operator=(const CUserHandlerWrapper& w);
+
         const CDB_UserHandler* GetHandler(void) const
         {
             return m_UserHandler.GetPointer();
@@ -124,7 +126,8 @@ public:
             CObject* m_Obj;
         };
 
-        const CObjGuard         m_ObjGuard;
+        // m_ObjGuard must be declared first (so destroyed last).
+        CObjGuard               m_ObjGuard;
         CRef<CDB_UserHandler>   m_UserHandler;
     };
 

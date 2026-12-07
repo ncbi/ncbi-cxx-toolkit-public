@@ -219,6 +219,14 @@ CDBHandlerStack::CUserHandlerWrapper::~CUserHandlerWrapper(void)
 {
 }
 
+CDBHandlerStack::CUserHandlerWrapper&
+CDBHandlerStack::CUserHandlerWrapper::operator=(const CUserHandlerWrapper& w)
+{
+    m_UserHandler = w.m_UserHandler;
+    m_ObjGuard = w.m_ObjGuard; // must be last!
+    return *this;
+}
+    
 CDBHandlerStack::CUserHandlerWrapper::CObjGuard::CObjGuard(CObject* const obj) :
     m_Obj(obj)
 {
