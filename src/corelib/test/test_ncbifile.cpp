@@ -56,6 +56,10 @@
 USING_NCBI_SCOPE;
 
 
+// Test file data for simple file operations
+constexpr std::string_view kTestFileData = "test data";
+constexpr std::size_t      kTestFileSize = kTestFileData.size();
+
 // Create test file
 static void s_CreateTestFile(const string& file)
 {
@@ -71,7 +75,7 @@ static void s_CreateTestFile(const string& file)
 //  File name splitting tests
 //----------------------------------------------------------------------------
 
-static void s_TEST_SplitPath(void)
+static void s_DirEntry_SplitPath(void)
 {
     string path, disk, dir, title, ext;
     
@@ -210,7 +214,7 @@ static void s_TEST_SplitPath(void)
 //  Path checking tests
 //----------------------------------------------------------------------------
 
-static void s_TEST_CheckPath(void)
+static void s_DirEntry_CheckPath(void)
 {
     CDirEntry d;
 
@@ -412,7 +416,7 @@ static void s_TEST_CheckPath(void)
 //  File name matching test
 //----------------------------------------------------------------------------
 
-static void s_TEST_MatchesMask(void)
+static void s_DirEntry_MatchesMask(void)
 {
     CDirEntry d;
     
@@ -508,7 +512,7 @@ static const SStrToModeTest s_StrToMode[] = {
     { 0,0,0,0, NULL, NULL, NULL, NULL, NULL }
 };
 
-static void s_TEST_StrToMode(void)
+static void s_DirEntry_StrToMode(void)
 {
     for (int i = 0; s_StrToMode[i].str_list; ++i) {
         SStrToModeTest test = s_StrToMode[i];
@@ -553,7 +557,7 @@ static void s_TEST_StrToMode(void)
 //  Check on identical entries
 //----------------------------------------------------------------------------
 
-static void s_TEST_IsIdentical(void)
+static void s_DirEntry_IsIdentical(void)
 {
     CDir dir(CDirEntry::GetTmpNameEx(".", "identity_"));
     assert(dir.Create());
@@ -623,7 +627,7 @@ static void s_TEST_IsIdentical(void)
 //  Work with files
 //----------------------------------------------------------------------------
 
-static void s_TEST_File(void)
+static void s_File(void)
 {
     CFileDeleteList cleanup;
 
@@ -639,7 +643,7 @@ static void s_TEST_File(void)
 
         // Get file size
         assert( f.Exists() );
-        assert( f.GetLength() == 9);
+        assert( f.GetLength() == kTestFileSize);
         if ( f2.Exists() ) {
             f2.Remove();
         }
@@ -821,7 +825,7 @@ static void s_TEST_File(void)
 //  Work with directories
 //----------------------------------------------------------------------------
 
-static void s_TEST_Dir(void)
+static void s_Dir(void)
 {
     CFileDeleteList cleanup;
 
@@ -1062,10 +1066,117 @@ static void s_TEST_Dir(void)
 
 
 //----------------------------------------------------------------------------
+//  CDir::Rename() replacement test
+//----------------------------------------------------------------------------
+
+static void s_Dir_Rename(void)
+{
+    CDir root(CDirEntry::GetTmpNameEx(".", "rename_"));
+    assert(root.Create());
+    CFileDeleteList cleanup;
+    cleanup.Add(root.GetPath());
+
+#if defined(NCBI_OS_UNIX)
+    // An invalid native rename must leave the existing destination intact.
+    {{
+        CDir parent(CDirEntry::MakePath(root.GetPath(), "parent"));
+        CDir child(CDirEntry::MakePath(parent.GetPath(), "child"));
+        assert(child.CreatePath());
+        CFile marker(CDirEntry::MakePath(child.GetPath(), "marker"));
+        s_CreateTestFile(marker.GetPath());
+
+        assert(!parent.Rename(child.GetPath(), CDirEntry::fRF_Overwrite));
+        assert(parent.Exists());
+        assert(child.Exists());
+        assert(marker.Exists());
+        assert(marker.GetLength() == kTestFileSize);
+    }}
+#endif
+
+    // A source that cannot be renamed must not cause destination deletion.
+    {{
+        CDir source_dir(CDirEntry::MakePath(root.GetPath(), "source"));
+        assert(source_dir.Create());
+        CFile source(CDirEntry::MakePath(source_dir.GetPath(), "file"));
+        const string source_path = source.GetPath();
+        CFile destination(CDirEntry::MakePath(root.GetPath(), "destination"));
+        CFile expected(CDirEntry::MakePath(root.GetPath(), "expected"));
+        s_CreateTestFile(source_path);
+        s_CreateTestFile(destination.GetPath());
+        s_CreateTestFile(expected.GetPath());
+
+#if defined(NCBI_OS_MSWIN)
+        auto close_handle = [](HANDLE handle) {
+            if (handle != INVALID_HANDLE_VALUE) {
+                ::CloseHandle(handle);
+            }
+        };
+        unique_ptr<void, decltype(close_handle)> handle(
+            ::CreateFile(_T_XCSTRING(source_path), GENERIC_READ, FILE_SHARE_READ,
+                         NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL),
+            close_handle
+        );
+        assert(handle.get() != INVALID_HANDLE_VALUE);
+        const bool renamed = source.Rename(destination.GetPath(), CDirEntry::fRF_Overwrite);
+        handle.reset();
+        assert(!renamed);
+        assert(CFile(source_path).Exists());
+        assert(destination.Compare(expected.GetPath()));
+#elif defined(NCBI_OS_UNIX)
+        if (::geteuid() != 0) {
+            assert(source_dir.SetMode(CDirEntry::fRead | CDirEntry::fExecute, 0, 0));
+            const bool renamed = source.Rename(destination.GetPath(), CDirEntry::fRF_Overwrite);
+            assert(source_dir.SetMode(CDirEntry::fRead | CDirEntry::fWrite | CDirEntry::fExecute, 0, 0));
+            assert(!renamed);
+            assert(CFile(source_path).Exists());
+            assert(destination.Compare(expected.GetPath()));
+        }
+#endif
+    }}
+
+    // Keep support for replacing a nonempty directory.
+    {{
+        CDir source(CDirEntry::MakePath(root.GetPath(), "old_dir"));
+        CDir destination(CDirEntry::MakePath(root.GetPath(), "new_dir"));
+        assert(source.Create());
+        assert(destination.Create());
+        s_CreateTestFile(CDirEntry::MakePath(source.GetPath(), "source_file"));
+        s_CreateTestFile(CDirEntry::MakePath(destination.GetPath(), "destination_file"));
+        const string source_path = source.GetPath();
+
+        assert(source.Rename(destination.GetPath(), CDirEntry::fRF_Overwrite));
+        assert(source.GetPath() == destination.GetPath());
+        assert(!CDir(source_path).Exists());
+        assert(CFile(CDirEntry::MakePath(destination.GetPath(), "source_file")).Exists());
+        assert(!CFile(CDirEntry::MakePath(destination.GetPath(), "destination_file")).Exists());
+    }}
+
+    // Keep support for replacing entries of different types.
+    {{
+        CDir directory(CDirEntry::MakePath(root.GetPath(), "type_dir"));
+        CFile file(CDirEntry::MakePath(root.GetPath(), "type_file"));
+        assert(directory.Create());
+        s_CreateTestFile(CDirEntry::MakePath(directory.GetPath(), "marker"));
+        s_CreateTestFile(file.GetPath());
+        assert(file.Rename(directory.GetPath(), CDirEntry::fRF_Overwrite));
+        assert(file.IsFile());
+        assert(!directory.IsDir());
+
+        CDir source(CDirEntry::MakePath(root.GetPath(), "type_source"));
+        assert(source.Create());
+        s_CreateTestFile(CDirEntry::MakePath(source.GetPath(), "marker"));
+        assert(source.Rename(file.GetPath(), CDirEntry::fRF_Overwrite));
+        assert(source.IsDir());
+        assert(CFile(CDirEntry::MakePath(source.GetPath(), "marker")).Exists());
+    }}
+}
+
+
+//----------------------------------------------------------------------------
 //  Work with symbolic links
 //----------------------------------------------------------------------------
 
-static void s_TEST_SymLink(void)
+static void s_SymLink(void)
 {
 #if defined(NCBI_OS_UNIX)
     {{
@@ -1202,7 +1313,7 @@ static void s_TEST_SymLink(void)
 
 // DereferenceLink() must resolve repeated targets and reject loops.
 
-static void s_TEST_SymLink_DereferenceLink_Loop(void)
+static void s_SymLink_DereferenceLink_Loop(void)
 {
 #if defined(NCBI_OS_UNIX)
     CDir dir(CDirEntry::GetTmpNameEx(".", "dereference_"));
@@ -1256,7 +1367,7 @@ static void s_TEST_SymLink_DereferenceLink_Loop(void)
 // Memory mapping
 //----------------------------------------------------------------------------
 
-static void s_TEST_MemoryFile(void)
+static void s_MemoryFile(void)
 {
     CFileDeleteList cleanup;
 
@@ -1517,7 +1628,7 @@ static void s_TEST_MemoryFile(void)
 //  FileIO API test
 //----------------------------------------------------------------------------
 
-static void s_TEST_FileIO(void)
+static void s_FileIO(void)
 {
     CFileDeleteList cleanup;
 
@@ -1698,7 +1809,7 @@ static void s_TEST_FileIO(void)
 }
 
 
-static void s_TEST_FileIO_LargeFiles(void)
+static void s_FileIO_LargeFiles(void)
 {
 #if (SIZEOF_SIZE_T < 8)
     ERR_POST(Warning << "The large files test is disabled on this platform, size_t type is too small.");
@@ -1888,30 +1999,31 @@ int CTest::Run(void)
 
     if (args["largefiles"]) {
         // Run as separate test
-        s_TEST_FileIO_LargeFiles();
+        s_FileIO_LargeFiles();
     } else {
         // CDirEntry
-        s_TEST_SplitPath();
-        s_TEST_CheckPath();
-        s_TEST_MatchesMask();
-        s_TEST_StrToMode();
-        s_TEST_IsIdentical();
+        s_DirEntry_SplitPath();
+        s_DirEntry_CheckPath();
+        s_DirEntry_MatchesMask();
+        s_DirEntry_StrToMode();
+        s_DirEntry_IsIdentical();
 
         // CFile
-        s_TEST_File();
+        s_File();
 
         // CDir
-        s_TEST_Dir();
+        s_Dir();
+        s_Dir_Rename();
 
         // CSymLink
-        s_TEST_SymLink();
-        s_TEST_SymLink_DereferenceLink_Loop();
+        s_SymLink();
+        s_SymLink_DereferenceLink_Loop();
 
         // CMemoryFile
-        s_TEST_MemoryFile();
+        s_MemoryFile();
 
         // CFileIO
-        s_TEST_FileIO();
+        s_FileIO();
     }
     cout << endl;
     cout << "TEST execution completed successfully!" << endl << endl;

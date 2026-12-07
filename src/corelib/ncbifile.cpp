@@ -2565,9 +2565,44 @@ bool CDirEntry::Rename(const string& newname, TRenameFlags flags)
                 return false;
             }
         }
-        // Overwrite destination entry
+        // Try native replacement first, before fallback to removing the destination entry.
         if ( F_ISSET(flags, fRF_Overwrite) ) {
             if ( dst.Exists() ) {
+#ifdef NCBI_OS_MSWIN
+                // MoveFileEx cannot replace directories. Keep the existing
+                // fallback for those entries and for cross-volume moves.
+                if (src_type != eDir && dst_type != eDir) {
+                    if (::MoveFileEx(_T_XCSTRING(src.GetPath()),
+                                     _T_XCSTRING(dst.GetPath()), MOVEFILE_REPLACE_EXISTING)) {
+                        Reset(newname);
+                        return true;
+                    }
+                    const DWORD error = ::GetLastError();
+                    if (error != ERROR_NOT_SAME_DEVICE) {
+                        CNcbiError::SetWindowsError(error, src.GetPath() + " to " + dst.GetPath());
+                        LOG_ERROR(21, "CDirEntry::Rename(): Native replacement failed for " +
+                                      src.GetPath() + " to " + dst.GetPath());
+                        return false;
+                    }
+                }
+#else
+                if (NcbiSys_rename(_T_XCSTRING(src.GetPath()),
+                                   _T_XCSTRING(dst.GetPath())) == 0) {
+                    Reset(newname);
+                    return true;
+                }
+                const bool different_types = (src_type == eDir) != (dst_type == eDir);
+                const bool nonempty_directory = (src_type == eDir) && (dst_type == eDir) &&
+                                                (errno == ENOTEMPTY || errno == EEXIST);
+                if (errno != EXDEV && !nonempty_directory &&
+                    !(different_types && (errno == EISDIR || errno == ENOTDIR))) {
+                    LOG_ERROR_ERRNO(21, "CDirEntry::Rename(): Native replacement failed for " +
+                                        src.GetPath() + " to " + dst.GetPath());
+                    return false;
+                }
+#endif
+                // Native replacement is unsupported for this operation.
+                // Process with removing destination first.
                 dst.Remove();
             }
         }
