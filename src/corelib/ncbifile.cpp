@@ -560,14 +560,14 @@ string CDirEntry::GetNearestExistingParentDir(const string& path)
     CDirEntry entry(NormalizePath(path));
 
     // Find closest existing directory
-    while (!entry.Exists()) {
-        string dir = entry.GetDir();
-        if (dir.empty()) {
+    while (!entry.IsDir(eFollowLinks)) {
+        const CDirEntry parent(entry.GetDir());
+        if (parent.GetPath().empty() || parent.GetPath() == entry.GetPath()) {
             NCBI_THROW(CFileException, eNotExists,
-                       "Failed to find existing containing directory for: " + entry.GetPath());
+                    "Failed to find existing containing directory for: " + path);
         }
-        entry.Reset(dir);
-    }
+        entry = parent;
+    }    
     return entry.GetPath();
 }
 
@@ -1843,7 +1843,7 @@ void s_UnixTimeToFileTime(time_t t, long nanosec, FILETIME& filetime)
     // Note that LONGLONG is a 64-bit value
     LONGLONG res;
     // This algorithm was found in MSDN
-    res = Int32x32To64(t, 10000000) + 116444736000000000 + nanosec/100;
+    res = static_cast<LONGLONG>(t) * 10000000LL + 116444736000000000LL + nanosec / 100;
     filetime.dwLowDateTime  = (DWORD)res;
     filetime.dwHighDateTime = (DWORD)(res >> 32);
 }
@@ -2535,7 +2535,6 @@ bool CDirEntry::Rename(const string& newname, TRenameFlags flags)
     EType dst_type = dst.GetType();
 
     // If destination exists...
-
     if ( dst_type != eUnknown ) {
         // Can rename entries with different types?
         if ( F_ISSET(flags, fRF_EqualTypes)  &&  (src_type != dst_type) ) {
@@ -2763,7 +2762,14 @@ bool CDirEntry::IsNewer(const CTime& tm, EIfAbsent if_absent) const
 bool CDirEntry::IsIdentical(const string& entry_name,
                             EFollowLinks  follow_links) const
 {
-#if defined(NCBI_OS_UNIX)
+#if defined(NCBI_OS_MSWIN)
+    if (!CWinFeature::CompareFileIdentity(GetPath(), entry_name, follow_links != eIgnoreLinks)) {
+        LOG_ERROR(23, "CDirEntry::IsIdentical(): Cannot compare identity for " + GetPath() +
+                      " and " + entry_name << ": " << CNcbiError::GetLast());
+        return false;
+    }
+    return true;
+#else
     struct SStat st1, st2;
     if ( !Stat(&st1, follow_links) ) {
         LOG_ERROR(23, "CDirEntry::IsIdentical(): Cannot find: " + GetPath());
@@ -2773,47 +2779,8 @@ bool CDirEntry::IsIdentical(const string& entry_name,
         LOG_ERROR(23, "CDirEntry::IsIdentical(): Cannot find: " + entry_name);
         return false;
     }
-    return st1.orig.st_dev == st2.orig.st_dev  &&
+    return st1.orig.st_dev == st2.orig.st_dev &&
            st1.orig.st_ino == st2.orig.st_ino;
-
-#else // NCBI_OS_MSWIN
-    const DWORD share = FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE;
-    DWORD flags = FILE_FLAG_BACKUP_SEMANTICS;
-    if (follow_links == eIgnoreLinks) {
-        flags |= FILE_FLAG_OPEN_REPARSE_POINT;
-    }
-    auto close_handle = [](HANDLE handle) {
-        if (handle != INVALID_HANDLE_VALUE) {
-            ::CloseHandle(handle);
-        }
-    };
-    using THandle = unique_ptr<void, decltype(close_handle)>;
-
-    THandle handle1(::CreateFile(_T_XCSTRING(GetPath()), 0, share, NULL,
-                                 OPEN_EXISTING, flags, NULL), close_handle);
-    if (handle1.get() == INVALID_HANDLE_VALUE) {
-        LOG_ERROR_WIN(23, "CDirEntry::IsIdentical(): Cannot open: " + GetPath());
-        return false;
-    }
-    THandle handle2(::CreateFile(_T_XCSTRING(entry_name), 0, share, NULL,
-                                 OPEN_EXISTING, flags, NULL), close_handle);
-    if (handle2.get() == INVALID_HANDLE_VALUE) {
-        LOG_ERROR_WIN(23, "CDirEntry::IsIdentical(): Cannot open: " + entry_name);
-        return false;
-    }
-
-    BY_HANDLE_FILE_INFORMATION info1, info2;
-    if (!::GetFileInformationByHandle(handle1.get(), &info1)) {
-        LOG_ERROR_WIN(23, "CDirEntry::IsIdentical(): Cannot get file identity for: " + GetPath());
-        return false;
-    }
-    if (!::GetFileInformationByHandle(handle2.get(), &info2)) {
-        LOG_ERROR_WIN(23, "CDirEntry::IsIdentical(): Cannot get file identity for: " + entry_name);
-        return false;
-    }
-    return info1.dwVolumeSerialNumber == info2.dwVolumeSerialNumber &&
-           info1.nFileIndexHigh == info2.nFileIndexHigh &&
-           info1.nFileIndexLow == info2.nFileIndexLow;
 #endif
 }
 
@@ -5550,15 +5517,33 @@ CNcbiOstream& CTmpFile::AsOutputFile(EIfExists if_exists, IOS_BASE::openmode mod
 // CMemoryFile
 //
 
-// Platform-dependent memory file handle definition
+/// Platform-dependent memory file handle definition
+///
 struct SMemoryFileHandle {
 #if defined(NCBI_OS_MSWIN)
     HANDLE  hMap;   // File-mapping handle (see ::[Open/Create]FileMapping())
 #else /* UNIX */
     int     hMap;   // File handle
 #endif
-    SMemoryFileHandle(void) : hMap(kInvalidHandle) {
+    explicit SMemoryFileHandle(const string& filename)
+        : hMap(kInvalidHandle), sFileName(filename)
+    {
     }
+
+    ~SMemoryFileHandle()
+    {
+        if (hMap != kInvalidHandle) {
+#if defined(NCBI_OS_MSWIN)
+            ::CloseHandle(hMap);
+#elif defined(NCBI_OS_UNIX)
+            ::close(hMap);
+#endif
+        }
+    }
+
+    SMemoryFileHandle(const SMemoryFileHandle&) = delete;
+    SMemoryFileHandle& operator=(const SMemoryFileHandle&) = delete;
+
     string  sFileName;
 };
 
@@ -5570,20 +5555,19 @@ struct SMemoryFileAttrs {
     DWORD file_share;
     DWORD file_access;
 #else
-    int   map_protect;
-    int   map_access;
-    int   file_access;
+    int map_protect;
+    int map_access;
+    int file_access;
 #endif
 };
 
 
 // Translate memory mapping attributes into OS specific flags.
-static SMemoryFileAttrs*
+static unique_ptr<SMemoryFileAttrs>
 s_TranslateAttrs(CMemoryFile_Base::EMemMapProtect protect_attr, 
                  CMemoryFile_Base::EMemMapShare   share_attr)
 {
-    SMemoryFileAttrs* attrs = new SMemoryFileAttrs();
-    memset(attrs, 0, sizeof(SMemoryFileAttrs));
+    auto attrs = make_unique<SMemoryFileAttrs>();
 
 #if defined(NCBI_OS_MSWIN)
 
@@ -5805,7 +5789,7 @@ CMemoryFileMap::CMemoryFileMap(const string&  file_name,
                                EMemMapShare   share,
                                EOpenMode      mode,
                                Uint8          max_file_len)
-    : m_FileName(file_name), m_Handle(0), m_Attrs(0)
+    : m_FileName(file_name)
 {
 #if defined(NCBI_OS_MSWIN)
     // Name of a file-mapping object cannot contain '\'
@@ -5822,10 +5806,6 @@ CMemoryFileMap::CMemoryFileMap(const string&  file_name,
     // Check file size
     Int8 file_size = GetFileSize();
     if ( file_size < 0 ) {
-        if ( m_Attrs ) {
-            delete m_Attrs;
-            m_Attrs = 0;
-        }
         NCBI_THROW(CFileException, eMemoryMap,
                    "To be memory mapped the file must exist: '" + m_FileName +"'");
     }
@@ -5837,10 +5817,8 @@ CMemoryFileMap::CMemoryFileMap(const string&  file_name,
 
     // Open file
     if ( file_size == 0 ) {
-        // Special case -- file is empty
-        m_Handle = new SMemoryFileHandle();
-        m_Handle->hMap = kInvalidHandle;
-        m_Handle->sFileName = m_FileName;
+        // Special case -- empty file
+        m_Handle = make_unique<SMemoryFileHandle>(m_FileName);
         return;
     }
     x_Open();
@@ -5851,10 +5829,6 @@ CMemoryFileMap::~CMemoryFileMap(void)
 {
     // Unmap used memory and close file
     x_Close();
-    // Clean up allocated memory
-    if ( m_Attrs ) {
-        delete m_Attrs;
-    }
 }
 
 
@@ -5967,10 +5941,7 @@ Int8 CMemoryFileMap::GetFileSize(void) const
 
 void CMemoryFileMap::x_Open(void)
 {
-    m_Handle = new SMemoryFileHandle();
-    m_Handle->hMap = kInvalidHandle;
-    m_Handle->sFileName = m_FileName;
-
+    auto handle = make_unique<SMemoryFileHandle>(m_FileName);
     string errmsg;
 
     for (;;) { // quasi-TRY block
@@ -5995,24 +5966,26 @@ void CMemoryFileMap::x_Open(void)
             // Create mapping
             hMap = ::CreateFileMapping(hFile, NULL, m_Attrs->map_protect, 0, 0, filename.c_str());
             if ( !hMap ) {
-                errmsg += WIN_LAST_ERROR_STR;
+                const DWORD error = ::GetLastError();
                 ::CloseHandle(hFile);
+                errmsg += CLastErrorAdapt::GetErrCodeString(error);
                 break;
             }
             ::CloseHandle(hFile);
         }
-        m_Handle->hMap = hMap;
+        handle->hMap = hMap;
 
 #elif defined(NCBI_OS_UNIX)
         // Open file
         errno = 0;
-        m_Handle->hMap = NcbiSys_open(_T_XCSTRING(m_FileName), m_Attrs->file_access);
-        if ( m_Handle->hMap < 0 ) {
+        handle->hMap = NcbiSys_open(_T_XCSTRING(m_FileName), m_Attrs->file_access);
+        if ( handle->hMap < 0 ) {
             errmsg = NcbiSys_strerror(errno);
             break;
         }
 #endif
         // Success
+        m_Handle = std::move(handle);
         return;
     }
     // Error: close and cleanup
@@ -6031,17 +6004,7 @@ void CMemoryFileMap::x_Close()
     m_Segments.clear();
 
     // Close handle and cleanup
-    if ( m_Handle ) {
-        if ( m_Handle->hMap != kInvalidHandle ) { 
-#if defined(NCBI_OS_MSWIN)
-            CloseHandle(m_Handle->hMap);
-#elif defined(NCBI_OS_UNIX)
-            close(m_Handle->hMap);
-#endif
-        }
-        delete m_Handle;
-        m_Handle  = 0;
-    }
+    m_Handle.reset();
 }
 
 
@@ -6346,7 +6309,6 @@ void FindFiles(const string& pattern,  std::list<string>& result, TFindFiles fla
     if ((flags & fFF_All) == 0) {
         flags |= fFF_All;
     }
-    const TFindFiles find_type = flags & fFF_All;
 
     string kDirSep(1, CDirEntry::GetPathSeparator());
     string abs_path = CDirEntry::CreateAbsolutePath(pattern);
@@ -6499,6 +6461,11 @@ void CFileIO::Open(const string& filename,
         NCBI_THROW(CFileException, eFileIO,
                 "CFileIO::Open(): Handle already open");
     }
+    if (access_mode == eRead &&
+        (open_mode == eCreate || open_mode == eTruncate)) {
+        NCBI_THROW(CFileException, eFileIO,
+               "CFileIO::Open(): eCreate and eTruncate require write access");
+    }
     string errmsg;
 
 #if defined(NCBI_OS_MSWIN)
@@ -6568,7 +6535,7 @@ void CFileIO::Open(const string& filename,
 # if defined(O_BINARY)
     int flags = O_BINARY;
 # else
-    int flags = 0; 
+    int flags = 0;
 # endif
     mode_t mode = 0;
 
@@ -6579,7 +6546,7 @@ void CFileIO::Open(const string& filename,
         case eCreateNew:
             // both flags makes file checking and creation atomic on open()
             flags |= (O_CREAT | O_EXCL);
-            break;            
+            break;
         case eOpen:
             // by default
             break;
@@ -6630,9 +6597,10 @@ void CFileIO::Open(const string& filename,
         NCBI_THROW(CFileErrnoException, eFileIO,
                    "Cannot open file '" + filename + "': " + errmsg);
     }
-    m_Pathname = filename;
     m_AutoClose = true;
     m_AutoRemove = eDoNotRemove;
+    // Initialize pathname last, in case it fails to allocate memory.
+    m_Pathname = filename;
 }
 
 

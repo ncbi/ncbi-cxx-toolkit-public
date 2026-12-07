@@ -34,6 +34,8 @@
 #include <corelib/ncbistr.hpp>
 #include <corelib/ncbierror.hpp>
 #include "ncbi_os_mswin_p.hpp"
+#include <cstring>
+#include <memory>
 
 
 // According to MSDN max account name size is 20, domain name size is 256
@@ -543,6 +545,84 @@ bool CWinFeature::FindProcessEntry(DWORD id, PROCESSENTRY32& entry)
         return true;
     }
     return false;
+}
+
+
+bool CWinFeature::CompareFileIdentity(const string& path1, const string& path2, bool follow_links)
+{
+    const DWORD share = FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE;
+    DWORD flags = FILE_FLAG_BACKUP_SEMANTICS;
+    if (!follow_links) {
+        flags |= FILE_FLAG_OPEN_REPARSE_POINT;
+    }
+    auto close_handle = [](HANDLE handle) {
+        if (handle != INVALID_HANDLE_VALUE) {
+            ::CloseHandle(handle);
+        }
+    };
+    using THandle = std::unique_ptr<void, decltype(close_handle)>;
+
+    THandle handle1(::CreateFile(_T_XCSTRING(path1), 0, share, NULL,
+                                 OPEN_EXISTING, flags, NULL), close_handle);
+    if (handle1.get() == INVALID_HANDLE_VALUE) {
+        CNcbiError::SetFromWindowsError(path1);
+        return false;
+    }
+    THandle handle2(::CreateFile(_T_XCSTRING(path2), 0, share, NULL,
+                                 OPEN_EXISTING, flags, NULL), close_handle);
+    if (handle2.get() == INVALID_HANDLE_VALUE) {
+        CNcbiError::SetFromWindowsError(path2);
+        return false;
+    }
+
+#if defined(NTDDI_WIN8) && NTDDI_VERSION >= NTDDI_WIN8
+    constexpr auto kFileIdInfo = FileIdInfo;
+    FILE_ID_INFO id1{}, id2{};
+#else
+    // The SDK hides these declarations when targeting older Windows versions.
+    // The query still works when the resulting binary runs on a newer system.
+    constexpr auto kFileIdInfo = static_cast<FILE_INFO_BY_HANDLE_CLASS>(0x12);
+    struct SFileIdInfo {
+        ULONGLONG VolumeSerialNumber;
+        struct {
+            BYTE Identifier[16];
+        } FileId;
+    } id1{}, id2{};
+#endif
+    if (::GetFileInformationByHandleEx(handle1.get(), kFileIdInfo, &id1, sizeof(id1)) &&
+        ::GetFileInformationByHandleEx(handle2.get(), kFileIdInfo, &id2, sizeof(id2))) {
+        return id1.VolumeSerialNumber == id2.VolumeSerialNumber &&
+               std::memcmp(id1.FileId.Identifier, id2.FileId.Identifier,
+                           sizeof(id1.FileId.Identifier)) == 0;
+    }
+
+    // Older Windows versions and some filesystems do not support FileIdInfo.
+    const DWORD error = ::GetLastError();
+    if (error != ERROR_INVALID_PARAMETER && error != ERROR_NOT_SUPPORTED &&
+        error != ERROR_INVALID_FUNCTION && error != ERROR_CALL_NOT_IMPLEMENTED) {
+        CNcbiError::SetWindowsError(error, path1 + " and " + path2);
+        return false;
+    }
+
+    BY_HANDLE_FILE_INFORMATION info1, info2;
+    if (!::GetFileInformationByHandle(handle1.get(), &info1)) {
+        CNcbiError::SetFromWindowsError(path1);
+        return false;
+    }
+    if (!::GetFileInformationByHandle(handle2.get(), &info2)) {
+        CNcbiError::SetFromWindowsError(path2);
+        return false;
+    }
+    // ReFS uses the all-ones legacy ID when it cannot represent the full ID.
+    if ((info1.nFileIndexHigh == MAXDWORD && info1.nFileIndexLow == MAXDWORD) ||
+        (info2.nFileIndexHigh == MAXDWORD && info2.nFileIndexLow == MAXDWORD)) {
+        CNcbiError::Set(CNcbiError::eNotSupported, "Legacy file identity unavailable for: " +
+                       path1 + " and " + path2);
+        return false;
+    }
+    return info1.dwVolumeSerialNumber == info2.dwVolumeSerialNumber &&
+           info1.nFileIndexHigh == info2.nFileIndexHigh &&
+           info1.nFileIndexLow == info2.nFileIndexLow;
 }
 
 

@@ -748,7 +748,17 @@ static void s_TEST_File(void)
         // because mtime_new and SetTime() can be affected by
         // Daylight Saving Time changes.
         assert(mtime - mtime_new <= CTimeSpan(3600,0));
-        
+
+        // Year 2038 time conversion test
+        if constexpr (sizeof(time_t) > 4) {
+            // January 1, 2040 UTC is beyond the signed 32-bit time_t range.
+            const time_t expected = static_cast<time_t>(2208988800LL);
+            time_t actual = 0;
+            assert( f.SetTimeT(&expected) );
+            assert( f.GetTimeT(&actual) );
+            assert( actual == expected );
+        }
+       
         // Remove the file
         assert( f.Remove() );
         assert( !f.Exists() );

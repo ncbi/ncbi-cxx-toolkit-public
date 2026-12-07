@@ -2847,10 +2847,9 @@ protected:
     CMemoryFileSegment* x_GetMemoryFileSegment(void* ptr) const;
 
 protected:
-    string              m_FileName;  ///< File name. 
-    SMemoryFileHandle*  m_Handle;    ///< Memory file handle.
-    SMemoryFileAttrs*   m_Attrs;     ///< Specify operations permitted on
-                                     ///< memory mapped file and mapping mode.
+    string                          m_FileName; ///< File name.
+    unique_ptr<SMemoryFileHandle>   m_Handle;   ///< Memory file handle.
+    unique_ptr<SMemoryFileAttrs>    m_Attrs;    ///< Mapping permissions and mode.
 
     typedef map<void*,CMemoryFileSegment*> TSegments;
     TSegments           m_Segments;  ///< Map of pointers to mapped segments.
@@ -3071,7 +3070,7 @@ void FindFilesInDir(const CDir&            dir,
         CDirEntry& dir_entry = **it;
         string name = dir_entry.GetPath();
         dir_entry.Reset(CDirEntry::MakePath(path, name));
-        
+
         TFindFiles entry_type = fFF_Dir | fFF_File; // unknown
         if ( CDirEntry::MatchesMask(name, masks, use_case) ) {
             if ( find_type != (fFF_Dir | fFF_File) ) {

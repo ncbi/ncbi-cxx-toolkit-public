@@ -212,6 +212,13 @@ public:
     /// @return
     ///   TRUE if the operation was completed successfully; FALSE, otherwise.
     static bool FindProcessEntry(DWORD id, PROCESSENTRY32& entry);
+
+    /// Compare two paths using their Windows file identities.
+    /// If follow_links is false, compare the links themselves.
+    ///
+    /// @return
+    ///   TRUE if both files are identical. FALSE on errors, and set CNcbiError.
+    static bool CompareFileIdentity(const string& path1, const string& path2)
 };
 
 
