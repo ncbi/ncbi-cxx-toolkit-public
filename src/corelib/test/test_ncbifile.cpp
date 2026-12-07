@@ -48,7 +48,7 @@
 #  include <sys/time.h>
 #  include <sys/resource.h>
 #  include <unistd.h>
-#endif       
+#endif
 
 #include <common/test_assert.h>  /* This header must go last */
 
@@ -56,7 +56,7 @@
 USING_NCBI_SCOPE;
 
 
-// Create test file 
+// Create test file
 static void s_CreateTestFile(const string& file)
 {
     CNcbiOfstream fs(file.c_str(), ios::out | ios::trunc | ios::binary);
@@ -628,10 +628,10 @@ static void s_TEST_File(void)
     CFileDeleteList cleanup;
 
     {{
-        // Create test file 
+        // Create test file
         s_CreateTestFile("file1");
         cleanup.Add("file1");
-    
+
         CFile f("file1");
         CFile f1 = f;
         CFile f2("file2");
@@ -715,7 +715,7 @@ static void s_TEST_File(void)
 
         // Status
         CDirEntry::EType file_type;
-        file_type = f.GetType(); 
+        file_type = f.GetType();
         CDirEntry::TMode user, group, other;
         user = group = other = 0;
         assert ( f.GetMode(&user, &group, &other) );
@@ -758,7 +758,7 @@ static void s_TEST_File(void)
             assert( f.GetTimeT(&actual) );
             assert( actual == expected );
         }
-       
+
         // Remove the file
         assert( f.Remove() );
         assert( !f.Exists() );
@@ -847,7 +847,7 @@ static void s_TEST_Dir(void)
         cout << "Expected error " << CNcbiError::GetLast() << endl;
         assert(CNcbiError::GetLast());
         try {
-            // find in the inexistent directory 
+            // find in the inexistent directory
             std::ignore = CDir("bad_dir").GetEntries("*", CDir::fThrowOnError);
             _TROUBLE;
         }
@@ -942,7 +942,7 @@ static void s_TEST_Dir(void)
         vector<string> paths;
         paths.push_back(kFFTestPath);
 
-        FindFiles(files, paths.begin(), paths.end(), 
+        FindFiles(files, paths.begin(), paths.end(),
                          masks.begin(), masks.end());
         assert( contents.size() == contents2.size() );
         assert( files.size() == contents2.size() );
@@ -960,8 +960,8 @@ static void s_TEST_Dir(void)
         // Recursive content
         cout << "Recursive content" << endl;
         files.clear();
-        FindFiles(files, paths.begin(), paths.end(), 
-                        masks.begin(), masks.end(), 
+        FindFiles(files, paths.begin(), paths.end(),
+                        masks.begin(), masks.end(),
                         fFF_File | fFF_Dir | fFF_Recursive);
         ITERATE(vector<string>, fit, files) {
             cout << *fit << endl;
@@ -973,10 +973,10 @@ static void s_TEST_Dir(void)
         assert( CDir("dir3").Create() );
         assert( CDir("dir3/subdir1").Create() );
         assert( CDir("dir3/subdir2").Create() );
-        
+
         s_CreateTestFile("dir3/file");
         s_CreateTestFile("dir3/subdir1/file");
-    
+
         // Delete dir
         CDir dir("dir3");
         assert( !dir.Remove(CDir::eOnlyEmpty) );
@@ -994,7 +994,7 @@ static void s_TEST_Dir(void)
         assert( dir.Remove(CDir::eRecursive) );
         assert( !dir.Exists() );
     }}
-        
+
     // Home dir
     {{
         string homedir = CDir::GetHome();
@@ -1014,19 +1014,19 @@ static void s_TEST_Dir(void)
         assert( CDirEntry::CreateRelativePath(
                 "C:\\x\\y\\z\\",
                 "C:\\x\\a\\b\\file.txt") == "..\\..\\a\\b\\file.txt" );
-     
+
         assert( CDirEntry::CreateRelativePath(
-                "C:\\x\\y\\z\\", 
+                "C:\\x\\y\\z\\",
                 "C:\\x\\y\\z\\").empty() );
 
         assert( CDirEntry::CreateRelativePath(
-                "C:\\x\\y\\z\\", 
+                "C:\\x\\y\\z\\",
                 "C:\\x\\y\\a\\") == "..\\a\\" );
 
         // Expect an exceptions
         try {
             assert( CDirEntry::CreateRelativePath(
-                    "\\x\\y\\z\\", 
+                    "\\x\\y\\z\\",
                     "\\x\\y\\") == "..\\" );
         } catch (CFileException&) { }
         try {
@@ -1075,14 +1075,14 @@ static void s_TEST_SymLink(void)
         assert( dir.Create() );
         cleanup.Add(dir.GetPath());
         assert( dir.Exists() );
-    
+
         // Create link
         CSymLink link("link1");
         assert( !link.Exists() );
         assert( link.Create("dir1") );
         cleanup.Add(link.GetPath());
         assert( link.Exists() );
-    
+
         // Check link
         assert( link.IsDir() );
         assert( link.IsDir(eFollowLinks) );
@@ -1113,19 +1113,19 @@ static void s_TEST_SymLink(void)
         assert( link2.Remove() );
         assert( !link2.Exists() );
         assert( dir.Exists() );
-    
+
         // Create link to link
         assert( link2.Create("link1") );
         assert( link2.Exists() );
 
-        // Dereference nested link   
+        // Dereference nested link
         CDirEntry e = link2;
         assert( e.IsLink() );
         assert( e.LookupLink() == "link1");
         e.DereferenceLink();
         assert( e.IsDir() );
         assert( e.GetPath() == "dir1");
-    
+
         // Remove
         assert( link2.Remove() );
         assert( !link2.Exists() );
@@ -1136,7 +1136,7 @@ static void s_TEST_SymLink(void)
         assert( e.Remove() );
         assert( !dir.Exists() );
     }}
-    
+
     // Safe symlink copy must preserve the destination on failure.
     {{
         CDir dir(CDirEntry::GetTmpNameEx(".", "safe_symlink_"));
@@ -1184,7 +1184,7 @@ static void s_TEST_SymLink(void)
         assert( CSymLink("dir/dir2").Create("dir1") );
         assert( CDir("dir/dir2/entry").Create() );
         assert( CSymLink("dir/dir1/link").Create("entry") );
-        
+
         // Compare DereferenceLink() and DereferencePath()
         CDirEntry e("dir/dir2/link");
         e.DereferenceLink();
@@ -1192,7 +1192,7 @@ static void s_TEST_SymLink(void)
         e.Reset("dir/dir2/link");
         e.DereferencePath();
         assert( e.GetPath() == "dir/dir1/entry");
-        
+
         // Cleanup
         assert( CDir("dir").Remove(CDir::eRecursive) );
         assert( !CDir("dir").Exists() );
@@ -1268,7 +1268,7 @@ static void s_TEST_MemoryFile(void)
     CFile f(s_FileName);
     f.Remove();
 
-    // Create empty test file 
+    // Create empty test file
     {{
         assert( !f.Exists() );
         CNcbiOfstream fs(s_FileName, ios::out | ios::binary);
@@ -1433,7 +1433,7 @@ static void s_TEST_MemoryFile(void)
         assert( m.GetSize() == s_DataLen - offset );
         assert( m.GetOffset() == offset );
         assert( memcmp(s_Data + offset, p1, m.GetSize()) == 0 );
-        
+
         // Extend() with increasing file size
         char* p2 = (char*)m.Extend(1000);
         assert( m.GetFileSize() == 1000 + offset );
@@ -1444,8 +1444,8 @@ static void s_TEST_MemoryFile(void)
 
     // Remove test file
     assert( f.Remove() );
-  
-    // CMemoryFileMap test  
+
+    // CMemoryFileMap test
     {{
         const size_t s_PartCount  = 10;
         const size_t s_BufLen     = s_PartCount * 1024;
@@ -1467,7 +1467,7 @@ static void s_TEST_MemoryFile(void)
         // Map some segments of the file
         CMemoryFileMap m(s_FileName, CMemoryFile::eMMP_ReadWrite,
                          CMemoryFile::eMMS_Shared);
-    
+
         char* ptr = (char*)m.Map(0,s_BufLen);
         assert( m.GetSize(ptr) == s_BufLen );
         char* ptrs[s_PartCount];
@@ -1495,7 +1495,7 @@ static void s_TEST_MemoryFile(void)
         assert( m.UnmapAll() );
         delete [] buf;
     }}
-    
+
 #if defined(NCBI_OS_UNIX)
     // Check mapping file with file decriptor == 0
     {{
@@ -1544,7 +1544,7 @@ static void s_TEST_FileIO(void)
         _TROUBLE;
     } catch (CFileException&) { }
 
-    // Create test file 
+    // Create test file
     {{
         fio.Open(filename, CFileIO::eCreate, CFileIO::eWrite);
         cleanup.Add(filename);
@@ -1714,7 +1714,7 @@ static void s_TEST_FileIO_LargeFiles(void)
 
     CFileUtil::SFileSystemInfo info;
     CFileUtil::GetFileSystemInfo(".", &info);
-    
+
     // Check free space
     assert(info.free_space > kSize_6GB);
 
@@ -1726,19 +1726,19 @@ static void s_TEST_FileIO_LargeFiles(void)
 #elif defined(NCBI_OS_UNIX)
     rlimit rl;
     assert(getrlimit(RLIMIT_FSIZE, &rl) == 0);
-    cout << "File size limits = (" << rl.rlim_cur << ", " 
+    cout << "File size limits = (" << rl.rlim_cur << ", "
                                    << rl.rlim_max << ")" << endl;
     assert((Uint8)rl.rlim_cur > kSize_6GB);
 #endif
     cout << endl;
-    
+
     AutoArray<char> arr_src(kDataSize);
     AutoArray<char> arr_cmp(kDataSize);
     char* buf_src = arr_src.get();
     char* buf_cmp = arr_cmp.get();
     assert(buf_src);
     assert(buf_cmp);
-     
+
     // Init buffer
     for (size_t i=0; i<kDataSize; i++) {
         buf_src[i] = (char)(rand() % sizeof(char));
@@ -1777,7 +1777,7 @@ static void s_TEST_FileIO_LargeFiles(void)
         // Close file
         fio.Close();
     }}
-        
+
     // Read/write with chunks
     {{
         // Create new file
@@ -1819,7 +1819,7 @@ static void s_TEST_FileIO_LargeFiles(void)
     }}
 
     // file is not closed yet....
-    
+
     // Extend file size to 6GB
     fio.SetFileSize(kSize_6GB, CFileIO::eEnd);
     assert( f.GetLength()     == (Int8)kSize_6GB );
@@ -1867,7 +1867,7 @@ void CTest::Init(void)
     assert(SetDiagDieLevel(eDiag_Critical) == eDiag_Fatal);
     SetDiagPostLevel(eDiag_Warning);
     SetDiagPostFlag(eDPF_All);
-    
+
     unique_ptr<CArgDescriptions> d(new CArgDescriptions);
     d->SetUsageContext("test_ncbifile",
                        "Test file's accessory functions");
