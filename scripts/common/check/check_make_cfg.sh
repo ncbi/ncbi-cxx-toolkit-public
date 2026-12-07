@@ -357,13 +357,6 @@ export BOOST_TEST_COLOR_OUTPUT
 BLAST_USAGE_REPORT=false
 export BLAST_USAGE_REPORT
 
-# Check on linkerd and set backup
-echo test | nc -w 1 linkerd 4142 > /dev/null 2>&1
-if test \$? -ne 0;  then
-   NCBI_CONFIG__ID2SNP__PTIS_NAME="pool.linkerd-proxy.service.bethesda-dev.consul.ncbi.nlm.nih.gov:4142"
-   export NCBI_CONFIG__ID2SNP__PTIS_NAME
-fi
-
 # Work around macOS's low default soft limit on open files, which
 # breaks seqdb_unit_test.  Raise it to a value observed under Cygwin
 # so the setting can be unconditional without yielding noise.
