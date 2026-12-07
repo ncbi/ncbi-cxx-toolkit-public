@@ -262,18 +262,6 @@ function(NCBI_internal_FinalizeCMakeTest)
     string(APPEND _info "set(NCBITEST_FEATURES ${_x})\n")
     string(APPEND _info "\n")
 
-    # Check on linkerd and set backup
-
-    execute_process(
-        COMMAND sh -c "echo test | nc -w 1 linkerd 4142"
-        RESULT_VARIABLE _retcode
-        OUTPUT_QUIET
-        ERROR_QUIET
-        )
-    if (NOT _retcode EQUAL 0)
-        string(APPEND _info "set(NCBITEST_LINKERD_BACKUP \"pool.linkerd-proxy.service.bethesda-dev.consul.ncbi.nlm.nih.gov:4142\")\n")
-    endif()
-
     # Check on debug tools to get stack/back trace (except running under memory checkers)
 
     if(UNIX)
