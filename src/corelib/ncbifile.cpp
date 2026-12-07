@@ -132,7 +132,7 @@ static CSafeStatic< CFileDeleteList > s_DeleteAtExitFileList;
 // Environment variable:
 //     NCBI_CONFIG__NCBI__TmpDir
 //
-NCBI_PARAM_DECL(string, NCBI, TmpDir); 
+NCBI_PARAM_DECL(string, NCBI, TmpDir);
 NCBI_PARAM_DEF (string, NCBI, TmpDir, "");
 
 
@@ -148,7 +148,7 @@ NCBI_PARAM_DEF_EX(bool, NCBI, DeleteReadOnlyFiles, false,
     eParam_NoThread, NCBI_CONFIG__DELETEREADONLYFILES);
 
 
-// Declare how umask settings on Unix affect creating files/directories 
+// Declare how umask settings on Unix affect creating files/directories
 // in the File API.
 // Registry file:
 //     [NCBI]
@@ -227,7 +227,7 @@ NCBI_PARAM_DEF_EX(bool, NCBI, FileAPILogging, DEFAULT_LOGGING_VALUE,
         } \
         errno = saved_error; \
     }
-    
+
 // Macro to silence GCC's __wur (warn unused result)
 #define _no_warning(expr)  while ( expr ) break
 
@@ -421,7 +421,7 @@ void CDirEntry::SplitPathEx(const string& path,
 }
 
 
-string CDirEntry::MakePath(const string& dir, const string& base, 
+string CDirEntry::MakePath(const string& dir, const string& base,
                            const string& ext)
 {
     string path;
@@ -441,7 +441,7 @@ string CDirEntry::MakePath(const string& dir, const string& base,
 }
 
 
-char CDirEntry::GetPathSeparator(void) 
+char CDirEntry::GetPathSeparator(void)
 {
     return DIR_SEPARATOR;
 }
@@ -494,7 +494,7 @@ string CDirEntry::GetDir(EIfEmptyPath mode) const
 }
 
 
-// Windows: 
+// Windows:
 inline bool s_Win_IsDiskPath(const string& path)
 {
     if ((isalpha((unsigned char)path[0]) && path[1] == ':')  &&
@@ -504,7 +504,7 @@ inline bool s_Win_IsDiskPath(const string& path)
     return false;
 }
 
-// Windows: 
+// Windows:
 inline bool s_Win_IsNetworkPath(const string& path)
 {
     // Any combination of slashes in 2 first symbols
@@ -539,7 +539,7 @@ bool CDirEntry::IsAbsolutePathEx(const string& path)
     if ( path.empty() )
         return false;
 
-    // Windows: 
+    // Windows:
     if (s_Win_IsDiskPath(path) || s_Win_IsNetworkPath(path)) {
         return true;
     }
@@ -567,7 +567,7 @@ string CDirEntry::GetNearestExistingParentDir(const string& path)
                     "Failed to find existing containing directory for: " + path);
         }
         entry = parent;
-    }    
+    }
     return entry.GetPath();
 }
 
@@ -607,11 +607,11 @@ static void s_StripDir(const string& dir, vector<string> * dir_parts)
 }
 
 
-string CDirEntry::CreateRelativePath( const string& path_from, 
+string CDirEntry::CreateRelativePath( const string& path_from,
                                       const string& path_to )
 {
-    string path; // the result    
-    
+    string path; // the result
+
     if ( !IsAbsolutePath(path_from) ) {
         NCBI_THROW(CFileException, eRelativePath, "path_from is not absolute path");
     }
@@ -631,7 +631,7 @@ string CDirEntry::CreateRelativePath( const string& path_from,
 
     // Split and strip TO
     string dir_to, base_to, ext_to;
-    SplitPath(path_to, &dir_to, &base_to, &ext_to);    
+    SplitPath(path_to, &dir_to, &base_to, &ext_to);
     vector<string> dir_to_parts;
     s_StripDir(dir_to, &dir_to_parts);
     if ( dir_to_parts.empty() ) {
@@ -646,8 +646,8 @@ string CDirEntry::CreateRelativePath( const string& path_from,
 #endif
     // Roots must be the same to create relative path from one to another
 
-    if (NStr::Compare(dir_from_parts.front(), 
-                      dir_to_parts.front(), 
+    if (NStr::Compare(dir_from_parts.front(),
+                      dir_to_parts.front(),
                       DIR_PARTS_CMP_MODE) != 0) {
         NCBI_THROW(CFileException, eRelativePath, "roots of input paths are different");
     }
@@ -668,7 +668,7 @@ string CDirEntry::CreateRelativePath( const string& path_from,
         path += dir_to_parts[i];
         path += GetPathSeparator();
     }
-    
+
     return path + base_to + ext_to;
 }
 
@@ -682,7 +682,7 @@ string CDirEntry::CreateAbsolutePath(const string& path, ERelativeToWhat rtw)
 
 #if defined(NCBI_OS_MSWIN)
     if ( path.find(DISK_SEPARATOR) != NPOS ) {
-        NCBI_THROW(CFileException, eRelativePath, 
+        NCBI_THROW(CFileException, eRelativePath,
                    "Path must not contain disk separator: " + path);
     }
     // Path started with slash
@@ -729,7 +729,7 @@ string CDirEntry::CreateAbsolutePath(const string& path, const string& rtw)
 
 #if defined(NCBI_OS_MSWIN)
     if ( path.find(DISK_SEPARATOR) != NPOS ) {
-        NCBI_THROW(CFileException, eRelativePath, 
+        NCBI_THROW(CFileException, eRelativePath,
                    "Path must not contain disk separator: " + path);
     }
     // Path started with slash
@@ -972,7 +972,7 @@ string CDirEntry::NormalizePath(const string& path, EFollowLinks follow_links)
     }
 #ifdef DISK_SEPARATOR
     if (head.front().find(DISK_SEPARATOR) != NPOS) {
-        if ((head.size() == 2  &&  head.back() == DIR_CURRENT) || 
+        if ((head.size() == 2  &&  head.back() == DIR_CURRENT) ||
             (head.size() == 3  &&  *(++head.begin()) == DIR_CURRENT  &&  head.back().empty()) ) {
             // root dir on drive X:
             return head.front() + DIR_SEPARATOR;
@@ -1056,7 +1056,7 @@ bool CDirEntry::SetModeEntry(TMode user_mode, TMode group_mode,
     if (special_mode == 0) {
         special_mode = m_DefaultMode[eSpecial];
     }
-    
+
     TMode user  = 0;
     TMode group = 0;
     TMode other = 0;
@@ -1064,7 +1064,7 @@ bool CDirEntry::SetModeEntry(TMode user_mode, TMode group_mode,
     TMode relative_mask = fModeNoChange | fModeAdd | fModeRemove;
 
     // relative permissions
-    
+
     if ( (user_mode    & relative_mask) ||
          (group_mode   & relative_mask) ||
          (other_mode   & relative_mask) ||
@@ -1080,14 +1080,14 @@ bool CDirEntry::SetModeEntry(TMode user_mode, TMode group_mode,
         }
         ModeFromModeT(st.st_mode, &user, &group, &other, &special);
     }
-    
+
     UPDATE_PERMS(user,    user_mode);
     UPDATE_PERMS(group,   group_mode);
     UPDATE_PERMS(other,   other_mode);
     UPDATE_PERMS(special, special_mode);
-   
+
     // change permissions
-    
+
     mode_t mode = MakeModeT(user, group, other, special);
 
     if ( NcbiSys_chmod(_T_XCSTRING(GetPath()), mode) != 0 ) {
@@ -1096,14 +1096,14 @@ bool CDirEntry::SetModeEntry(TMode user_mode, TMode group_mode,
         }
         LOG_ERROR_ERRNO(7, "CDirEntry::SetModeEntry(): chmod() failed: set mode " +
                             CDirEntry::ModeToString(user, group, other, special) +
-                            " for: " + GetPath());     
+                            " for: " + GetPath());
         return false;
     }
     return true;
 }
 
 
-void CDirEntry::SetDefaultModeGlobal(EType entry_type, TMode user_mode, 
+void CDirEntry::SetDefaultModeGlobal(EType entry_type, TMode user_mode,
                                      TMode group_mode, TMode other_mode,
                                      TSpecialModeBits special)
 {
@@ -1141,7 +1141,7 @@ void CDirEntry::SetDefaultModeGlobal(EType entry_type, TMode user_mode,
 }
 
 
-void CDirEntry::SetDefaultMode(EType entry_type, TMode user_mode, 
+void CDirEntry::SetDefaultMode(EType entry_type, TMode user_mode,
                                TMode group_mode, TMode other_mode,
                                TSpecialModeBits special)
 {
@@ -1219,7 +1219,7 @@ mode_t CDirEntry::MakeModeT(TMode user_mode, TMode group_mode,
     // modes
 #if   defined(S_IRUSR)
                    (user_mode & fRead     ? S_IRUSR  : 0) |
-#elif defined(S_IREAD) 
+#elif defined(S_IREAD)
                    (user_mode & fRead     ? S_IREAD  : 0) |
 #endif
 #if   defined(S_IWUSR)
@@ -1255,8 +1255,8 @@ mode_t CDirEntry::MakeModeT(TMode user_mode, TMode group_mode,
 }
 
 
-void CDirEntry::ModeFromModeT(mode_t mode, 
-                              TMode* user_mode, TMode* group_mode, 
+void CDirEntry::ModeFromModeT(mode_t mode,
+                              TMode* user_mode, TMode* group_mode,
                               TMode* other_mode, TSpecialModeBits* special)
 {
     // Owner
@@ -1364,7 +1364,7 @@ string CDirEntry::x_ModeToSymbolicString(CDirEntry::EWho who, CDirEntry::TMode m
 }
 
 
-string CDirEntry::ModeToString(TMode user_mode, TMode group_mode, 
+string CDirEntry::ModeToString(TMode user_mode, TMode group_mode,
                                TMode other_mode, TSpecialModeBits special,
                                EModeStringFormat format)
 {
@@ -1409,8 +1409,8 @@ string CDirEntry::ModeToString(TMode user_mode, TMode group_mode,
 }
 
 
-bool CDirEntry::StringToMode(const CTempString& mode, 
-                             TMode* user_mode, TMode* group_mode, 
+bool CDirEntry::StringToMode(const CTempString& mode,
+                             TMode* user_mode, TMode* group_mode,
                              TMode* other_mode, TSpecialModeBits* special)
 {
     if ( mode.empty() ) {
@@ -1442,7 +1442,7 @@ bool CDirEntry::StringToMode(const CTempString& mode,
 
     } else {
 
-        if (user_mode) 
+        if (user_mode)
             *user_mode = 0;
         if (group_mode)
             *group_mode = 0;
@@ -1498,7 +1498,7 @@ bool CDirEntry::StringToMode(const CTempString& mode,
                 }
                 switch (i) {
                     case 0: // user
-                        if (user_mode) 
+                        if (user_mode)
                             *user_mode = m;
                         if (is_special  &&  special)
                             *special |= fSetUID;
@@ -1628,7 +1628,7 @@ bool CDirEntry::StringToMode(const CTempString& mode,
 }
 
 
-void CDirEntry::GetUmask(TMode* user_mode, TMode* group_mode, 
+void CDirEntry::GetUmask(TMode* user_mode, TMode* group_mode,
                          TMode* other_mode, TSpecialModeBits* special)
 {
 #ifdef HAVE_GETUMASK
@@ -1641,7 +1641,7 @@ void CDirEntry::GetUmask(TMode* user_mode, TMode* group_mode,
 }
 
 
-void CDirEntry::SetUmask(TMode user_mode, TMode group_mode, 
+void CDirEntry::SetUmask(TMode user_mode, TMode group_mode,
                          TMode other_mode, TSpecialModeBits special)
 {
     mode_t mode = MakeModeT((user_mode  == fDefault) ? 0 : user_mode,
@@ -1752,7 +1752,7 @@ bool CDirEntry::CheckAccess(TMode access_mode) const
     if ( access_mode & fRead)    mode |= R_OK;
     if ( access_mode & fWrite)   mode |= W_OK;
     if ( access_mode & fExecute) mode |= X_OK;
-    
+
     // Use euidaccess() where possible
 #  if defined(HAVE_EUIDACCESS)
     if (euidaccess(path, mode) != 0) {
@@ -1794,7 +1794,7 @@ bool CDirEntry::CheckAccess(TMode access_mode) const
 
 #ifdef NCBI_OS_MSWIN
 
-bool s_FileTimeToCTime(const FILETIME& filetime, CTime& t) 
+bool s_FileTimeToCTime(const FILETIME& filetime, CTime& t)
 {
     // Clear time object
     t.Clear();
@@ -1838,7 +1838,7 @@ bool s_FileTimeToCTime(const FILETIME& filetime, CTime& t)
 }
 
 
-void s_UnixTimeToFileTime(time_t t, long nanosec, FILETIME& filetime) 
+void s_UnixTimeToFileTime(time_t t, long nanosec, FILETIME& filetime)
 {
     // Note that LONGLONG is a 64-bit value
     LONGLONG res;
@@ -1941,7 +1941,7 @@ bool CDirEntry::SetTime(const CTime* modification,
     // Change times
     HANDLE h = ::CreateFile(_T_XCSTRING(GetPath()), FILE_WRITE_ATTRIBUTES,
                             FILE_SHARE_READ, NULL, OPEN_EXISTING,
-                            FILE_FLAG_BACKUP_SEMANTICS /*for dirs*/, NULL); 
+                            FILE_FLAG_BACKUP_SEMANTICS /*for dirs*/, NULL);
     if ( h == INVALID_HANDLE_VALUE ) {
         LOG_ERROR_WIN(10, "CDirEntry::SetTime(): Cannot open: " + GetPath());
         return false;
@@ -2079,7 +2079,7 @@ bool CDirEntry::SetTimeT(const time_t* modification,
     // Change times
     HANDLE h = ::CreateFile(_T_XCSTRING(GetPath()), FILE_WRITE_ATTRIBUTES,
                             FILE_SHARE_READ, NULL, OPEN_EXISTING,
-                            FILE_FLAG_BACKUP_SEMANTICS /*for dirs*/, NULL); 
+                            FILE_FLAG_BACKUP_SEMANTICS /*for dirs*/, NULL);
     if ( h == INVALID_HANDLE_VALUE ) {
         LOG_ERROR_WIN(14, "CDirEntry::SetTimeT(): Cannot open: " + GetPath());
         return false;
@@ -2143,12 +2143,12 @@ bool CDirEntry::Stat(struct SStat *buffer, EFollowLinks follow_links) const
         LOG_ERROR_ERRNO(16, "CDirEntry::Stat(): stat() failed for: " + GetPath());
         return false;
     }
-   
+
     // Assign additional fields
     buffer->atime_nsec = 0;
     buffer->mtime_nsec = 0;
     buffer->ctime_nsec = 0;
-    
+
 #ifdef NCBI_OS_UNIX
     // UNIX:
     // Some systems have additional fields in the stat structure to store
@@ -2183,7 +2183,7 @@ bool CDirEntry::Stat(struct SStat *buffer, EFollowLinks follow_links) const
     buffer->ctime_nsec = buffer->orig.st_ctim.__tv_nsec;
 #    endif
 #  endif
-   
+
 #  if defined(NCBI_OS_BSD) || defined(NCBI_OS_DARWIN)
 #    if defined(_POSIX_SOURCE)
     buffer->atime_nsec = buffer->orig.st_atimensec;
@@ -2207,7 +2207,7 @@ bool CDirEntry::Stat(struct SStat *buffer, EFollowLinks follow_links) const
     buffer->ctime_nsec = buffer->orig.st_ctim.tv_nsec;
 #    endif
 #  endif
-    
+
 #endif  // NCBI_OS_UNIX
 
     return true;
@@ -2222,7 +2222,7 @@ CDirEntry::EType CDirEntry::GetType(EFollowLinks follow) const
 #if defined(NCBI_OS_MSWIN)
     errcode = NcbiSys_stat(_T_XCSTRING(GetPath()), &st);
     if (errcode != 0) {
-        // Make additional checks for UNC paths, because 
+        // Make additional checks for UNC paths, because
         // stat() cannot handle path that looks like \\Server\Share.
         if (s_Win_IsNetworkPath(GetPath())) {
             DWORD attr = ::GetFileAttributes(_T_XCSTRING(GetPath()));
@@ -2309,7 +2309,7 @@ CDirEntry::EType CDirEntry::GetType(const TNcbiSys_stat& st)
 #  endif
         return eBlockSpecial;
 
-#  ifdef S_IFDOOR 
+#  ifdef S_IFDOOR
     // only Solaris seems to have this one
 #    ifdef S_ISDOOR
     if (S_ISDOOR(mode))
@@ -2416,7 +2416,7 @@ void s_DereferencePath(CDirEntry& entry)
     string path = entry.GetPath();
     size_t pos = path.find_last_of(ALL_SEPARATORS);
     if (pos == NPOS) {
-        return; 
+        return;
     }
     string filename = path.substr(pos+1);
     string dirname  = path.substr(0, pos);
@@ -2453,7 +2453,7 @@ bool CDirEntry::Copy(const string& path, TCopyFlags flags, size_t buf_size)
     switch (type) {
         case eFile:
             return CFile(GetPath()).Copy(path, flags, buf_size);
-        case eDir: 
+        case eDir:
             return CDir(GetPath()).Copy(path, flags, buf_size);
         case eLink:
             return CSymLink(GetPath()).Copy(path, flags, buf_size);
@@ -2509,17 +2509,17 @@ bool CDirEntry::Rename(const string& newname, TRenameFlags flags)
     }
 #else
     // On Unix we can use "link" technique for files.
-    
+
     // link() have different behavior on some flavors of Unix
     // regarding symbolic links handling, and can automatically
-    // dereference both source and destination as POSIX required, 
+    // dereference both source and destination as POSIX required,
     // or not (Linux with kernel 2.0 and up behavior).
     // We need to rename symlink itself, if not dereferenced yet
     // (see fRF_FollowLinks), and the destination should remain
     // a symlink. So just dont use link() in this case and,
     // fall back to regular rename() instead.
-    
-    if ( src_type == eFile  && 
+
+    if ( src_type == eFile  &&
          link(_T_XCSTRING(src.GetPath()),
               _T_XCSTRING(dst.GetPath())) == 0 ) {
         // Hard link successfully created, so we can just remove source file
@@ -2547,7 +2547,7 @@ bool CDirEntry::Rename(const string& newname, TRenameFlags flags)
         // Can overwrite entry?
         if ( !F_ISSET(flags, fRF_Overwrite) ) {
             LOG_ERROR_NCBI(19, "CDirEntry::Rename(): Destination path already exists: "
-                               + dst.GetPath(), 
+                               + dst.GetPath(),
                                CNcbiError::eOperationNotPermitted);
             return false;
         }
@@ -2573,7 +2573,7 @@ bool CDirEntry::Rename(const string& newname, TRenameFlags flags)
         }
     }
 
-    // On some platform rename() fails if destination entry exists, 
+    // On some platform rename() fails if destination entry exists,
     // on others it can overwrite destination.
     // For consistency return FALSE if destination already exists.
     if ( dst.Exists() ) {
@@ -2581,9 +2581,9 @@ bool CDirEntry::Rename(const string& newname, TRenameFlags flags)
         LOG_ERROR(21, "CDirEntry::Rename(): Destination path exists: " + GetPath());
         return false;
     }
-    
+
     // Rename
-    
+
     if ( NcbiSys_rename(_T_XCSTRING(src.GetPath()),
                         _T_XCSTRING(dst.GetPath())) != 0 ) {
 #ifdef NCBI_OS_MSWIN
@@ -2714,7 +2714,7 @@ bool CDirEntry::IsNewer(const string& entry_name, TIfAbsent2 if_absent) const
         }
     }
     // throw an exception by default
-    NCBI_THROW(CFileException, eNotExists, 
+    NCBI_THROW(CFileException, eNotExists,
                "Directory entry does not exist");
     /*NOTREACHED*/
     return false;
@@ -2751,7 +2751,7 @@ bool CDirEntry::IsNewer(const CTime& tm, EIfAbsent if_absent) const
             return false;
         case eIfAbsent_Throw:
         default:
-            NCBI_THROW(CFileException, eNotExists, 
+            NCBI_THROW(CFileException, eNotExists,
                        "Directory entry does not exist");
         }
     }
@@ -2786,7 +2786,7 @@ bool CDirEntry::IsIdentical(const string& entry_name,
 
 
 bool CDirEntry::GetOwner(string* owner, string* group,
-                         EFollowLinks follow, 
+                         EFollowLinks follow,
                          unsigned int* uid, unsigned int* gid) const
 {
     if ( uid ) *uid = 0;
@@ -2809,7 +2809,7 @@ bool CDirEntry::GetOwner(string* owner, string* group,
 #elif defined(NCBI_OS_UNIX)
     struct stat st;
     int errcode;
-    
+
     if ( follow == eFollowLinks ) {
         errcode = stat(GetPath().c_str(), &st);
     } else {
@@ -2934,7 +2934,7 @@ string CDirEntry::GetTmpName(ETmpFileCreationMode mode)
     return GetTmpNameEx(kEmptyStr, kEmptyStr, mode);
 #else
     if (mode == eTmpFileCreate) {
-        ERR_POST_X(2, Warning << 
+        ERR_POST_X(2, Warning <<
                    "Temporary file cannot be auto-created on this platform, "
                    "return its name only");
     }
@@ -2971,7 +2971,7 @@ string CDirEntry::GetTmpNameEx(const string&        dir,
 {
     CFileIO temp_file;
     temp_file.CreateTemporary(dir, prefix,
-                              mode == eTmpFileCreate ? CFileIO::eDoNotRemove : 
+                              mode == eTmpFileCreate ? CFileIO::eDoNotRemove :
                                                        CFileIO::eRemoveInClose);
     temp_file.Close();
     return temp_file.GetPathname();
@@ -2993,12 +2993,12 @@ public:
 #if defined(NCBI_OS_MSWIN)
     CTmpStream(const char* s, FILE* file) : fstream(file)
     {
-        m_FileName = s; 
+        m_FileName = s;
     }
-#endif    
+#endif
 
-    virtual ~CTmpStream(void) 
-    { 
+    virtual ~CTmpStream(void)
+    {
         close();
         if ( !m_FileName.empty() ) {
             CFile(m_FileName).Remove();
@@ -3010,7 +3010,7 @@ protected:
 };
 
 
-fstream* CDirEntry::CreateTmpFile(const string& filename, 
+fstream* CDirEntry::CreateTmpFile(const string& filename,
                                   ETextBinary   text_binary,
                                   EAllowRead    allow_read)
 {
@@ -3064,7 +3064,7 @@ fstream* CDirEntry::CreateTmpFile(const string& filename,
 
 
 fstream* CDirEntry::CreateTmpFileEx(const string& dir, const string& prefix,
-                                    ETextBinary text_binary, 
+                                    ETextBinary text_binary,
                                     EAllowRead allow_read)
 {
     return CreateTmpFile(GetTmpNameEx(dir, prefix, eTmpFileCreate),
@@ -3126,7 +3126,7 @@ static bool s_CopyAttrs(const char* from, const char* to,
 #  endif // HAVE_UTIMES
     }
 
-    // Owner. 
+    // Owner.
     // To improve performance change it right here,
     // do not use GetOwner/SetOwner.
 
@@ -3183,7 +3183,7 @@ static bool s_CopyAttrs(const char* from, const char* to,
         HANDLE h = ::CreateFile(_T_XCSTRING(to),
                                 FILE_WRITE_ATTRIBUTES, FILE_SHARE_READ, NULL,
                                 OPEN_EXISTING,
-                                FILE_FLAG_BACKUP_SEMANTICS /*for dirs*/, NULL); 
+                                FILE_FLAG_BACKUP_SEMANTICS /*for dirs*/, NULL);
         if ( h == INVALID_HANDLE_VALUE ) {
             LOG_ERROR_WIN(37, "CDirEntry::s_CopyAttrs(): Cannot open: " + string(to));
             return false;
@@ -3224,7 +3224,7 @@ static bool s_CopyAttrs(const char* from, const char* to,
 
 
 CFile::~CFile(void)
-{ 
+{
     return;
 }
 
@@ -3255,7 +3255,7 @@ static int s_CloseFile(int fd)
             return errno;
     }
     // Success
-    return 0; 
+    return 0;
 }
 
 
@@ -3265,7 +3265,7 @@ static bool s_CopyFile(const char* src, const char* dst, size_t buf_size)
 {
     int fs;  // source file descriptor
     int fd;  // destination file descriptor
-    
+
     if ((fs = NcbiSys_open(src, O_RDONLY)) == -1) {
         CNcbiError::SetFromErrno(src);
         return false;
@@ -3333,7 +3333,7 @@ static bool s_CopyFile(const char* src, const char* dst, size_t buf_size)
             n_read -= n_written;
             ptr    += n_written;
         } while (n_read > 0);
-        
+
         if (n_read != 0) {
             if (x_errno == 0) {
                 x_errno = EIO;
@@ -3401,7 +3401,7 @@ bool CFile::Copy(const string& newname, TCopyFlags flags, size_t buf_size) const
         }
         // Can overwrite entry?
         if ( !F_ISSET(flags, fCF_Overwrite) ) {
-            LOG_ERROR_NCBI(42, "CFile::Copy(): Destination file exists: " + dst.GetPath(), 
+            LOG_ERROR_NCBI(42, "CFile::Copy(): Destination file exists: " + dst.GetPath(),
                            CNcbiError::eOperationNotPermitted);
             return false;
         }
@@ -3459,7 +3459,7 @@ bool CFile::Copy(const string& newname, TCopyFlags flags, size_t buf_size) const
     }
     // Verify copied data
     if ( F_ISSET(flags, fCF_Verify)  &&  !src.Compare(dst.GetPath()) ) {
-        LOG_ERROR_NCBI(46, "CFile::Copy(): Verification for " + src.GetPath() + 
+        LOG_ERROR_NCBI(46, "CFile::Copy(): Verification for " + src.GetPath() +
                            " and " + dst.GetPath() + " failed", CNcbiError::eIoError);
         return false;
     }
@@ -3475,7 +3475,7 @@ bool CFile::Copy(const string& newname, TCopyFlags flags, size_t buf_size) const
     if ( flags & fCF_PreserveAll ) {
         if ( !s_CopyAttrs(src.GetPath().c_str(),
                           dst.GetPath().c_str(), eFile, flags) ) {
-            LOG_ERROR(95, "CFile::Copy(): Cannot copy permissions from " + 
+            LOG_ERROR(95, "CFile::Copy(): Cannot copy permissions from " +
                           src.GetPath() + " to " + dst.GetPath());
             return false;
         }
@@ -3494,20 +3494,20 @@ bool CFile::Compare(const string& filename, size_t buf_size) const
     char*  buf1   = 0;
     char*  buf2   = 0;
     bool   equal  = false;
-    
+
     try {
         CFileIO f1;
         CFileIO f2;
         f1.Open(GetPath(), CFileIO::eOpen, CFileIO::eRead);
         f2.Open(filename,  CFileIO::eOpen, CFileIO::eRead);
- 
+
         Uint8 s1 = f1.GetFileSize();
         Uint8 s2 = f2.GetFileSize();
-        
+
         // Files should have equal sizes
         if (s1 != s2) {
-            LOG_ERROR_NCBI(93, "CFile::Compare(): files have different size: " + 
-                               GetPath() + " and " + filename, 
+            LOG_ERROR_NCBI(93, "CFile::Compare(): files have different size: " +
+                               GetPath() + " and " + filename,
                                CNcbiError::eOperationNotPermitted);
             return false;
         }
@@ -3579,8 +3579,8 @@ bool CFile::Compare(const string& filename, size_t buf_size) const
         equal = (s1 == s);
     }
     catch (const CFileErrnoException& ex) {
-        LOG_ERROR_NCBI(47, "CFile::Compare(): error comparing files " + GetPath() + 
-                           " and " + filename + " : " + ex.what(), 
+        LOG_ERROR_NCBI(47, "CFile::Compare(): error comparing files " + GetPath() +
+                           " and " + filename + " : " + ex.what(),
                            CNcbiError::eIoError);
     }
     if (buf1 != x_buf) {
@@ -3674,11 +3674,11 @@ string CDir::GetHome(EHomeWindows home_check_order)
     } else {
         // Try to retrieve the home dir -- first use user's ID,
         // and if failed, then use user's login name.
-        if ( !s_GetHomeByUID(home) ) { 
+        if ( !s_GetHomeByUID(home) ) {
             s_GetHomeByLOGIN(home);
         }
     }
-#endif 
+#endif
 
     // Add trailing separator if needed
     return AddTrailingPathSeparator(home);
@@ -3781,7 +3781,7 @@ bool CDirEntry::MatchesMask(const string& name,
 #if defined(NCBI_OS_MSWIN)
 
 // Set errno for failed FindFirstFile/FindNextFile
-// TODO: 
+// TODO:
 //   This method should be removed, we dont need to translate
 //   Windows error to errno, we already have CNcbiErrno for this,
 //   please use it.
@@ -3820,9 +3820,9 @@ static void s_AddEntry(CDir::TEntries*        contents,
     const string name = (flags & CDir::fIgnorePath) ?
                          _T_CSTRING(entry.cFileName) :
                          base_path + _T_CSTRING(entry.cFileName);
-        
+
     if (flags & CDir::fCreateObjects) {
-        CDirEntry::EType type = (entry.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) 
+        CDirEntry::EType type = (entry.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
                                  ? CDirEntry::eDir : CDirEntry::eFile;
         contents->push_back(CDirEntry::CreateObject(type, name));
     } else {
@@ -3925,7 +3925,7 @@ CDir::TEntries* CDir::GetEntriesPtr(const vector<string>& masks, TGetEntriesFlag
                          MatchesMask(_T_CSTRING(entry.cFileName), mask, use_case) ) {
                         s_AddEntry(contents, base_path, entry, flags);
                         break;
-                    }                
+                    }
                 }
             }
         } while (::FindNextFile(handle, &entry));
@@ -4080,7 +4080,7 @@ inline bool s_DirCreate(const string&path, CDir::TCreateFlags flags, mode_t mode
             CDir::fCreate_PermAsParent != 0);
     _ASSERT(!F_ISSET(flags, CDir::fCreate_PermByUmask | CDir::fCreate_PermAsParent));
 
-    if ( F_ISSET(flags, CDir::fCreate_PermByUmask)  ||  
+    if ( F_ISSET(flags, CDir::fCreate_PermByUmask)  ||
           (!F_ISSET(flags, CDir::fCreate_PermByUmask)  &&  !F_ISSET(flags, CDir::fCreate_PermAsParent)  &&
            NCBI_PARAM_TYPE(NCBI, FileAPIHonorUmask)::GetDefault()) ) {
         // nothing to do if (umask) or (default mode with "honor umask" global flag)
@@ -4108,7 +4108,7 @@ bool CDir::Create(TCreateFlags flags) const
         CDir d(CreateAbsolutePath(GetPath()));
         string path_up(d.GetDir());
         if ( path_up.empty()  ||  path_up == d.GetPath() ) {
-            LOG_ERROR_NCBI(57, "CDir::Create(): Cannot get parent directory for: " + GetPath(), 
+            LOG_ERROR_NCBI(57, "CDir::Create(): Cannot get parent directory for: " + GetPath(),
                            CNcbiError::eNoSuchFileOrDirectory);
             return false;
         }
@@ -4236,7 +4236,7 @@ bool CDir::Copy(const string& newname, TCopyFlags flags, size_t buf_size) const
     bool   need_create_dst = !dst_exists;
     string dst_safe_path;  // saved path for fCF_Safe
 
-    // Safe copy? 
+    // Safe copy?
     // Don't use it if fCF_TopDirOnly is not specified. If target directory
     // exists it will be just "updated" and safe copying will be applied
     // on a file level for every copied entry.
@@ -4252,7 +4252,7 @@ bool CDir::Copy(const string& newname, TCopyFlags flags, size_t buf_size) const
         }
         // Can rename entries with different types?
         if ( F_ISSET(flags, fCF_EqualTypes)  &&  (src_type != dst_type) ) {
-            LOG_ERROR_NCBI(64, "CDir::Copy(): Destination is not a directory: " + dst.GetPath(), 
+            LOG_ERROR_NCBI(64, "CDir::Copy(): Destination is not a directory: " + dst.GetPath(),
                            CNcbiError::eOperationNotPermitted);
             return false;
         }
@@ -4262,7 +4262,7 @@ bool CDir::Copy(const string& newname, TCopyFlags flags, size_t buf_size) const
         if ( F_ISSET(flags, fCF_TopDirOnly) ) {
             // Can overwrite entry?
             if ( !F_ISSET(flags, fCF_Overwrite) ) {
-                LOG_ERROR_NCBI(65, "CDir::Copy(): Destination directory already exists: " + dst.GetPath(), 
+                LOG_ERROR_NCBI(65, "CDir::Copy(): Destination directory already exists: " + dst.GetPath(),
                                CNcbiError::eOperationNotPermitted);
                 return false;
             }
@@ -4306,7 +4306,7 @@ bool CDir::Copy(const string& newname, TCopyFlags flags, size_t buf_size) const
     // Create target directory if needed
     if ( need_create_dst ) {
         if ( !dst.CreatePath() ) {
-            LOG_ERROR(67, "CDir::Copy(): Cannot create " << 
+            LOG_ERROR(67, "CDir::Copy(): Cannot create " <<
                           (dst_safe_path.empty() ? "target" : "temporary") <<
                           " directory: " << dst.GetPath());
             return false;
@@ -4329,7 +4329,7 @@ bool CDir::Copy(const string& newname, TCopyFlags flags, size_t buf_size) const
         }
         // Copy entry
         if (!entry.CopyToDir(dst.GetPath(), flags, buf_size)) {
-            LOG_ERROR(69, "CDir::Copy(): Cannot copy " + 
+            LOG_ERROR(69, "CDir::Copy(): Cannot copy " +
                       entry.GetPath() + " to directory " + dst.GetPath());
             return false;
         }
@@ -4371,7 +4371,7 @@ bool CDir::Remove(TRemoveFlags flags) const
     // Assumption
     _ASSERT(fDir_Self  == fEntry);
     _ASSERT(eOnlyEmpty == fEntry);
-    
+
     // Remove directory as empty
     if ( (flags & (fDir_All | fDir_Recursive)) == eOnlyEmpty ) {
         if ( NcbiSys_rmdir(_T_XCSTRING(GetPath())) != 0 ) {
@@ -4389,7 +4389,7 @@ bool CDir::Remove(TRemoveFlags flags) const
     // Make directory writable for user to remove any entry inside.
     // Change permissions on this directory itself, without processing its contents.
     // Amd preserve fIgnoreMissing if the caller supplied it.
-    SetMode(CDirEntry::fWrite | static_cast<TMode>(CDirEntry::fModeAdd), 
+    SetMode(CDirEntry::fWrite | static_cast<TMode>(CDirEntry::fModeAdd),
             CDirEntry::fModeNoChange,
             CDirEntry::fModeNoChange,
             0,
@@ -4406,7 +4406,7 @@ bool CDir::Remove(TRemoveFlags flags) const
         LOG_ERROR(72, "CDir::Remove(): Cannot get content of: " + GetPath());
         return false;
     }
- 
+
     bool success = true;
     try {
         // Remove each entry
@@ -4483,7 +4483,7 @@ bool CDir::Remove(TRemoveFlags flags) const
     }
     catch (const char* what) {
         // The error is may be reported already in child .Remove() for recursive calls,
-        // but add an additional error log for the current directory itself. 
+        // but add an additional error log for the current directory itself.
         LOG_ERROR(73, "CDir::Remove(): Cannot remove directory: " + GetPath() + ": " + what);
         return false;
     }
@@ -4503,7 +4503,7 @@ bool CDir::SetMode(TMode user_mode,  TMode group_mode,
     if ( (flags & (fDir_All | fDir_Recursive)) == eEntryOnly ) {
         return SetModeEntry(user_mode, group_mode, other_mode, special_mode, flags);
     }
-    
+
     // Read all entries in directory
     unique_ptr<TEntries> contents(GetEntriesPtr());
     if (!contents.get()) {
@@ -4581,7 +4581,7 @@ bool CDir::SetMode(TMode user_mode,  TMode group_mode,
     }
     catch (const char* what) {
         // The error is may be reported already in child .SetMode() for recursive calls,
-        // but add an additional error log for the current directory itself. 
+        // but add an additional error log for the current directory itself.
         LOG_ERROR(94, "CDir::SetMode(): Cannot change mode for directory: " + GetPath() + ": " + what);
         return false;
     }
@@ -4605,7 +4605,7 @@ bool CDir::SetMode(TMode user_mode,  TMode group_mode,
 //
 
 CSymLink::~CSymLink(void)
-{ 
+{
     return;
 }
 
@@ -4728,7 +4728,7 @@ bool CSymLink::Copy(const string& new_path, TCopyFlags flags, size_t buf_size) c
     buf[len] = '\0';
     if (symlink(buf, _T_XCSTRING(dst.GetPath()))) {
         LOG_ERROR_ERRNO(83, "CSymLink::Copy():"
-                            " Cannot create symbolic link " + dst.GetPath() + 
+                            " Cannot create symbolic link " + dst.GetPath() +
                             " to " + string(buf));
         return false;
     }
@@ -4749,7 +4749,7 @@ bool CSymLink::Copy(const string& new_path, TCopyFlags flags, size_t buf_size) c
     // Preserve attributes
     if (flags & fCF_PreserveAll) {
         if (!s_CopyAttrs(GetPath().c_str(), new_path.c_str(), eLink, flags)) {
-            LOG_ERROR(100, "CSymLink::Copy(): Cannot copy permissions from " + 
+            LOG_ERROR(100, "CSymLink::Copy(): Cannot copy permissions from " +
                           GetPath() + " to " + new_path);
             return false;
         }
@@ -4871,7 +4871,7 @@ static const SFileSystem s_FileSystem[] = {
 #if defined(SUPPORT_PANFS)
 
 // Auxiliary function to exit from forked process with reporting errno
-// on errors to specified file descriptor 
+// on errors to specified file descriptor
 static void s_PipeExit(int status, int fd)
 {
     int errcode = errno;
@@ -4887,7 +4887,7 @@ static void s_PipeExit(int status, int fd)
         fd = -1;           \
     }
 
-// Standard kernel calls cannot get correct information 
+// Standard kernel calls cannot get correct information
 // about PANFS mounts, so we use workaround for that.
 //
 // Use external method fist, if 'ncbi_panfs.so' exists and can be loaded.
@@ -4902,20 +4902,20 @@ void s_GetDiskSpace_PANFS(const string& path, CFileUtil::SFileSystemInfo* info)
     // TRUE if initialization has done for EXE method
     static bool s_InitEXE  = false;
     static bool s_ExistEXE = false;
-    
+
 #if defined(ALLOW_USE_NCBI_PANFS_DLL)
 
     // TRUE if initialization has done for DLL method
     static bool s_InitDLL = false;
     static FGetDiskSpace_PANFS f_GetDiskSpace = NULL;
-   
+
     if ( !s_InitDLL ) {
         s_InitDLL = true;
 
 #  define _TOSTRING(x) #x
 #  define  TOSTRING(x) _TOSTRING(x)
         const char* kNcbiPanfsDLL = "/opt/ncbi/" TOSTRING(NCBI_PLATFORM_BITS) "/lib/ncbi_panfs.so";
-        
+
         // Check if 'ncbi_panfs.so' exists and can be loaded
         if ( CFile(kNcbiPanfsDLL).Exists() ) {
             void* handle = ::dlopen(kNcbiPanfsDLL, RTLD_NOW | RTLD_GLOBAL);
@@ -4942,11 +4942,11 @@ void s_GetDiskSpace_PANFS(const string& path, CFileUtil::SFileSystemInfo* info)
             }
         }
     }
-   
+
     if ( f_GetDiskSpace ) {
         const char* err_msg = NULL;
         bool do_throw = false;
-        
+
         int res = f_GetDiskSpace(path.c_str(), &info->total_space, &info->free_space, &err_msg);
         switch ( res ) {
 
@@ -4959,7 +4959,7 @@ void s_GetDiskSpace_PANFS(const string& path, CFileUtil::SFileSystemInfo* info)
              do_throw = true;
              /*FALLTHRU*/
              NCBI_FALLTHROUGH;
-             
+
         // Same processing for all errors codes, but could be detailed
         case NCBI_PANFS_ERR:
         case NCBI_PANFS_ERR_OPEN:
@@ -4996,12 +4996,12 @@ void s_GetDiskSpace_PANFS(const string& path, CFileUtil::SFileSystemInfo* info)
             s_ExistEXE = true;
         }
     }
-    
+
     if ( s_ExistEXE ) {
         // Child process I/O handles
         int status_pipe[2] = {-1,-1};
         int pipe_fd[2]     = {-1,-1};
-        
+
         try {
             ::fflush(NULL);
             // Create pipe for child's stdout
@@ -5013,7 +5013,7 @@ void s_GetDiskSpace_PANFS(const string& path, CFileUtil::SFileSystemInfo* info)
             if (::pipe(status_pipe) < 0) {
                 throw "failed to create status pipe";
             }
-            if (::fcntl(status_pipe[1], F_SETFD, 
+            if (::fcntl(status_pipe[1], F_SETFD,
                 ::fcntl(status_pipe[1], F_GETFD, 0) | FD_CLOEXEC) < 0) {
                 throw "failed to set close-on-exec mode for status pipe";
             }
@@ -5044,7 +5044,7 @@ void s_GetDiskSpace_PANFS(const string& path, CFileUtil::SFileSystemInfo* info)
 
                 // -- End of child process
             }
-        
+
             // Close unused pipes' ends
             CLOSE_PIPE_END(pipe_fd[1]);
             CLOSE_PIPE_END(status_pipe[1]);
@@ -5080,7 +5080,7 @@ void s_GetDiskSpace_PANFS(const string& path, CFileUtil::SFileSystemInfo* info)
                 throw "error reading from pipe";
             }
             buf[n] = '\0';
-            
+
             // Parse resilt
             const char* kParseError = "results parse error";
             const char* data = strchr(buf, '\n');
@@ -5116,11 +5116,11 @@ void s_GetDiskSpace_PANFS(const string& path, CFileUtil::SFileSystemInfo* info)
             CLOSE_PIPE_END(status_pipe[0]);
             CLOSE_PIPE_END(status_pipe[1]);
             ERR_POST_X_ONCE(3, Warning << "Failed to use 'pan_df': " << what);
-        }           
-    } // if ( s_ExistEXE ) 
-    
+        }
+    } // if ( s_ExistEXE )
+
     // Failed
-    ERR_POST_X_ONCE(3, Warning << 
+    ERR_POST_X_ONCE(3, Warning <<
                     "Cannot use any external method to get information about "
                     "PANFS mount, fall back to use standard OS info "
                     "(NOTE: it can be incorrect)");
@@ -5180,7 +5180,7 @@ void s_GetFileSystemInfo(const string&               path,
         ufs_name = _T_CSTRING(fs_name);
         fs_name_ptr = ufs_name.c_str();
     }
-        
+
     // Get disk spaces
     if (flags & fFSI_DiskSpace) {
         if ( !::GetDiskFreeSpaceEx(_T_XCSTRING(xpath),
@@ -5193,7 +5193,7 @@ void s_GetFileSystemInfo(const string&               path,
 
     // Get volume cluster size
     if (flags & fFSI_BlockSize) {
-        DWORD dwSectPerClust; 
+        DWORD dwSectPerClust;
         DWORD dwBytesPerSect;
         if ( !::GetDiskFreeSpace(_T_XCSTRING(xpath),
                                  &dwSectPerClust, &dwBytesPerSect,
@@ -5215,7 +5215,7 @@ void s_GetFileSystemInfo(const string&               path,
 #  endif
 
 #  if (defined(NCBI_OS_LINUX) || defined(NCBI_OS_CYGWIN))  &&  defined(HAVE_STATFS)
-    
+
     GET_STATFS_INFO;
     if (flags & (fFSI_Type | fFSI_DiskSpace)) {
         switch (st.f_type) {
@@ -5302,7 +5302,7 @@ void s_GetFileSystemInfo(const string&               path,
 #  elif defined(NCBI_OS_DARWIN)  &&  defined(HAVE_STATFS)
 
     GET_STATFS_INFO;
-    // Seems statfs structure on Darwin doesn't have any information 
+    // Seems statfs structure on Darwin doesn't have any information
     // about name length, so rely on pathconf() only (see above).
     // empty if - to avoid compilation warning on defined but unused variable
     if (need_name_max) {
@@ -5340,7 +5340,7 @@ void s_GetFileSystemInfo(const string&               path,
 
     // Try to define file system type by name
     if ((flags & fFSI_Type)  &&  fs_name_ptr) {
-        for (size_t i=0; 
+        for (size_t i=0;
              i < sizeof(s_FileSystem)/sizeof(s_FileSystem[0]); i++) {
             if ( NStr::EqualNocase(fs_name_ptr, s_FileSystem[i].name) ) {
                 info->fs_type = s_FileSystem[i].type;
@@ -5350,7 +5350,7 @@ void s_GetFileSystemInfo(const string&               path,
     }
 
 #if defined(SUPPORT_PANFS)
-    // Standard kernel calls cannot get correct information 
+    // Standard kernel calls cannot get correct information
     // about PANFS mounts, so we use workaround for that.
     if ((info->fs_type == CFileUtil::ePANFS) && (flags & fFSI_DiskSpace)) {
         s_GetDiskSpace_PANFS(path, info);
@@ -5436,7 +5436,7 @@ CTmpFile::CTmpFile(ERemoveMode remove_file)
 }
 
 CTmpFile::CTmpFile(const string& file_name, ERemoveMode remove_file)
-    : m_FileName(file_name), 
+    : m_FileName(file_name),
       m_RemoveOnDestruction(remove_file)
 {
     return;
@@ -5564,7 +5564,7 @@ struct SMemoryFileAttrs {
 
 // Translate memory mapping attributes into OS specific flags.
 static unique_ptr<SMemoryFileAttrs>
-s_TranslateAttrs(CMemoryFile_Base::EMemMapProtect protect_attr, 
+s_TranslateAttrs(CMemoryFile_Base::EMemMapProtect protect_attr,
                  CMemoryFile_Base::EMemMapShare   share_attr)
 {
     auto attrs = make_unique<SMemoryFileAttrs>();
@@ -5673,7 +5673,7 @@ CMemoryFileSegment::CMemoryFileSegment(SMemoryFileHandle& handle,
                    "File mapping region size must be greater than 0");
     }
     // Get system's memory allocation granularity.
-    // Note, GetVirtualMemoryAllocationGranularity() cache it. 
+    // Note, GetVirtualMemoryAllocationGranularity() cache it.
     unsigned long vm_gran = CSystemInfo::GetVirtualMemoryAllocationGranularity();
 
     if ( !vm_gran ) {
@@ -5707,7 +5707,7 @@ CMemoryFileSegment::CMemoryFileSegment(SMemoryFileHandle& handle,
 #endif
     if ( !m_DataPtrReal ) {
         NCBI_THROW(CFileException, eMemoryMap,
-                   "Cannot map file '" + 
+                   "Cannot map file '" +
                    handle.sFileName + "' to memory (offset=" +
                    NStr::Int8ToString(m_Offset) + ", length=" +
                    NStr::Int8ToString(m_Length) + "): " + errmsg);
@@ -5791,12 +5791,7 @@ CMemoryFileMap::CMemoryFileMap(const string&  file_name,
                                Uint8          max_file_len)
     : m_FileName(file_name)
 {
-#if defined(NCBI_OS_MSWIN)
-    // Name of a file-mapping object cannot contain '\'
-    NStr::ReplaceInPlace(m_FileName, "\\", "/");
-#endif
-
-    // Translate attributes 
+    // Translate attributes
     m_Attrs = s_TranslateAttrs(protect, share);
 
     // Create file if necessary
@@ -5934,7 +5929,7 @@ Int8 CMemoryFileMap::GetFileSize(void) const
             return st.st_size;
         }
     #endif
-    // On Windows -- file handle is already closed, use file name. 
+    // On Windows -- file handle is already closed, use file name.
     return CFile(m_FileName).GetLength();
 }
 
@@ -5950,28 +5945,21 @@ void CMemoryFileMap::x_Open(void)
         errmsg = ": ";
         TXString filename(_T_XSTRING(m_FileName));
 
-        // If failed to attach to an existing file-mapping object then
-        // create a new one (based on the specified file)
-        HANDLE hMap = ::OpenFileMapping(m_Attrs->map_access, false, filename.c_str());
+        // Open the requested file and create an unnamed mapping to avoid
+        // collisions between identical relative paths in different directories.
+        HANDLE hFile = ::CreateFile(filename.c_str(), m_Attrs->file_access,
+                                    m_Attrs->file_share, NULL,
+                                    OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+        if ( hFile == INVALID_HANDLE_VALUE ) {
+            errmsg += WIN_LAST_ERROR_STR;
+            break;
+        }
+        HANDLE hMap = ::CreateFileMapping(hFile, NULL, m_Attrs->map_protect, 0, 0, NULL);
+        const DWORD error = hMap ? ERROR_SUCCESS : ::GetLastError();
+        ::CloseHandle(hFile);
         if ( !hMap ) {
-            // Open file
-            HANDLE hFile;
-            hFile = ::CreateFile(filename.c_str(), m_Attrs->file_access, 
-                                 m_Attrs->file_share, NULL,
-                                 OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
-            if ( hFile == INVALID_HANDLE_VALUE ) {
-                errmsg += WIN_LAST_ERROR_STR;
-                break;
-            }
-            // Create mapping
-            hMap = ::CreateFileMapping(hFile, NULL, m_Attrs->map_protect, 0, 0, filename.c_str());
-            if ( !hMap ) {
-                const DWORD error = ::GetLastError();
-                ::CloseHandle(hFile);
-                errmsg += CLastErrorAdapt::GetErrCodeString(error);
-                break;
-            }
-            ::CloseHandle(hFile);
+            errmsg += CLastErrorAdapt::GetErrCodeString(error);
+            break;
         }
         handle->hMap = hMap;
 
@@ -6031,8 +6019,8 @@ int s_FTruncate(int fd, Uint8 new_size)
 // Extend file size to 'new_size' bytes, 'new_size' should be > current file size.
 // Do not change position in the file.
 // Return 0 on success, or errno value.
-// Similar to s_FTruncate() but can extend file size only. 
-// NOTE: 
+// Similar to s_FTruncate() but can extend file size only.
+// NOTE:
 //   Works on both Windows and Unix, but file should not be opened in append mode,
 //   or write() will ignore current position in the file and starts with EOF.
 //
@@ -6070,9 +6058,9 @@ void CMemoryFileMap::x_Create(Uint8 size)
 {
     int pmode = S_IREAD;
 #if defined(NCBI_OS_MSWIN)
-    if (m_Attrs->file_access & (GENERIC_READ | GENERIC_WRITE)) 
+    if (m_Attrs->file_access & (GENERIC_READ | GENERIC_WRITE))
 #elif defined(NCBI_OS_UNIX)
-    if (m_Attrs->file_access & O_RDWR) 
+    if (m_Attrs->file_access & O_RDWR)
 #endif
         pmode |= S_IWRITE;
 
@@ -6127,7 +6115,7 @@ void CMemoryFileMap::x_Extend(Uint8 size, Uint8 new_size)
 }
 
 
-CMemoryFileSegment* 
+CMemoryFileSegment*
 CMemoryFileMap::x_GetMemoryFileSegment(void* ptr) const
 {
     if ( !m_Handle  ||  (m_Handle->hMap == kInvalidHandle) ) {
@@ -6143,7 +6131,7 @@ CMemoryFileMap::x_GetMemoryFileSegment(void* ptr) const
     return segment->second;
 }
 
-   
+
 CMemoryFile::CMemoryFile(const string&  file_name,
                          EMemMapProtect protect,
                          EMemMapShare   share,
@@ -6586,13 +6574,12 @@ void CFileIO::Open(const string& filename,
 
     // Try to open/create file
     m_Handle = NcbiSys_open(_T_XCSTRING(filename), flags, mode);
+    if (m_Handle == kInvalidHandle && open_mode == eOpenAlways && errno == ENOENT) {
+        // Create file if not exists
+        m_Handle = NcbiSys_open(_T_XCSTRING(filename), flags | O_CREAT, mode);
+    }
     if (m_Handle == kInvalidHandle) {
-        if (open_mode == eOpenAlways && errno == ENOENT) {
-            // Create file if not exists
-            m_Handle = NcbiSys_open(_T_XCSTRING(filename), flags | O_CREAT, mode);
-        } else {
-            errmsg = NcbiSys_strerror(errno);
-        }
+        errmsg = NcbiSys_strerror(errno);
     }
 #endif
 
@@ -6715,13 +6702,13 @@ size_t CFileIO::Read(void* buf, size_t count) const
         return 0;
     }
     char* ptr = (char*) buf;
-    
+
 #if defined(NCBI_OS_MSWIN)
     constexpr DWORD   kMax = numeric_limits<DWORD>::max();
 #elif defined(NCBI_OS_UNIX)
     constexpr ssize_t kMax = numeric_limits<ssize_t>::max();
-#endif   
-    
+#endif
+
     while (count) {
 
 #if defined(NCBI_OS_MSWIN)
@@ -6762,13 +6749,13 @@ size_t CFileIO::Write(const void* buf, size_t count) const
         return 0;
     }
     const char* ptr = (const char*) buf;
-    
+
 #if defined(NCBI_OS_MSWIN)
     constexpr DWORD   kMax = numeric_limits<DWORD>::max();
 #elif defined(NCBI_OS_UNIX)
     constexpr ssize_t kMax = numeric_limits<ssize_t>::max();
-#endif   
-    
+#endif
+
     while (count) {
 
 #if defined(NCBI_OS_MSWIN)
@@ -6972,7 +6959,7 @@ void CFileIO::SetFileSize(Uint8 length, EPositionMoveMethod pos) const
        errno = errcode;
        res = false;
     }
-   
+
 #endif
     if (!res) {
         NCBI_THROW(CFileErrnoException, eFileIO,
@@ -7233,7 +7220,7 @@ ERW_Result CFileReaderWriter::Flush(void)
     try {
         m_File.Flush();
     }
-    catch (const CFileException&) { 
+    catch (const CFileException&) {
        return eRW_Error;
     }
     return eRW_Success;
@@ -7257,10 +7244,10 @@ struct SLock {
         Reset(off, len);
     }
 #if defined(NCBI_OS_MSWIN)
-    SLock(void) 
+    SLock(void)
         : offset_lo(0), offset_hi(0), length_lo(0), length_hi(0) {
     };
-    void Reset(CFileLock::TOffsetType off, size_t len) 
+    void Reset(CFileLock::TOffsetType off, size_t len)
     {
         offset_lo = (DWORD)(off & 0xFFFFFFFF);
         offset_hi = (DWORD)((Int8(off) >> 32) & 0xFFFFFFFF);
@@ -7280,7 +7267,7 @@ struct SLock {
     DWORD length_lo;
     DWORD length_hi;
 #elif defined(NCBI_OS_UNIX)
-    SLock(void) 
+    SLock(void)
         : offset(0), length(0) {
     };
     void Reset(CFileLock::TOffsetType off, size_t len) {
@@ -7397,7 +7384,7 @@ void CFileLock::Lock(EType type, TOffsetType offset, size_t length)
     }
     // Set new one
     m_Lock->Reset(offset, length);
-    
+
 #if defined(NCBI_OS_MSWIN)
     DWORD flags = LOCKFILE_FAIL_IMMEDIATELY;
     if (type == eExclusive) {
@@ -7407,7 +7394,7 @@ void CFileLock::Lock(EType type, TOffsetType offset, size_t length)
     overlapped.hEvent     = 0;
     overlapped.Offset     = m_Lock->offset_lo;
     overlapped.OffsetHigh = m_Lock->offset_hi;
-    bool res = LockFileEx(m_Handle, flags, 0, 
+    bool res = LockFileEx(m_Handle, flags, 0,
                             m_Lock->length_lo, m_Lock->length_hi,
                             &overlapped) == TRUE;
 #elif defined(NCBI_OS_UNIX)
@@ -7415,9 +7402,9 @@ void CFileLock::Lock(EType type, TOffsetType offset, size_t length)
     fl.l_type   = (type == eShared) ? F_RDLCK : F_WRLCK;
     fl.l_whence = SEEK_SET;
     fl.l_start  = m_Lock->offset;
-    fl.l_len    = m_Lock->length;   // 0 - lock to EOF 
+    fl.l_len    = m_Lock->length;   // 0 - lock to EOF
     fl.l_pid    = getpid();
-    
+
     int err;
     do {
         err = fcntl(m_Handle, F_SETLK, &fl);
@@ -7454,7 +7441,7 @@ void CFileLock::Unlock(void)
     fl.l_start  = m_Lock->offset;
     fl.l_len    = m_Lock->length;
     fl.l_pid    = getpid();
-    
+
     int err;
     do {
         err = fcntl(m_Handle, F_SETLK, &fl);
