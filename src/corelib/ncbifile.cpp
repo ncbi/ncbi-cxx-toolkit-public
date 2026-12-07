@@ -6551,9 +6551,7 @@ void CFileIO::Open(const string& filename,
             // by default
             break;
         case eOpenAlways:
-            if ( !CFile(filename).Exists() ) {
-                flags |= O_CREAT;
-            }
+            // will be handled on open(), to prevent race
             break;
         case eTruncate:
             flags |= O_TRUNC;
@@ -6589,10 +6587,15 @@ void CFileIO::Open(const string& filename,
     // Try to open/create file
     m_Handle = NcbiSys_open(_T_XCSTRING(filename), flags, mode);
     if (m_Handle == kInvalidHandle) {
-        errmsg = NcbiSys_strerror(errno);
+        if (open_mode == eOpenAlways && errno == ENOENT) {
+            // Create file if not exists
+            m_Handle = NcbiSys_open(_T_XCSTRING(filename), flags | O_CREAT, mode);
+        } else {
+            errmsg = NcbiSys_strerror(errno);
+        }
     }
-
 #endif
+
     if (m_Handle == kInvalidHandle) {
         NCBI_THROW(CFileErrnoException, eFileIO,
                    "Cannot open file '" + filename + "': " + errmsg);
