@@ -218,7 +218,8 @@ public:
     ///
     /// @return
     ///   TRUE if both files are identical. FALSE on errors, and set CNcbiError.
-    static bool CompareFileIdentity(const string& path1, const string& path2)
+    static bool CompareFileIdentity(const string& path1, const string& path2,
+                                    bool follow_links);
 };
 
 
