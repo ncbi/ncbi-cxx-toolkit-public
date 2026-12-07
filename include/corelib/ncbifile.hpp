@@ -335,7 +335,7 @@ public:
     //
     /// @param path
     ///   Flag to control returning value for paths that don't have
-    ///   directory name. 
+    ///   directory name.
     /// @return
     ///   The directory component for this directory entry, or empty string.
     /// @sa EGetDirMode, SplitPath
@@ -381,13 +381,13 @@ public:
 
     /// Convert "path" on any OS to the current OS-dependent path.
     /// Converts related paths, normalizes absolute.
-    /// @sa 
+    /// @sa
     ///   IsAbsolutePath, NormalizePath
     static string ConvertToOSPath(const string& path);
 
     /// Check if a "path" is absolute for the current OS.
     ///
-    /// Note that the "path" must be for the current OS. 
+    /// Note that the "path" must be for the current OS.
     static bool IsAbsolutePath(const string& path);
 
     /// Check if the "path" is absolute for any OS.
@@ -417,7 +417,7 @@ public:
     /// Create a relative path between two points in the file
     /// system specified by their absolute paths.
     ///
-    /// @param path_from 
+    /// @param path_from
     ///   Absolute path that defines start of the relative path.
     /// @param path_to
     ///   Absolute path that defines endpoint of the relative path.
@@ -426,23 +426,23 @@ public:
     ///   Throw CFileException on error (e.g. if any of the paths is not
     ///   absolute, or if it is impossible to create a relative path, such
     ///   as in case of different disks on MS-Windows).
-    static string CreateRelativePath(const string& path_from, 
+    static string CreateRelativePath(const string& path_from,
                                      const string& path_to);
 
     /// How to interpret relative paths.
     /// @sa CreateAbsolutePath
     enum ERelativeToWhat {
         /// Relative to the current working directory.
-        eRelativeToCwd, 
+        eRelativeToCwd,
         /// Relative to the executable's location.  If the executable was
         /// invoked via a symlink, search the directory containing the symlink
         /// before the directory (if different) containing the actual binary.
-        eRelativeToExe  
+        eRelativeToExe
     };
 
     /// Get an absolute path from some, possibly relative, path.
     ///
-    /// @param path 
+    /// @param path
     ///   Path to resolve, in native syntax; returned as is if absolute.
     /// @param rtw
     ///   Starting point for relative path resolution -- the current directory
@@ -457,7 +457,7 @@ public:
 
     /// Get an absolute path from some, possibly relative, path.
     ///
-    /// @param path 
+    /// @param path
     ///   Path to resolve, in native syntax; returned as is if absolute.
     /// @param rtw
     ///   Starting point for relative path resolution.  Used as a base path
@@ -532,7 +532,7 @@ public:
         /// The following flags define what to do when the
         /// destination entry already exists:
         /// - Overwrite the destination
-        fCF_Overwrite       = (1 << 1), 
+        fCF_Overwrite       = (1 << 1),
         /// - Update older entries only (compare modification times)
         fCF_Update          = (1 << 2) | fCF_Overwrite,
         /// - Backup destination (renames to ".bak" by default)
@@ -540,7 +540,7 @@ public:
 
         /// Safe copy (copy to temporary object and rename).
         /// @warning
-        ///   Be aware if used together with fCF_TopDirOnly for copying directories: 
+        ///   Be aware if used together with fCF_TopDirOnly for copying directories:
         ///    if specified -- full copy of the source directory will be created,
         ///        after successful copying it replaces the destination.
         ///    if not specified -- existing destination directory will be "upgraded"
@@ -614,7 +614,7 @@ public:
     ///   and destination overlap; for example, if you try to rename a directory
     ///   into some of its subdirectory. In that case it can remove original files.
     enum ERenameFlags {
-        /// Remove destination if it exists.
+        /// Replace destination if it exists.
         fRF_Overwrite   = (1 << 1),
         /// Update older entries only (compare modification times).
         fRF_Update      = (1 << 2) | fCF_Overwrite,
@@ -697,7 +697,7 @@ public:
     ///   TRUE if backup created successfully; FALSE otherwise.
     /// @sa
     ///   EBackupMode
-    bool Backup(const string& suffix      = kEmptyStr, 
+    bool Backup(const string& suffix      = kEmptyStr,
                 EBackupMode   mode        = eBackup_Default,
                 TCopyFlags    copyflags   = fCF_Default,
                 size_t        copybufsize = 0);
@@ -708,22 +708,22 @@ public:
     ///   Different methods use different sets of flags,
     ///   and ignore all other. Refer to method descriptions for details.
     enum EProcessingFlags {
-   
+
         /// Current entry only
         fEntry         = (1 << 0),
 
         // --- directory processing flags ---------------------------
-        
+
         fDir_Self      = fEntry,    ///< Top directory entry
         fDir_Files     = (1 << 1),  ///< Non-directory entries
         fDir_Subdirs   = (1 << 2),  ///< Subdirectory entries (non recursive)
         fDir_Recursive = (1 << 3),  ///< Add a recursion
-        
+
         /// Mask to check what should be processed in a directory
         fDir_All = fDir_Self + fDir_Files + fDir_Subdirs,
-        
+
         // --- additional flags -------------------------------------
-        
+
         fIgnoreMissing = (1 << 4),  ///< Ignore missed entries
         fProcessAll    = (1 << 5),  ///< Process all entries
 
@@ -733,20 +733,20 @@ public:
         /// Directory entry only, no other files or subdirectories
         eOnlyEmpty    = fDir_Self,
         eEntryOnly    = fDir_Self,
-        
+
         /// All files in the top directory only, no subdirectories
         /// and any files in them.
         eTopDirOnly   = fDir_Self | fDir_Files,
-        
+
         /// All files and subdirectories in the top directory,
         /// but no files in subdirectories
         eNonRecursive = fDir_All,
-        
+
         /// Process all files and subdirectories recursively.
         /// Stop processing on a first error.
         eRecursive    = fDir_All | fDir_Recursive,
         eRecursiveStopOnErrors = eRecursive,
-        
+
         /// Same as eRecursive, but do not report an error for
         /// disappeared entries (e.g. if the same directory is being
         /// removed in a parallel thread for example).
@@ -758,15 +758,15 @@ public:
         eRecursiveNotStopOnErrors = eRecursive | fIgnoreMissing | fProcessAll
     };
     typedef unsigned int TProcessingFlags;  ///< Binary OR of "EProcessingFlags"
-    
+
     /// Flags based on TProcessingFlags
-    typedef TProcessingFlags TRemoveFlags;  
+    typedef TProcessingFlags TRemoveFlags;
     typedef TProcessingFlags TSetModeFlags;
 
     /// Directory remove mode.
     /// @deprecated  Use TRemoveFlags instead
     NCBI_DEPRECATED typedef TRemoveFlags EDirRemoveMode;
-    
+
 
     /// Remove a directory entry.
     ///
@@ -781,7 +781,7 @@ public:
     ///
     /// Same as Remove(), but removes current entry only.
     /// Don't process entries inside directories.
-    /// 
+    ///
     /// @sa Remove
     virtual bool RemoveEntry(TRemoveFlags flags = eEntryOnly) const;
 
@@ -888,7 +888,7 @@ public:
     ///   The real entry name that the link points to. Return an empty
     ///   string if the entry is not a link, or cannot be dereferenced.
     ///   The dereferenced name can be another symbolic link.
-    /// @sa 
+    /// @sa
     ///   GetType, IsLink, DereferenceLink
     string LookupLink(void) const;
 
@@ -904,17 +904,17 @@ public:
     /// @throws
     ///   CFileException on Unix if resolving the entry requires following
     ///   more than 1024 symbolic links.
-    /// @sa 
+    /// @sa
     ///   DereferencePath, IsLink, LookupLink, NormalizePath
     void DereferenceLink(ENormalizePath normalize = eNormalizePath);
 
     /// Dereference a path.
     ///
     /// Very similar to DereferenceLink() method, but dereference all
-    /// path components recursively until it is no further a link 
+    /// path components recursively until it is no further a link
     /// in the path (but a file, directory, etc, or does not exist).
     /// Replace the entry path string with the dereferenced path.
-    /// @sa 
+    /// @sa
     ///   DereferenceLink, IsLink, LookupLink
     void DereferencePath(void);
 
@@ -925,7 +925,7 @@ public:
     /// change. If either OS or file system does not support some time type
     /// (modification/last access/creation), then the corresponding CTime
     /// gets returned "empty".
-    /// Returned times are always in CTime's time zone format (eLocal/eGMT). 
+    /// Returned times are always in CTime's time zone format (eLocal/eGMT).
     /// NOTE that what GetTime returns may not be equal to the the time(s)
     /// previously set by SetTime, as the behavior depends on the OS and
     /// the file system used.
@@ -940,7 +940,7 @@ public:
     /// Get time stamp(s) of a directory entry (time_t version).
     ///
     /// Use GetTime() if you need precision of more than 1 second.
-    /// Returned time(s) are always in GMT format. 
+    /// Returned time(s) are always in GMT format.
     /// @return
     ///   TRUE if time(s) obtained successfully, FALSE otherwise.
     /// @sa
@@ -1015,7 +1015,7 @@ public:
     ///   Return FALSE otherwise.
     /// @sa
     ///   GetTime, EIfAbsent
-    bool IsNewer(time_t    tm, 
+    bool IsNewer(time_t    tm,
                  EIfAbsent if_absent /* = eIfAbsent_Throw*/) const;
 
     /// Check if the current entry is newer than a specified date/time.
@@ -1034,11 +1034,11 @@ public:
 
     /// What path version of IsNewer() should do if the dir entry or specified
     /// path does not exist or is not accessible. Default flags (0) mean
-    /// throwing an exceptions if one of dir entries does not exists. 
+    /// throwing an exceptions if one of dir entries does not exists.
     /// But if you don't like to have an exception here, you can change IsNewer()
     /// behavior specifying flags. There are three cases: there's a problem only
     /// with the argument (HasThis-NoPath), there's a problem only with original
-    /// entry (NoThis-HasPath), or there are problems with both (NoThis-NoPath). 
+    /// entry (NoThis-HasPath), or there are problems with both (NoThis-NoPath).
     /// The EIfAbsent2 lets you independently select what to do in each of those
     /// scenarios: throw an exception (no flags set), return true (f*_Newer),
     /// or return false (f*_NotNewer).
@@ -1162,7 +1162,7 @@ public:
         fWrite   = 2,       ///< Write permission
         fRead    = 4,       ///< Read permission
         fDefault = 8,       ///< Special flag: ignore all other flags, use current default mode
-        
+
         // initial defaults for directories
         fDefaultDirUser  = fRead | fExecute | fWrite,
                             ///< Default user permission for a dir.
@@ -1170,7 +1170,7 @@ public:
                             ///< Default group permission for a dir.
         fDefaultDirOther = fRead | fExecute,
                             ///< Default other permission for a dir.
-        
+
         // initial defaults for non-dir entries (files, etc.)
         fDefaultUser     = fRead | fWrite,
                             ///< Default user permission for a file
@@ -1219,7 +1219,7 @@ public:
     ///
     /// Permissions are set as specified by the passed values for
     /// user_mode, group_mode and other_mode. This method rewrites
-    /// each user/group/other/special permission by default. 
+    /// each user/group/other/special permission by default.
     /// @note
     ///   Adding one of the EModeRelative flags to mode change default
     ///   behavior that replace modes with passed values and allow
@@ -1271,7 +1271,7 @@ public:
     /// If user_mode is "fDefault", then the default is to take
     /// - "fDefaultDirUser" if this is a directory, or
     /// - "fDefaultUser" if this is a file.
-    /// 
+    ///
     /// If group_mode is "fDefault", then the default is to take
     /// - "fDefaultDirGroup" if this is a directory, or
     /// - "fDefaultGroup" if this is a file.
@@ -1296,7 +1296,7 @@ public:
                                 TMode            group_mode = fDefault,
                                 TMode            other_mode = fDefault,
                                 TSpecialModeBits special    = 0);
-                                
+
     /// Check access rights.
     ///
     /// Use effective user ID (or process owner) to check the entry
@@ -1350,14 +1350,14 @@ public:
     ///   the current process owner on specified directory entry.
     /// @sa
     ///   GetMode, SetMode, MakeModeT
-    static void ModeFromModeT(mode_t            mode, 
-                              TMode*            user_mode, 
-                              TMode*            group_mode = 0, 
+    static void ModeFromModeT(mode_t            mode,
+                              TMode*            user_mode,
+                              TMode*            group_mode = 0,
                               TMode*            other_mode = 0,
                               TSpecialModeBits* special    = 0);
 
     /// Permission mode string format.
-    /// @sa 
+    /// @sa
     ///   StringToMode, ModeToString
     enum EModeStringFormat {
         eModeFormat_Octal,                       ///< Octal format ("664")
@@ -1379,11 +1379,11 @@ public:
     /// Convert string (in one of predefined formats, detects automatically) to permission mode(s).
     /// @return
     ///   TRUE if the operation was completed successfully; FALSE, otherwise.
-    /// @sa 
+    /// @sa
     ///   ModeToString, EModeStringFormat
-    static bool StringToMode(const CTempString& mode, 
-                             TMode*            user_mode, 
-                             TMode*            group_mode = 0, 
+    static bool StringToMode(const CTempString& mode,
+                             TMode*            user_mode,
+                             TMode*            group_mode = 0,
                              TMode*            other_mode = 0,
                              TSpecialModeBits* special    = 0);
 
@@ -1393,10 +1393,10 @@ public:
     ///   umask can be useful on Unix platform only. On Windows only
     ///   C Runtime library honor it, any methods that use Windows API
     ///   ignore its setting.
-    /// @sa 
+    /// @sa
     ///   SetUmask
-    static void GetUmask(TMode*            user_mode, 
-                         TMode*            group_mode = 0, 
+    static void GetUmask(TMode*            user_mode,
+                         TMode*            group_mode = 0,
                          TMode*            other_mode = 0,
                          TSpecialModeBits* special    = 0);
 
@@ -1452,7 +1452,7 @@ public:
     ///
     /// @param dir
     ///   Directory in which temporary file is to be created;
-    ///   default of kEmptyStr means that function try to get application 
+    ///   default of kEmptyStr means that function try to get application
     ///   specific temporary directory name from global parameter (see
     ///   GetTmpName description), then it try to get system temporary
     ///   directory, and all of this fails - current directory will be used.
@@ -1461,10 +1461,10 @@ public:
     ///   default of kEmptyStr means that, effectively, no prefix value will
     ///   be used.
     /// @param mode
-    ///   Temporary file creation mode. 
+    ///   Temporary file creation mode.
     ///   If set to "eTmpFileCreate", empty file with unique name will be
     ///   created. Please, do not forget to remove it yourself as soon as it
-    ///   is no longer needed. On some platforms "eTmpFileCreate" mode is 
+    ///   is no longer needed. On some platforms "eTmpFileCreate" mode is
     ///   equal to "eTmpFileGetName".
     ///   If set to "eTmpFileGetName", returns only the name of the temporary
     ///   file, without creating it. This method can be faster, but it have
@@ -1529,7 +1529,7 @@ public:
     /// of the file will be overwritten.
     /// @param dir
     ///   The directory in which the temporary file is to be created. If not
-    ///   specified, the temporary file will be created in the current 
+    ///   specified, the temporary file will be created in the current
     ///   directory.
     /// @param prefix
     ///   Use this value as the prefix for temporary file name. If "kEmptyStr"
@@ -1582,7 +1582,7 @@ private:
         eGroup,       ///< Group mode
         eOther,       ///< Other mode
         eSpecial      ///< Special bits
-    }; 
+    };
 
     /// Holds default mode values
     TMode m_DefaultMode[4/*EWho + Special bits*/];
@@ -1631,7 +1631,7 @@ public:
     virtual EType GetObjectType(void) const { return eFile; };
 
     /// Check existence of file.
-    /// @note 
+    /// @note
     ///   CDirEntry::Exists() could be faster on some platforms,
     ///   if you don't need to check that entry is a file.
     /// @sa CDirEntry::Exists
@@ -1722,7 +1722,7 @@ public:
     virtual EType GetObjectType(void) const { return eDir; };
 
     /// Check if directory "dirname" exists.
-    /// @note 
+    /// @note
     ///   CDirEntry::Exists() could be faster on some platforms,
     ///   if you don't need to check that entry is a directory.
     virtual bool Exists(void) const;
@@ -1772,14 +1772,14 @@ public:
     /// @sa GetEntries, GetEntriesPtr
     enum EGetEntriesFlags {
         fIgnoreRecursive = (1<<1), ///< Suppress "self recursive"
-                                   ///< elements (the directories "." 
+                                   ///< elements (the directories "."
                                    ///< and "..").
         fCreateObjects   = (1<<2), ///< Create appropriate subclasses
                                    ///< of CDirEntry (CFile,CDir,...),
                                    ///< not just CDirEntry objects.
-        fNoCase          = (1<<3), ///< Ignore upper and lower-case 
-                                   ///< differences when doing a mask 
-                                   ///< comparison. Makes the mask 
+        fNoCase          = (1<<3), ///< Ignore upper and lower-case
+                                   ///< differences when doing a mask
+                                   ///< comparison. Makes the mask
                                    ///< case-insensitive.
         fIgnorePath      = (1<<4), ///< Return only names of entries,
                                    ///< not their full paths.
@@ -1790,7 +1790,7 @@ public:
         eAllEntries       = 0,     ///< \deprecated Only provided for
                                    ///<   backward compatibility. Will be
                                    ///<   removed in the future. Do not use.
-        eIgnoreRecursive  = fIgnoreRecursive 
+        eIgnoreRecursive  = fIgnoreRecursive
                                    ///< \deprecated Only provided for
                                    ///<   backward compatibility. Will be
                                    ///<   removed in the future. Do not use.
@@ -1841,7 +1841,7 @@ public:
     /// @note
     ///   Use fThrowOnError to avoid getting empty list on error
     ///   and throwing an exception instead.
-    TEntries GetEntries(const CMask&     masks, 
+    TEntries GetEntries(const CMask&     masks,
                         TGetEntriesFlags flags = 0) const;
 
     /// Get directory entries based on the specified "mask".
@@ -1895,32 +1895,32 @@ public:
 
     typedef TGetEntriesFlags EGetEntriesMode;
     /// @deprecated  Use other variant of of GetEntries() instead.
-    NCBI_DEPRECATED 
+    NCBI_DEPRECATED
     TEntries GetEntries    (const string&    mask,
                             EGetEntriesMode  mode,
                             NStr::ECase      use_case) const;
     /// @deprecated  Use other variant of of GetEntries() instead.
-    NCBI_DEPRECATED 
+    NCBI_DEPRECATED
     TEntries GetEntries    (const vector<string>& masks,
                             EGetEntriesMode  mode,
                             NStr::ECase      use_case) const;
     /// @deprecated  Use other variant of of GetEntries() instead.
-    NCBI_DEPRECATED 
+    NCBI_DEPRECATED
     TEntries GetEntries    (const CMask&     masks,
                             EGetEntriesMode  mode,
                             NStr::ECase      use_case) const;
     /// @deprecated  Use other variant of of GetEntries() instead.
-    NCBI_DEPRECATED 
+    NCBI_DEPRECATED
     TEntries* GetEntriesPtr(const string&    mask,
                             EGetEntriesMode  mode,
                             NStr::ECase      use_case) const;
     /// @deprecated  Use other variant of of GetEntries() instead.
-    NCBI_DEPRECATED 
+    NCBI_DEPRECATED
     TEntries* GetEntriesPtr(const vector<string>& masks,
                             EGetEntriesMode  mode,
                             NStr::ECase      use_case) const;
     /// @deprecated  Use other variant of of GetEntries() instead.
-    NCBI_DEPRECATED 
+    NCBI_DEPRECATED
     TEntries* GetEntriesPtr(const CMask&     masks,
                             EGetEntriesMode  mode,
                             NStr::ECase      use_case) const;
@@ -1928,7 +1928,7 @@ public:
     /// Flags for Create()/CreatePath()
     /// @sa Create, CreatePath
     enum ECreateFlags {
-        /// Default directory creation mode 
+        /// Default directory creation mode
         ///   - no error if directory already exists;
         ///   - don't change permissions if already exists;
         ///   - use default mode for created directory
@@ -1957,7 +1957,7 @@ public:
     ///   - use default mode for created directory
     /// @return
     ///   TRUE if operation successful; FALSE, otherwise.
-    /// @sa 
+    /// @sa
     ///   SetDefaultMode, SetDefaultModeGlobal, CFileAPI::SetHonorUmask, CreatePath
     bool Create(TCreateFlags flags = fCreate_Default) const;
 
@@ -2008,7 +2008,7 @@ public:
     ///   - eRecursiveNotStopOnErrors
     ///        same as eRecursiveIgnoreMissing, but do not stop on a first
     ///        error and process all entries, so Remove() will try to remove
-    ///        all what it can. Still returns FALSE if it was unable to 
+    ///        all what it can. Still returns FALSE if it was unable to
     ///        remove any entry.
     /// @return
     ///   TRUE if operation successful; FALSE otherwise.
@@ -2057,7 +2057,7 @@ public:
     ///   TRUE if permissions successfully set for all entries;  FALSE, otherwise.
     /// @sa
     ///   SetMode, SetDefaultMode, SetDefaultModeGlobal,
-    ///   EMode, EModeRelative, EProcessingFlags 
+    ///   EMode, EModeRelative, EProcessingFlags
     virtual bool SetMode(TMode            user_mode,  // e.g. fDefault
                          TMode            group_mode  = fDefault,
                          TMode            other_mode  = fDefault,
@@ -2203,13 +2203,13 @@ public:
         eOPENPROM,      ///< /proc/openprom filesystem
         ePANFS,         ///< Panasas FS
         ePROC,          ///< /proc file system
-        ePVFS2,         ///< Parallel Virtual File System 
+        ePVFS2,         ///< Parallel Virtual File System
         eReiserFS,      ///< Reiser File System
         eRFS,           ///< Remote File Share file system (AT&T RFS)
         eQNX4,          ///< QNX4 file system
         eROMFS,         ///< ROM File System
         eSELINUX,       ///< Security-Enhanced Linux (SELinux)
-        eSMBFS,         ///< Samba File System 
+        eSMBFS,         ///< Samba File System
         eSPECFS,        ///< SPECial File System
         eSquashFS,      ///< Compressed read-only filesystem (Linux)
         eSYSFS,         ///< (Linux)
@@ -2245,7 +2245,7 @@ public:
     /// Get information for the user associated with the calling thread only.
     /// @param path
     ///   String that specifies filesystem for which information
-    ///   is to be returned. 
+    ///   is to be returned.
     /// @param info
     ///   Pointer to structure which receives file system information.
     static void GetFileSystemInfo(const string& path, SFileSystemInfo* info);
@@ -2482,8 +2482,8 @@ public:
 
     /// What type of data access pattern will be used for mapped region.
     ///
-    /// Advises the VM system that the a certain region of user mapped memory 
-    /// will be accessed following a type of pattern. The VM system uses this 
+    /// Advises the VM system that the a certain region of user mapped memory
+    /// will be accessed following a type of pattern. The VM system uses this
     /// information to optimize work with mapped memory.
     ///
     /// NOTE: Works on UNIX platform only.
@@ -2526,8 +2526,8 @@ public:
 /// CMemoryFileSegment --
 ///
 /// Define auxiliary class for mapping a memory file region of the file
-/// into the address space of the calling process. 
-/// 
+/// into the address space of the calling process.
+///
 /// Throws an exceptions on error.
 
 class NCBI_XNCBI_EXPORT CMemoryFileSegment : public CMemoryFile_Base
@@ -2536,9 +2536,9 @@ public:
     /// Constructor.
     ///
     /// Maps a view of the file, represented by "handle", into the address
-    /// space of the calling process. 
+    /// space of the calling process.
     /// @param handle
-    ///   Handle to view of the mapped file. 
+    ///   Handle to view of the mapped file.
     /// @param attr
     ///   Specify operations permitted on memory mapped region.
     /// @param offset
@@ -2590,7 +2590,7 @@ public:
     ///   - Pointer to start of data, or
     ///   - NULL if mapped to a file of zero length, or if not mapped.
     /// @sa
-    ///    GetRealOffset, GetRealSize, GetPtr 
+    ///    GetRealOffset, GetRealSize, GetPtr
     void* GetRealPtr(void) const;
 
     /// Get real offset of the mapped area from beginning of file.
@@ -2601,7 +2601,7 @@ public:
     ///   Offset in bytes of mapped area from beginning of the file.
     ///   Always return adjusted value even if data was not successfully mapped.
     /// @sa
-    ///    GetRealPtr, GetRealSize, GetOffset 
+    ///    GetRealPtr, GetRealSize, GetOffset
     TOffsetType GetRealOffset(void) const;
 
     /// Get real length of the mapped area.
@@ -2612,7 +2612,7 @@ public:
     ///   - Length in bytes of the mapped area, or
     ///   - 0 if not mapped.
     /// @sa
-    ///    GetRealPtr, GetRealOffset, GetSize 
+    ///    GetRealPtr, GetRealOffset, GetSize
     size_t GetRealSize(void) const;
 
     /// Flush by writing all modified copies of memory pages to the
@@ -2726,7 +2726,7 @@ public:
     ///
     /// @param offset
     ///   The file offset where mapping is to begin. If the offset is not
-    ///   a multiple of the allocation granularity, that it can be decreased 
+    ///   a multiple of the allocation granularity, that it can be decreased
     ///   to match it. The "length" value will be automatically increased on
     ///   the difference between passed and real offsets. The real offset can
     ///   be obtained using GetRealOffset(). Cannot accept values less than 0.
@@ -2808,7 +2808,7 @@ public:
     /// @param prt
     ///   Pointer to mapped data returned by Map().
     /// @return
-    ///   Pointer to memory file mapped segment. 
+    ///   Pointer to memory file mapped segment.
     const CMemoryFileSegment* GetMemoryFileSegment(void* ptr) const;
 
     /// Advise on mapped memory map usage.
@@ -2921,7 +2921,7 @@ public:
     ///
     /// @param offset
     ///   The file offset where mapping is to begin. If the offset is not
-    ///   a multiple of the allocation granularity, that it can be decreased 
+    ///   a multiple of the allocation granularity, that it can be decreased
     ///   to match it. The "length" value will be automatically increased on
     ///   the difference between passed and real offsets. The real offset can
     ///   be obtained using GetRealOffset(). Cannot accept values less than 0.
@@ -2952,9 +2952,9 @@ public:
     /// If the sum of the current offset (from Map() method) and new size of
     /// the mapped region is more than current file size, that file size will
     /// be increased, added space filed with zeros and mapped region will
-    /// be remapped. 
+    /// be remapped.
     /// @param new_length
-    ///   New length of the mapped region. 
+    ///   New length of the mapped region.
     ///   The value 0 means that file will be mapped from 'offset'
     ///   to the end of file.
     /// @return
@@ -3036,7 +3036,7 @@ enum EFindFiles {
     fFF_Default    = fFF_All              ///< default behavior
 };
 /// Bitwise OR of "EFindFiles"
-typedef int TFindFiles; 
+typedef int TFindFiles;
 
 
 /// Find files in the specified directory
@@ -3053,7 +3053,7 @@ void FindFilesInDir(const CDir&            dir,
     }
     const TFindFiles find_type = flags & fFF_All;
 
-    unique_ptr<CDir::TEntries> 
+    unique_ptr<CDir::TEntries>
         contents(dir.GetEntriesPtr(kEmptyStr, CDir::fIgnoreRecursive | CDir::fIgnorePath));
     if (contents.get() == NULL) {
         // error
@@ -3108,7 +3108,7 @@ void FindFilesInDir(const CDir&   dir,
     }
     const TFindFiles find_type = flags & fFF_All;
 
-    unique_ptr<CDir::TEntries> 
+    unique_ptr<CDir::TEntries>
         contents(dir.GetEntriesPtr(kEmptyStr, CDir::fIgnoreRecursive |  CDir::fIgnorePath));
     if (contents.get() == NULL) {
         // error
@@ -3166,7 +3166,7 @@ void FindFilesInDir(const CDir&   dir,
 /// recursive search.
 ///
 
-template<class TPathIterator, 
+template<class TPathIterator,
          class TFindFunc>
 void FindFiles(TPathIterator         path_begin,
                TPathIterator         path_end,
@@ -3184,7 +3184,7 @@ void FindFiles(TPathIterator         path_begin,
 }
 
 
-template<class TPathIterator, 
+template<class TPathIterator,
          class TFindFunc>
 void FindFiles2(TPathIterator         path_begin,
                 TPathIterator         path_end,
@@ -3212,8 +3212,8 @@ void FindFiles2(TPathIterator         path_begin,
 /// Functor call should match: void Functor(const CDirEntry& dir_entry).
 ///
 
-template<class TPathIterator, 
-         class TMaskIterator, 
+template<class TPathIterator,
+         class TMaskIterator,
          class TFindFunc>
 void FindFiles(TPathIterator path_begin,
                TPathIterator path_end,
@@ -3241,7 +3241,7 @@ void FindFiles(TPathIterator path_begin,
 /// Functor call should match: void Functor(const CDirEntry& dir_entry).
 ///
 
-template<class TPathIterator, 
+template<class TPathIterator,
          class TFindFunc>
 void FindFiles(TPathIterator path_begin,
                TPathIterator path_end,
@@ -3259,7 +3259,7 @@ void FindFiles(TPathIterator path_begin,
 }
 
 
-template<class TPathIterator, 
+template<class TPathIterator,
          class TFindFunc>
 void FindFiles2(TPathIterator path_begin,
                 TPathIterator path_end,
@@ -3296,14 +3296,14 @@ protected:
 /////////////////////////////////////////////////////////////////////////////
 ///
 /// Utility algorithm scans the provided directories using iterators
-/// finds files to match the masks and stores all found files in 
+/// finds files to match the masks and stores all found files in
 /// the container object.
 ///
 
 template<class TContainer, class TPathIterator>
-void FindFiles(TContainer&           out, 
-               TPathIterator         first_path, 
-               TPathIterator         last_path, 
+void FindFiles(TContainer&           out,
+               TPathIterator         first_path,
+               TPathIterator         last_path,
                const vector<string>& masks,
                TFindFiles            flags = fFF_Default)
 {
@@ -3312,9 +3312,9 @@ void FindFiles(TContainer&           out,
 }
 
 template<class TContainer, class TPathIterator>
-void FindFiles2(TContainer&           out, 
-                TPathIterator         first_path, 
-                TPathIterator         last_path, 
+void FindFiles2(TContainer&           out,
+                TPathIterator         first_path,
+                TPathIterator         last_path,
                 const vector<string>& masks,
                 const vector<string>& masks_subdir,
                 TFindFiles            flags = fFF_Default)
@@ -3327,14 +3327,14 @@ void FindFiles2(TContainer&           out,
 /////////////////////////////////////////////////////////////////////////////
 ///
 /// Utility algorithm scans the provided directories using iterators
-/// finds files to match the masks and stores all found files in 
+/// finds files to match the masks and stores all found files in
 /// the container object.
 ///
 
 template<class TContainer, class TPathIterator>
-void FindFiles(TContainer&    out, 
-               TPathIterator  first_path, 
-               TPathIterator  last_path, 
+void FindFiles(TContainer&    out,
+               TPathIterator  first_path,
+               TPathIterator  last_path,
                const CMask&   masks,
                TFindFiles     flags = fFF_Default)
 {
@@ -3343,9 +3343,9 @@ void FindFiles(TContainer&    out,
 }
 
 template<class TContainer, class TPathIterator>
-void FindFiles2(TContainer&    out, 
-                TPathIterator  first_path, 
-                TPathIterator  last_path, 
+void FindFiles2(TContainer&    out,
+                TPathIterator  first_path,
+                TPathIterator  last_path,
                 const CMask&   masks,
                 const CMask&   masks_subdir,
                 TFindFiles     flags = fFF_Default)
@@ -3358,14 +3358,14 @@ void FindFiles2(TContainer&    out,
 /////////////////////////////////////////////////////////////////////////////
 ///
 /// Utility algorithm scans the provided directories using iterators
-/// finds files to match the masks and stores all found files in 
+/// finds files to match the masks and stores all found files in
 /// the container object.
 ///
 
 template<class TContainer, class TPathIterator, class TMaskIterator>
-void FindFiles(TContainer&    out, 
+void FindFiles(TContainer&    out,
                TPathIterator  first_path,
-               TPathIterator  last_path, 
+               TPathIterator  last_path,
                TMaskIterator  first_mask,
                TMaskIterator  last_mask,
                TFindFiles     flags = fFF_Default)
@@ -3392,8 +3392,8 @@ void NCBI_XNCBI_EXPORT FindFiles(const string& pattern,
 /// elements in ascending order. Could be used with a list of entries
 /// obtained via CDir::GetEntries() or FindFiles().
 /// @param mode
-///   Entries sorting mode. 
-/// @sa 
+///   Entries sorting mode.
+/// @sa
 ///   CDir::GetEntries, FindFiles
 /// @code
 ///     CDir::TEntries entries = CDir(dir).GetEntries("*.*");
@@ -3470,10 +3470,10 @@ public:
     /// @sa CFileLock
     enum EShareMode {
         /// Enables subsequent open operations on the file that request read
-        /// access. Otherwise, other processes cannot open the file for reading. 
+        /// access. Otherwise, other processes cannot open the file for reading.
         eShareRead,
         /// Enables subsequent open operations on the file that request write
-        /// access. Otherwise, other processes cannot open the file for writing. 
+        /// access. Otherwise, other processes cannot open the file for writing.
         eShareWrite,
         /// Combines both eShareRead and eShareWrite modes.
         eShare,
@@ -3538,7 +3538,7 @@ public:
     ///
     /// Always write all 'count' bytes of data to the file.
     /// @return
-    ///   The number of bytes written; equal to 'count'. 
+    ///   The number of bytes written; equal to 'count'.
     size_t Write(const void* buf, size_t count) const;
 
     /// Flush file buffers.
@@ -3667,7 +3667,7 @@ public:
 
     /// Return a new IReader object corresponding to the given
     /// filename, taking "-" (but not "./-") to read from the standard input.
-    static IReader* New(const string& filename, 
+    static IReader* New(const string& filename,
                         EShareMode share_mode = eShareRead);
 
     /// Virtual methods from IReader
@@ -3721,7 +3721,7 @@ class NCBI_XNCBI_EXPORT CFileReaderWriter : public IReaderWriter,
 {
 public:
     /// Construct CFileReaderWriter for reading/writing to/from
-    /// the file with name 'filename'. 
+    /// the file with name 'filename'.
     /// Throw CFileErrnoException on error.
     CFileReaderWriter(const string& filename,
                       EOpenMode  open_mode  = eOpen,
@@ -3762,7 +3762,7 @@ private:
 ///
 /// Notes:
 ///
-/// 1) On majority of Unix platforms all locks are advisory, this means that 
+/// 1) On majority of Unix platforms all locks are advisory, this means that
 ///    cooperating processes may use locks to coordinate access to a file
 ///    between themselves, but programs are also free to ignore locks and
 ///    access the file in any way they choose to.
@@ -3820,7 +3820,7 @@ public:
     /// if they are used together.
     enum EFlags {
         /// Lock file using parameters specified in constructor.
-        fLockNow        = (1 << 1), 
+        fLockNow        = (1 << 1),
         fLockLater      = (1 << 2),
         /// Automatically remove all obtained locks in the destructor.
         /// Note, that you still can unlock any segment. All remaining locks
@@ -3893,7 +3893,7 @@ public:
     /// using only the file descriptor, obtained using this method.
     /// It can be the same file descriptor as was given in the constructor.
     /// @return
-    ///   File descriptor associated with the file. 
+    ///   File descriptor associated with the file.
     TFileHandle GetFileHandle(void) { return m_Handle; };
 
 protected:
@@ -3994,12 +3994,12 @@ bool CDirEntry::MatchesMask(const string& name, const string& mask,
 
 inline
 bool CDirEntry::MatchesMask(const string& name, const CMask& mask,
-                            NStr::ECase use_case) 
+                            NStr::ECase use_case)
 {
     return mask.Match(name, use_case);
 }
 
-inline 
+inline
 bool CDirEntry::CopyToDir(const string& dir, TCopyFlags flags,
                           size_t buf_size) const
 {
@@ -4007,7 +4007,7 @@ bool CDirEntry::CopyToDir(const string& dir, TCopyFlags flags,
     return Copy(path, flags, buf_size);
 }
 
-inline 
+inline
 bool CDirEntry::MoveToDir(const string& dir, TRenameFlags flags)
 {
     string path = MakePath(dir, GetName());
@@ -4046,7 +4046,7 @@ CFile::CFile(void)
 
 inline
 CFile::CFile(const string& filename) : CParent(filename)
-{ 
+{
     SetDefaultMode(eFile, fDefault, fDefault, fDefault);
 }
 
@@ -4089,7 +4089,7 @@ bool CDir::Exists(void) const
     return IsDir();
 }
 
-inline CDir::TEntries 
+inline CDir::TEntries
 CDir::GetEntries(const string&    mask,
                  EGetEntriesMode  mode,
                  NStr::ECase      use_case) const
@@ -4163,7 +4163,7 @@ CSymLink::CSymLink(void)
 
 inline
 CSymLink::CSymLink(const string& link) : CParent(link)
-{ 
+{
     // We dont need SetDefaultMode() here
     return;
 }
@@ -4265,7 +4265,7 @@ bool CMemoryFileSegment::MemMapAdvise(EMemMapAdvise advise) const
 
 // CMemoryFileMap
 
-inline const CMemoryFileSegment* 
+inline const CMemoryFileSegment*
 CMemoryFileMap::GetMemoryFileSegment(void* ptr) const
 {
     return x_GetMemoryFileSegment(ptr);
