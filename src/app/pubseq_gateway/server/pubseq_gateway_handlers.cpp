@@ -2026,7 +2026,7 @@ int CPubseqGatewayApp::OnStatistics(CHttpRequest &  http_req,
                                    reply->GetBytesReceived());
                 return 0;
             }
-            reset = reset_param.m_Value == "yes";
+            reset = reset_param.m_Value == "yes"sv;
         }
 
         if (reset) {
@@ -2421,7 +2421,7 @@ int CPubseqGatewayApp::OnTestIO(CHttpRequest &  http_req,
                 x_MalformedArguments(reply, now, err_msg);
                 return 0;
             }
-            need_log = log_param.m_Value == "yes";
+            need_log = log_param.m_Value == "yes"sv;
         }
 
         if (need_log) {

@@ -304,7 +304,7 @@ void CPSGS_GetBlobProcessor::x_Process(void)
                                cass_connection->GetDatacenterName()));
     }
 
-    m_FetchDetails.push_back(move(fetch_details));
+    m_FetchDetails.push_back(std::move(fetch_details));
 
     // Initiate cassandra request
     load_task->Wait();
