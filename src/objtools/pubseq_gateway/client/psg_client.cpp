@@ -90,7 +90,7 @@ ERW_Result SPSG_BlobReader::x_Read(SPSG_Reply::SItem& src, void* buf, size_t cou
         auto& data = m_Data[m_Chunk];
 
         // Chunk has not been received yet
-        if (data.empty()) return eRW_Success;
+        if (data.empty() && src.state.InProgress()) return eRW_Success;
 
         auto available = data.size() - m_Index;
         auto to_copy = min(count, available);
@@ -137,10 +137,14 @@ ERW_Result SPSG_BlobReader::PendingCount(size_t* count)
 
     *count = 0;
 
+    bool in_progress = true;
+
     if (auto src_locked = m_Src.GetLock()) {
         if (!CheckForNewChunks(*src_locked)) {
             return eRW_Success;
         }
+
+        in_progress = src_locked->state.InProgress();
     }
 
     auto k = m_Index;
@@ -149,7 +153,7 @@ ERW_Result SPSG_BlobReader::PendingCount(size_t* count)
         auto& data = m_Data[i];
 
         // Chunk has not been received yet
-        if (data.empty()) return eRW_Success;
+        if (data.empty() && in_progress) return eRW_Success;
 
         *count += data.size() - k;
         k = 0;
