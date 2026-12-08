@@ -9665,6 +9665,7 @@ ZPAL	s	Zoological Institute of Paleobiology, Polish Academy of Sciences
 ZPB	s	Institute of Conservation and Natural History of the Soutpansberg			
 ZRC	s	Zoological Reference Collection, National University of Singapore			
 ZSBS	s	Zoologische Sammlung des Bayerischen Staates			
+ZSFQ	s	Museo de Zoologia, Universidad San Francisco de Quito			
 ZSI	s	Zoological Survey of India			
 ZSI-CRS	s	Zoological Survey of India, Central Regional Station			
 ZSI-E	s	Zoological Survey of India			
