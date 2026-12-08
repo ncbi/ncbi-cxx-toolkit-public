@@ -1011,6 +1011,7 @@ SPSG_Request::EStateResult SPSG_Request::Add()
     const auto item_type = args.GetValue<SPSG_Args::eItemType>().first;
     auto& reply_item_ts = reply->reply_item;
     int update_result = eSuccess;
+    const auto has_new_item = [&update_result] { return (update_result & fNewItem) == fNewItem; };
 
     if (item_type == SPSG_Args::eReply) {
         if (auto item_locked = reply_item_ts.GetLock()) {
@@ -1055,7 +1056,7 @@ SPSG_Request::EStateResult SPSG_Request::Add()
             }
         }
 
-        if (update_result & fNewItem) {
+        if (has_new_item()) {
             reply->new_items.GetLock()->emplace_back(item_by_id);
         }
 
@@ -1070,7 +1071,7 @@ SPSG_Request::EStateResult SPSG_Request::Add()
     }
 
     m_Buffer = SBuffer();
-    return (update_result & fNewItem) ? static_cast<EStateResult>(eNewItem) : eContinue;
+    return has_new_item() ? static_cast<EStateResult>(eNewItem) : eContinue;
 }
 
 int SPSG_Request::UpdateItem(SPSG_Args::EItemType item_type, SPSG_Reply::SItem& item, const SPSG_Args& args)
