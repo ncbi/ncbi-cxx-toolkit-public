@@ -47,7 +47,11 @@ USING_SCOPE(blast);
 
 static const string kNcbiAppName="standalone-blast";
 static const string kIdFile="/sys/class/dmi/id/sys_vendor";
+#if defined(NCBI_OS_MSWIN)
+static const string kNcbiEnvRef("%NCBI%");
+#else
 static const string kNcbiEnvRef("$NCBI");
+#endif
 static const string kNcbiIniConfigFileName("ncbi.ini");
 static const string kSystemRootEnv("SYSTEMROOT");
 
