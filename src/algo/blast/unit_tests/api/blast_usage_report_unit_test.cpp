@@ -462,8 +462,13 @@ BOOST_FIXTURE_TEST_CASE(Check_inheritance_configuration_parameters,
     BackupFile(config_path);
 
     vector<string> expected_inherits;
+#if defined(NCBI_OS_MSWIN)
+    const string ncbi_env_ref = "%" + CBlastPhoneHomePolicy::kNcbiEnv + "%";
+#else
+    const string ncbi_env_ref = "$" + CBlastPhoneHomePolicy::kNcbiEnv;
+#endif
     expected_inherits.push_back
-        ("-" + CDirEntry::MakePath("$" + CBlastPhoneHomePolicy::kNcbiEnv,
+        ("-" + CDirEntry::MakePath(ncbi_env_ref,
              CBlastPhoneHomePolicy::GetLocalNcbiConfigFileName()));
 #if defined(NCBI_OS_MSWIN)
     CNcbiEnvironment env;
