@@ -170,13 +170,16 @@ void CTestOM::SetValue(TIntMap& vm, const CSeq_id_Handle& id, int value)
 void CTestOM::SetValue(TFeatMap& vm, const TMapKey& key, const TFeats& value)
 {
     if ( m_release_all_memory ) return;
-    CNcbiOstrstream str;
+    string new_str;
     {{
-        CObjectOStreamAsnBinary out(str);
-        ITERATE ( TFeats, it, value )
-            out << **it;
+        ostringstream str;
+        {{
+            CObjectOStreamAsnBinary out(str);
+            ITERATE ( TFeats, it, value )
+                out << **it;
+        }}
+        new_str = std::move(str).str();
     }}
-    string new_str = CNcbiOstrstreamToString(str);
     const string* old_str;
     {{
         CFastMutexGuard guard(s_GlobalLock);
@@ -197,7 +200,7 @@ void CTestOM::SetValue(TFeatMap& vm, const TMapKey& key, const TFeats& value)
                 old_value.push_back(feat);
             }
         }}
-        CNcbiOstrstream s;
+        ostringstream s;
         string name;
         if ( &vm == &m_Feat0Map ) name = "feat0";
         if ( &vm == &m_Feat1Map ) name = "feat1";
@@ -209,7 +212,7 @@ void CTestOM::SetValue(TFeatMap& vm, const TMapKey& key, const TFeats& value)
         ITERATE ( TFeats, it, value ) {
             s << " new: " << MSerial_AsnText << **it;
         }
-        ERR_POST(string(CNcbiOstrstreamToString(s)));
+        ERR_POST(s.view());
     }
     _ASSERT(*old_str == new_str);
 }
@@ -511,14 +514,14 @@ bool CTestOM::Thread_Run(int idx)
                 else {
                     // check CSeqMap_CI
                     if ( !m_no_seq_map ) {
-                        SSeqMapSelector sel(CSeqMap::fFindRef, kMax_UInt);
-                        for ( CSeqMap_CI it(handle, sel); it; ++it ) {
+                        SSeqMapSelector sel2(CSeqMap::fFindRef, kMax_UInt);
+                        for ( CSeqMap_CI it(handle, sel2); it; ++it ) {
                             _ASSERT(it.GetType() == CSeqMap::eSeqRef);
                         }
                     }
                     if ( m_seq_data_4na ) {
-                        SSeqMapSelector sel(CSeqMap::fFindData, kMax_UInt);
-                        for ( CSeqMap_CI it(handle, sel); it; ++it ) {
+                        SSeqMapSelector sel2(CSeqMap::fFindData, kMax_UInt);
+                        for ( CSeqMap_CI it(handle, sel2); it; ++it ) {
                             _ASSERT(it.GetType() == CSeqMap::eSeqData);
                             auto& data = it.GetRefData();
                             if ( data.IsNcbi4na() ) {
@@ -605,15 +608,15 @@ bool CTestOM::Thread_Run(int idx)
                                     new_annots.insert(*annot_it);
                                 }
                                 NcbiCout << "Old:\n";
-                                ITERATE( set<CSeq_annot_Handle>, it, annots ) {
+                                ITERATE( set<CSeq_annot_Handle>, it2, annots ) {
                                     NcbiCout << MSerial_AsnText
-                                             << *it->GetCompleteObject()
+                                             << *it2->GetCompleteObject()
                                              << NcbiEndl;
                                 }
                                 NcbiCout << "New:\n";
-                                ITERATE( set<CSeq_annot_Handle>, it, new_annots ) {
+                                ITERATE( set<CSeq_annot_Handle>, it2, new_annots ) {
                                     NcbiCout << MSerial_AsnText
-                                             << *it->GetCompleteObject()
+                                             << *it2->GetCompleteObject()
                                              << NcbiEndl;
                                 }
                                 NcbiCout << "Done" << NcbiEndl;
@@ -886,7 +889,7 @@ bool CTestOM::TestApp_Init(void)
                 m_Ids.push_back(CSeq_id_Handle::GetGiHandle(GI_FROM(TIntId, i+g_gi_from)));
             }
             else {
-                CNcbiOstrstream str;
+                ostringstream str;
                 if ( i & 1 )
                     str << "A";
                 else
@@ -896,7 +899,7 @@ bool CTestOM::TestApp_Init(void)
                 else
                     str << "a";
                 str << setfill('0') << setw(6) << (i/3+g_acc_from);
-                string acc = CNcbiOstrstreamToString(str);
+                string acc = std::move(str).str();
                 CSeq_id seq_id(acc);
                 m_Ids.push_back(CSeq_id_Handle::GetHandle(seq_id));
             }
