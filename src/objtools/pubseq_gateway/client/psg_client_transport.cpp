@@ -1060,7 +1060,7 @@ SPSG_Request::EStateResult SPSG_Request::Add()
             reply->new_items.GetLock()->emplace_back(item_by_id);
         }
 
-        if (update_result & fNotifyItem) {
+        if (update_result & (fNotifyItem | fNotifyData)) {
             item_by_id->NotifyOne();
         }
     }
@@ -1079,6 +1079,7 @@ int SPSG_Request::UpdateItem(SPSG_Args::EItemType item_type, SPSG_Reply::SItem& 
     auto get_status = [&]() { return args.GetValue<int, nothrow>("status"); };
     auto can_retry_503 = [&](auto s, auto m) { return (s == CRequestStatus::e503_ServiceUnavailable) && Retry(m); };
 
+    const bool is_streaming = item_type == SPSG_Args::eBlob;
     ++item.received;
 
     auto chunk_type = args.GetValue<SPSG_Args::eChunkType>();
@@ -1104,7 +1105,7 @@ int SPSG_Request::UpdateItem(SPSG_Args::EItemType item_type, SPSG_Reply::SItem& 
             rv |= fNotifyItem;
         }
 
-        if ((item_type != SPSG_Args::eBlob) || item.chunks.empty()) {
+        if (!is_streaming || item.chunks.empty()) {
             rv |= fNewItem;
         }
 
@@ -1141,11 +1142,15 @@ int SPSG_Request::UpdateItem(SPSG_Args::EItemType item_type, SPSG_Reply::SItem& 
     } else if (chunk_type.first & SPSG_Args::eData) {
         auto index = args.GetValue<size_t, nothrow>("blob_chunk");
 
-        if (item_type == SPSG_Args::eBlob) {
+        if (is_streaming) {
+            rv |= fNotifyData;
+
             if (!index) {
                 rv |= fNewItem;
             }
+        }
 
+        if (item_type == SPSG_Args::eBlob) {
             if (auto stats = reply->stats.lock()) {
                 auto has_blob_id = !args.GetValue<SPSG_Args::eBlobId>().empty();
                 stats->AddData(has_blob_id, SPSG_Stats::eReceived, chunk.size());

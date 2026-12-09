@@ -697,7 +697,7 @@ private:
     EStateResult StateData  (const char*& data, size_t& len);
     EStateResult Add();
 
-    enum EUpdateResult { eSuccess = 0, fNotify = 1, fNewItem = 3, fNotifyItem = 4, eRetry503 = 8 };
+    enum EUpdateResult { eSuccess = 0, fNotify = 1, fNewItem = 3, fNotifyItem = 4, fNotifyData = 8, eRetry503 = 16 };
     int UpdateItem(SPSG_Args::EItemType item_type, SPSG_Reply::SItem& item, const SPSG_Args& args);
 
     using TState = EStateResult (SPSG_Request::*)(const char*& data, size_t& len);
