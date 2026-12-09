@@ -30,9 +30,9 @@
  *
  */
 
-/* time_t value corresponding to Tue Dec  8 05:33:04 EST 2026; formally
+/* time_t value corresponding to Wed Dec  9 05:33:05 EST 2026; formally
  * expressed as unsigned long so output can stand fully on its own. */
-static const unsigned long kInstitutionCollectionCodeList_Timestamp = 1796725984UL;
+static const unsigned long kInstitutionCollectionCodeList_Timestamp = 1796812385UL;
 static const char* const kInstitutionCollectionCodeList[] = {
 "# $Id$",
 "A\ts\tArnold Arboretum, Harvard University\t\t\t",
@@ -9233,6 +9233,7 @@ static const char* const kInstitutionCollectionCodeList[] = {
 "WAM\ts\tWestern Australian Museum\t\t\t",
 "WAM:MAMM\ts\tWestern Australian Museum, Mammal Collection\tWAMMamm\t\t",
 "WAM:R\ts\tWestern Australian Museum, Reptile Collection\tWAMR\t\t",
+"WAM:T\ts\tWestern Australian Museum, Terrestrial Invertebrate collection\t\t\t",
 "WAMP\ts\tWestern Australian Museum\t\t\t",
 "WAN\ts\tForest Research Station\t\t\t",
 "WANF\ts\tWasatch-Cache National Forest\t\t\t",
