@@ -195,13 +195,16 @@ void CTestOM::SetValue(TIntMap& vm, const TMapKey& key, int value)
 void CTestOM::SetValue(TFeatMap& vm, const TMapKey& key, const TFeats& value)
 {
     if ( m_release_all_memory || m_single_scope ) return;
-    CNcbiOstrstream str;
+    string new_str;
     {{
-        CObjectOStreamAsnBinary out(str);
-        ITERATE ( TFeats, it, value )
-            out << **it;
+        ostringstream str;
+        {{
+            CObjectOStreamAsnBinary out(str);
+            ITERATE ( TFeats, it, value )
+                out << **it;
+        }}
+        new_str = std::move(str).str();
     }}
-    string new_str = CNcbiOstrstreamToString(str);
     const string* old_str;
     {{
         CFastMutexGuard guard(s_GlobalLock);
@@ -222,7 +225,7 @@ void CTestOM::SetValue(TFeatMap& vm, const TMapKey& key, const TFeats& value)
                 old_value.push_back(feat);
             }
         }}
-        CNcbiOstrstream s;
+        ostringstream s;
         string name;
         if ( &vm == &m_Feat0Map ) name = "feat0";
         if ( &vm == &m_Feat1Map ) name = "feat1";
@@ -234,7 +237,7 @@ void CTestOM::SetValue(TFeatMap& vm, const TMapKey& key, const TFeats& value)
         ITERATE ( TFeats, it, value ) {
             s << " new: " << MSerial_AsnText << **it;
         }
-        ERR_POST(SetPostFlags(eDPF_DateTime|eDPF_TID)<<string(CNcbiOstrstreamToString(s)));
+        ERR_POST(SetPostFlags(eDPF_DateTime|eDPF_TID)<<s.view());
         failed = true;
     }
 }
@@ -374,7 +377,7 @@ bool CTestOM::Thread_Run(int idx)
         TFeats feats;
         for ( size_t i = 0; i < ids.size(); ++i ) {
             CSeq_id_Handle sih = ids[i];
-            CNcbiOstrstream out;
+            ostringstream out;
             if ( m_verbose ) {
                 out << i << ": " << sih;
             }
@@ -448,21 +451,20 @@ bool CTestOM::Thread_Run(int idx)
 
                 if ( m_load_only ) {
                     if ( m_verbose ) {
-                        string msg = CNcbiOstrstreamToString(out);
-                        LOG_POST(SetPostFlags(eDPF_DateTime|eDPF_TID)<<msg);
+                        LOG_POST(SetPostFlags(eDPF_DateTime|eDPF_TID)<<out.view());
                     }
                 }
                 else {
                     // check CSeqMap_CI
                     if ( !m_no_seq_map ) {
-                        SSeqMapSelector sel(CSeqMap::fFindRef, kMax_UInt);
-                        for ( CSeqMap_CI it(handle, sel); it; ++it ) {
+                        SSeqMapSelector sel2(CSeqMap::fFindRef, kMax_UInt);
+                        for ( CSeqMap_CI it(handle, sel2); it; ++it ) {
                             _ASSERT(it.GetType() == CSeqMap::eSeqRef);
                         }
                     }
                     if ( m_seq_data_4na ) {
-                        SSeqMapSelector sel(CSeqMap::fFindData, kMax_UInt);
-                        for ( CSeqMap_CI it(handle, sel); it; ++it ) {
+                        SSeqMapSelector sel2(CSeqMap::fFindData, kMax_UInt);
+                        for ( CSeqMap_CI it(handle, sel2); it; ++it ) {
                             _ASSERT(it.GetType() == CSeqMap::eSeqData);
                             auto& data = it.GetRefData();
                             if ( data.IsNcbi4na() ) {
@@ -492,8 +494,7 @@ bool CTestOM::Thread_Run(int idx)
                     }
                     if ( m_verbose ) {
                         out << " Seqdesc: " << desc_count;
-                        string msg = CNcbiOstrstreamToString(out);
-                        LOG_POST(SetPostFlags(eDPF_DateTime|eDPF_TID)<<msg);
+                        LOG_POST(SetPostFlags(eDPF_DateTime|eDPF_TID)<<out.view());
                     }
                     // verify result
                     SetValue(m_DescMap, key, desc_count);
@@ -523,8 +524,7 @@ bool CTestOM::Thread_Run(int idx)
                         if ( m_verbose ) {
                             out << " Seq-annots: " << annot_it.size()
                                 << " features: " << feats.size();
-                            string msg = CNcbiOstrstreamToString(out);
-                            LOG_POST(SetPostFlags(eDPF_DateTime|eDPF_TID)<<msg);
+                            LOG_POST(SetPostFlags(eDPF_DateTime|eDPF_TID)<<out.view());
                         }
 
                         _ASSERT(annot_it.size() == annots.size());
@@ -552,8 +552,7 @@ bool CTestOM::Thread_Run(int idx)
                         if ( m_verbose ) {
                             out << " Seq-annots: " << annot_it.size()
                                 << " features: " << feats.size();
-                            string msg = CNcbiOstrstreamToString(out);
-                            LOG_POST(SetPostFlags(eDPF_DateTime|eDPF_TID)<<msg);
+                            LOG_POST(SetPostFlags(eDPF_DateTime|eDPF_TID)<<out.view());
                         }
 
                         // verify result
@@ -577,8 +576,7 @@ bool CTestOM::Thread_Run(int idx)
                         if ( m_verbose ) {
                             out << " Seq-annots: " << annot_it.size()
                                 << " features: " << feats.size();
-                            string msg = CNcbiOstrstreamToString(out);
-                            LOG_POST(SetPostFlags(eDPF_DateTime|eDPF_TID)<<msg);
+                            LOG_POST(SetPostFlags(eDPF_DateTime|eDPF_TID)<<out.view());
                         }
 
                         _ASSERT(annot_it.size() == annots.size());
@@ -599,8 +597,7 @@ bool CTestOM::Thread_Run(int idx)
             }
             catch (CLoaderException& e) {
                 if ( m_verbose ) {
-                    string msg = CNcbiOstrstreamToString(out);
-                    LOG_POST(SetPostFlags(eDPF_DateTime|eDPF_TID)<<msg);
+                    LOG_POST(SetPostFlags(eDPF_DateTime|eDPF_TID)<<out.view());
                 }
                 LOG_POST(SetPostFlags(eDPF_DateTime|eDPF_TID)<<
                          "id = "<<sih<<": EXCEPTION = "<<e);
@@ -614,8 +611,7 @@ bool CTestOM::Thread_Run(int idx)
             }
             catch (CException& e) {
                 if ( m_verbose ) {
-                    string msg = CNcbiOstrstreamToString(out);
-                    LOG_POST(SetPostFlags(eDPF_DateTime|eDPF_TID)<<msg);
+                    LOG_POST(SetPostFlags(eDPF_DateTime|eDPF_TID)<<out.view());
                 }
                 LOG_POST(SetPostFlags(eDPF_DateTime|eDPF_TID)<<
                          "id = "<<sih<<": EXCEPTION = "<<e<<" at "<<e.GetStackTrace());
@@ -629,8 +625,7 @@ bool CTestOM::Thread_Run(int idx)
             }
             catch (exception& e) {
                 if ( m_verbose ) {
-                    string msg = CNcbiOstrstreamToString(out);
-                    LOG_POST(SetPostFlags(eDPF_DateTime|eDPF_TID)<<msg);
+                    LOG_POST(SetPostFlags(eDPF_DateTime|eDPF_TID)<<out.view());
                 }
                 LOG_POST(SetPostFlags(eDPF_DateTime|eDPF_TID)<<
                          "id = "<<sih<<": EXCEPTION = "<<e.what());
@@ -756,7 +751,7 @@ bool CTestOM::TestApp_Init(void)
                 m_Ids.push_back(CSeq_id_Handle::GetGiHandle(GI_FROM(TIntId, i+g_gi_from)));
             }
             else {
-                CNcbiOstrstream str;
+                ostringstream str;
                 if ( i & 1 )
                     str << "A";
                 else
@@ -766,7 +761,7 @@ bool CTestOM::TestApp_Init(void)
                 else
                     str << "a";
                 str << setfill('0') << setw(6) << (i/3+g_acc_from);
-                string acc = CNcbiOstrstreamToString(str);
+                string acc = std::move(str).str();
                 CSeq_id seq_id(acc);
                 m_Ids.push_back(CSeq_id_Handle::GetHandle(seq_id));
             }
