@@ -9197,6 +9197,7 @@ WAL	c	Wadsworth Anaerobe Laboratory, Wadsworth Hospital Center
 WAM	s	Western Australian Museum			
 WAM:MAMM	s	Western Australian Museum, Mammal Collection	WAMMamm		
 WAM:R	s	Western Australian Museum, Reptile Collection	WAMR		
+WAM:T	s	Western Australian Museum, Terrestrial Invertebrate collection			
 WAMP	s	Western Australian Museum			
 WAN	s	Forest Research Station			
 WANF	s	Wasatch-Cache National Forest			
