@@ -258,7 +258,7 @@ string CTestApp::x_GetStringParam(const TParams& param,
         FindNode(name, TParamTree::eImmediateSubNodes);
     if ( !p  &&  !optional ) {
         ERR_POST(Fatal <<
-            "Missing parameter '" << name << "' in '" << p->GetKey() << "'");
+            "Missing parameter '" << name << "' in '" << param.GetKey() << "'");
     }
     return p ? p->GetValue().value : kEmptyStr;
 }
