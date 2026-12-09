@@ -102,7 +102,7 @@ public:
 /// determine that count, so callers are responsible for supplying it
 /// themselves.
 #define BEGIN_NCBI_GRPC_REQUEST(sctx, request, reply) \
-    CGRPCRequestLogger request_logger##__LINE__       \
+    ncbi::CGRPCRequestLogger request_logger##__LINE__ \
         (sctx, __func__, request, reply)
 
 
@@ -110,10 +110,10 @@ public:
 /// information to AppLog and gRPC.  The _EX variant takes an error message
 /// to substitute for a stock status code description.  (A 1xx-3xx status
 /// code still always yields grpc::OK, with no custom message.)
-#define NCBI_GRPC_RETURN_EX(sc, msg) do {                               \
-    CRequestStatus::ECode status_code = (sc);                           \
-    GetDiagContext().GetRequestContext().SetRequestStatus(status_code); \
-    return g_AsGRPCStatus(status_code, (msg));                          \
+#define NCBI_GRPC_RETURN_EX(sc, msg) do {                                     \
+    ncbi::CRequestStatus::ECode status_code = (sc);                           \
+    ncbi::GetDiagContext().GetRequestContext().SetRequestStatus(status_code); \
+    return ncbi::g_AsGRPCStatus(status_code, (msg));                          \
 } while (0)
 
 #define NCBI_GRPC_RETURN(sc) NCBI_GRPC_RETURN_EX(sc, nullptr)
