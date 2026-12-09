@@ -1567,11 +1567,9 @@ xid_utils_cgi needs xmlwrapp
 xid_utils_cgi needs xslt_libxml
 xid_utils_load needs $(OBJMGR_LIBS)
 xid_utils_load needs psloader
-xid_utils_load needs psloader-ftds
 xid_utils_load needs xid_utils
 xid_utils_load needs3party $(GENBANK_THIRD_PARTY_LIBS)
 xid_utils_load-ftds needs $(OBJMGR_LIBS)
-xid_utils_load-ftds needs psloader
 xid_utils_load-ftds needs psloader-ftds
 xid_utils_load-ftds needs xid_utils
 xid_utils_load-ftds needs3party $(GENBANK_THIRD_PARTY_LIBS)
