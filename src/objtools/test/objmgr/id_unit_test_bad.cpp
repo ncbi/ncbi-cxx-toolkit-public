@@ -202,8 +202,8 @@ struct scope_operation
     bool last;
     CScope* scope;
 
-    scope_operation(int op, bool last, const CRef<CScope>& scope)
-        : op(op), last(last), scope(scope.GetNCPointerOrNull())
+    scope_operation(int op_, bool last_, const CRef<CScope>& scope_)
+        : op(op_), last(last_), scope(scope_.GetNCPointerOrNull())
         {
         }
 
@@ -316,8 +316,8 @@ struct random_orders {
     
     struct const_iterator {
         explicit
-        const_iterator(int count0)
-            : t0(0), count0(count0), t1(0), t2(0), i(0)
+        const_iterator(int count0_)
+            : t0(0), count0(count0_), t1(0), t2(0), i(0)
 
             {
                 iota(std::begin(ops),
@@ -325,8 +325,8 @@ struct random_orders {
                      0);
                 start_scope();
             }
-        const_iterator(AtEnd, int count0)
-            : t0(count0), count0(count0), t1(0), t2(0), i(0)
+        const_iterator(AtEnd, int count0_)
+            : t0(count0_), count0(count0_), t1(0), t2(0), i(0)
             {
             }
         
@@ -391,8 +391,8 @@ struct random_orders {
         }
 
     explicit
-    random_orders(int count0)
-        : count0(count0)
+    random_orders(int count0_)
+        : count0(count0_)
         {
         }
 
