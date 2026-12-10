@@ -360,6 +360,27 @@ string s_GetProgramPath(void)
         (CNcbiApplication::GetAppName(CNcbiApplication::eFullName), &dir);
     return dir;
 }
+static
+void s_AppendLibPath(vector<string>& paths, const string& dir)
+{
+    vector<string> p;
+    NStr::Split(CDir::DeleteTrailingPathSeparator(dir), "\\/", p);
+    if (p.size() > 1) {
+        if (NStr::CompareNocase(p[p.size()-1], "bin") == 0) {
+            p[p.size()-1] = "lib";
+        } else if (NStr::CompareNocase(p[p.size()-2], "bin") == 0) {
+            p[p.size()-2] = "lib";
+        } else if (NStr::CompareNocase(p[p.size()-1], "lib") == 0) {
+            p[p.size()-1] = "bin";
+        } else if (NStr::CompareNocase(p[p.size()-2], "lib") == 0) {
+            p[p.size()-2] = "bin";
+        }
+        string lib = NStr::Join(p, string(1, CDirEntry::GetPathSeparator()));
+        if (NStr::Compare(lib, 0, lib.size(), dir, NStr::eNocase) != 0 && CDir(lib).Exists()) {
+            paths.push_back(lib);
+        }
+    }
+}
 
 void CDllResolver::x_AddExtraDllPath(vector<string>& paths, TExtraDllPath which)
 {
@@ -374,6 +395,7 @@ void CDllResolver::x_AddExtraDllPath(vector<string>& paths, TExtraDllPath which)
         string dir = s_GetProgramPath();
         if ( !dir.empty() ) {
             paths.push_back(dir);
+            s_AppendLibPath(paths, dir);
         }
     }
 
@@ -406,30 +428,13 @@ void CDllResolver::x_AddExtraDllPath(vector<string>& paths, TExtraDllPath which)
 #endif
     }
 
-    // Add hard coded runpath
+    // Add runpath
 
     if ((which & fToolkitDllPath) != 0) {
-        const char* runpath = NCBI_GetRunpath();
-        if (runpath  &&  *runpath) {
-#  if defined(NCBI_OS_MSWIN)
-            NStr::Split(runpath, ";", paths);
-#  elif defined(NCBI_OS_UNIX)
-            vector<string> tokenized;
-            NStr::Split(runpath, ":", tokenized);
-            ITERATE(vector<string>, i, tokenized) {
-                if (i->find("$ORIGIN") == NPOS) {
-                    paths.push_back(*i);
-                } else {
-                    string dir = s_GetProgramPath();
-                    if ( !dir.empty() ) {
-                        // Need to know the $ORIGIN else discard path.
-                        paths.push_back(NStr::Replace(*i, "$ORIGIN", dir));
-                    }
-                }
-            }
-#  else
-            paths.push_back(runpath);
-#  endif
+        string dir = CNcbiApplicationAPI::GetToolkitRunpath();
+        if ( !dir.empty() ) {
+            paths.push_back(dir);
+            s_AppendLibPath(paths, dir);
         }
     }
 
