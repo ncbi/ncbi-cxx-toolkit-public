@@ -308,7 +308,7 @@ CSequenceAmbigTrimmer::x_NormalizeVecTrimRules(
     vecTrimRules.erase( new_end_iter, vecTrimRules.end() );
 
     // check if rules have any consistency issues
-    CNcbiOstrstream problems_strm;
+    ostringstream problems_strm;
     ITERATE(TTrimRuleVec, trim_rule_it, vecTrimRules) {
         const STrimRule & trimRule = *trim_rule_it;
         if( trimRule.bases_to_check <= 0 ) {
@@ -328,7 +328,7 @@ CSequenceAmbigTrimmer::x_NormalizeVecTrimRules(
         // if we're here, this rule is okay
     }
 
-    const string sProblems = CNcbiOstrstreamToString(problems_strm);
+    const string sProblems = std::move(problems_strm).str();
     if( ! sProblems.empty()  ) {
          NCBI_USER_THROW_FMT( 
              "Cannot create CSequenceAmbigTrimmer due to issues with rules: " 
