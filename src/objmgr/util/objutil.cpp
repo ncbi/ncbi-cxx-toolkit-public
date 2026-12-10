@@ -1272,7 +1272,7 @@ void GetDeltaSeqSummary(const CBioseq_Handle& seq, SDeltaSeqSummary& summary)
 
     size_t len = 0;
 
-    CNcbiOstrstream text;
+    ostringstream text;
 
     CDelta_ext::Tdata::const_iterator curr = segs.begin();
     CDelta_ext::Tdata::const_iterator end = segs.end();
@@ -1350,7 +1350,7 @@ void GetDeltaSeqSummary(const CBioseq_Handle& seq, SDeltaSeqSummary& summary)
         }
     }
     summary = temp;
-    summary.text = CNcbiOstrstreamToString(text);
+    summary.text = std::move(text).str();
 }
 
 
