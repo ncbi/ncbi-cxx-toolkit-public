@@ -1125,11 +1125,16 @@ static void s_Dir_Rename(void)
 #elif defined(NCBI_OS_UNIX)
         if (::geteuid() != 0) {
             assert(source_dir.SetMode(CDirEntry::fRead | CDirEntry::fExecute, 0, 0));
-            const bool renamed = source.Rename(destination.GetPath(), CDirEntry::fRF_Overwrite);
+            // Some filesystems, like Cygwin/GCC on Windows, allow rename despite the chmod above.
+            const bool rename_blocked = ::rename(source_path.c_str(), destination.GetPath().c_str()) != 0;
+            const bool renamed = rename_blocked &&
+                source.Rename(destination.GetPath(), CDirEntry::fRF_Overwrite);
             assert(source_dir.SetMode(CDirEntry::fRead | CDirEntry::fWrite | CDirEntry::fExecute, 0, 0));
-            assert(!renamed);
-            assert(CFile(source_path).Exists());
-            assert(destination.Compare(expected.GetPath()));
+            if (rename_blocked) {
+                assert(!renamed);
+                assert(CFile(source_path).Exists());
+                assert(destination.Compare(expected.GetPath()));
+            }
         }
 #endif
     }}
