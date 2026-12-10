@@ -675,7 +675,7 @@ bool CSeq_annot_Info::x_Map(const CTSEAnnotObjectMapper& mapper,
 {
     if ( key.m_Range.Empty() ) {
         const CAnnotObject_Info& info = *index.m_AnnotObject_Info;
-        CNcbiOstrstream s;
+        ostringstream s;
         if ( !info.IsRegular() ) {
             s << "unknown object";
         }
@@ -691,7 +691,7 @@ bool CSeq_annot_Info::x_Map(const CTSEAnnotObjectMapper& mapper,
         else {
             s << "unknown object";
         }
-        ERR_POST_X(6, "Failed to parse location of "<<s.rdbuf()<<" in "<<GetDescription());
+        ERR_POST_X(6, "Failed to parse location of "<<s.view()<<" in "<<GetDescription());
         return false;
     }
     bool new_id = mapper.Map(key, index);
@@ -1313,7 +1313,7 @@ bool CSeq_annot_Info::x_MapAnnotObject(CAnnotObject_Info& info)
             const CHandleRange& hr = hrit->second;
             key.m_Range = hr.GetOverlappingRange();
             if ( key.m_Range.Empty() ) {
-                CNcbiOstrstream s;
+                ostringstream s;
                 const CSerialObject* obj = 0;
                 obj = dynamic_cast<const CSerialObject*>(info.GetObjectPointer());
                 if ( obj ) {
@@ -1322,8 +1322,7 @@ bool CSeq_annot_Info::x_MapAnnotObject(CAnnotObject_Info& info)
                 else {
                     s << "unknown annotation";
                 }
-                ERR_POST_X(5, "Empty region in " << GetDescription() << " "
-                           << (string)CNcbiOstrstreamToString(s));
+                ERR_POST_X(5, "Empty region in " << GetDescription() << " " << s.view());
                 continue;
             }
             key.m_Handle = hrit->first;
@@ -1391,7 +1390,7 @@ bool CSeq_annot_Info::x_RemapAnnotObject(CAnnotObject_Info& info)
             const CHandleRange& hr = hrit->second;
             key.m_Range = hr.GetOverlappingRange();
             if ( key.m_Range.Empty() ) {
-                CNcbiOstrstream s;
+                ostringstream s;
                 const CSerialObject* obj = 0;
                 obj = dynamic_cast<const CSerialObject*>(info.GetObjectPointer());
                 if ( obj ) {
@@ -1400,7 +1399,7 @@ bool CSeq_annot_Info::x_RemapAnnotObject(CAnnotObject_Info& info)
                 else {
                     s << "unknown annotation";
                 }
-                ERR_POST_X(9, "Empty region in "<<GetDescription()<<" "<<s.rdbuf());
+                ERR_POST_X(9, "Empty region in "<<GetDescription()<<" "<<s.view());
                 continue;
             }
             key.m_Handle = hrit->first;
