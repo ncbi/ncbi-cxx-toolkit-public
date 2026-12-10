@@ -59,6 +59,9 @@
 
 #if defined(NCBI_OS_UNIX)
 #  include <unistd.h>
+#  ifdef HAVE_DLFCN_H
+#    include <dlfcn.h>
+#  endif
 #endif
 
 
@@ -1583,6 +1586,41 @@ string CNcbiApplicationAPI::FindProgramExecutablePath(
         *real_path = *s_RealPath;
     }
     return *s_Path;
+}
+
+string CNcbiApplicationAPI::GetToolkitRunpath(void)
+{
+#if defined(NCBI_OS_MSWIN)
+#if defined(_UNICODE)
+    wstring buffer(MAX_PATH, 0);
+#else
+    string buffer(MAX_PATH, 0);
+#endif
+    HMODULE hModule = nullptr;
+    if (GetModuleHandleEx(
+            GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS |
+            GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+            reinterpret_cast<LPCTSTR>(&CNcbiApplicationAPI::GetToolkitRunpath),
+            &hModule)) {
+        DWORD ncount = GetModuleFileName(hModule, buffer.data(), (DWORD)buffer.size());
+        if (ncount > buffer.size()) {
+            buffer.resize(ncount);
+            ncount = GetModuleFileName(NULL, buffer.data(), (DWORD)buffer.size());
+        }
+        if (ncount > 0) {
+            return CDirEntry(_T_STDSTRING(buffer)).GetDir();
+        }
+    }
+#elif defined(NCBI_OS_UNIX) && defined(HAVE_DLFCN_H)
+    Dl_info info{};
+    if (dladdr(reinterpret_cast<const void*>(&CNcbiApplicationAPI::GetToolkitRunpath), &info) != 0 && info.dli_fname != nullptr) {
+        string dl_name(CDirEntry::NormalizePath(info.dli_fname));
+        size_t len = dl_name.rfind('/');
+        dl_name = (len == string::npos) ? "." : dl_name.substr(0, len); 
+        return CDirEntry::CreateAbsolutePath(dl_name);
+    }
+#endif
+    return kEmptyStr;
 }
 
 

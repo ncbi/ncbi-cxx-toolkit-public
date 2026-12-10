@@ -372,6 +372,14 @@ public:
     static string GetAppName(EAppNameType name_type = eBaseName,
                              int argc = 0, const char* const* argv = NULL);
 
+    /// Get location of the Toolkit runtime objects
+    /// 
+    /// In static build, it returns location of the executable
+    /// In DLL build - location of shared libraries (xncbi.so or ncbi_core.dll)
+    /// @return
+    ///   path
+    static string GetToolkitRunpath(void);
+
     /// Get the program version information.
     ///
     /// @sa SetVersion, SetFullVersion
