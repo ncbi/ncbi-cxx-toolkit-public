@@ -784,7 +784,7 @@ void SSNP_Info::UpdateSeq_feat(CRef<CSeq_feat>& feat_ref,
 
 string SSNP_Info::GetLabel(const CSeq_annot_SNP_Info& annot) const
 {
-    CNcbiOstrstream str;
+    ostringstream str;
     size_t count = 0;
     for (; count < kMax_AllelesCount; ++count) {
         TAlleleIndex allele_index = m_AllelesIndices[count];
@@ -798,7 +798,7 @@ string SSNP_Info::GetLabel(const CSeq_annot_SNP_Info& annot) const
             str << '=' << allele;
         }
     }
-    return CNcbiOstrstreamToString(str);
+    return std::move(str).str();
 }
 
 
