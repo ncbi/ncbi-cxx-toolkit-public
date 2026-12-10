@@ -111,12 +111,8 @@ namespace
         // makes sure the local id is different each time
         static CAtomicCounter nextIdNum;
 
-        CNcbiOstrstream acc_strm;
-        acc_strm << 'U' << setfill('0') << setw(5) << nextIdNum.Add(1);
-
-        
         CRef<CSeq_id::TGenbank> p_genbank_id( new CSeq_id::TGenbank );
-        p_genbank_id->Set( (string)CNcbiOstrstreamToString(acc_strm), "bogus_name", 1);
+        p_genbank_id->Set( format("U{:05}", nextIdNum.Add(1)), "bogus_name", 1);
 
         CRef<CSeq_id> pNextId( new CSeq_id );
         pNextId->SetGenbank( *p_genbank_id );
@@ -223,19 +219,17 @@ namespace
         CBioseq_Handle bioseq_handle1 = s_FastaToBioseqHandle(
             sFasta_input, eInputMol);
         trimmer.DoTrim(bioseq_handle1);
-        CNcbiOstrstream fasta1_strm;
+        ostringstream fasta1_strm;
         WriteBioseqAsFasta(
             fasta1_strm, bioseq_handle1 );
 
         CBioseq_Handle bioseq_handle2 = s_FastaToBioseqHandle(
             sFasta_expected_output, eInputMol);
-        CNcbiOstrstream fasta2_strm;
+        ostringstream fasta2_strm;
         WriteBioseqAsFasta(
             fasta2_strm, bioseq_handle2 );
 
-        BOOST_CHECK_EQUAL(
-            (string)CNcbiOstrstreamToString(fasta1_strm),
-            (string)CNcbiOstrstreamToString(fasta2_strm));
+        BOOST_CHECK_EQUAL(fasta1_strm.str(), fasta2_strm.str());
     }
     
 
