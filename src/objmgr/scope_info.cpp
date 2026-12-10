@@ -2301,14 +2301,14 @@ void CBioseq_ScopeInfo::x_DetachTSE(CTSE_ScopeInfo* tse)
 
 string CBioseq_ScopeInfo::IdString(void) const
 {
-    CNcbiOstrstream os;
+    ostringstream os;
     const TIds& ids = GetIds();
     ITERATE ( TIds, it, ids ) {
         if ( it != ids.begin() )
             os << " | ";
         os << it->AsString();
     }
-    return CNcbiOstrstreamToString(os);
+    return std::move(os).str();
 }
 
 
