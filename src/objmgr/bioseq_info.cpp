@@ -1220,13 +1220,13 @@ TSeqPos CBioseq_Info::x_CalcBioseqLength(const CDelta_seq& delta_seq) const
 
 string CBioseq_Info::IdString(void) const
 {
-    CNcbiOstrstream os;
+    ostringstream os;
     ITERATE ( TId, it, m_Id ) {
         if ( it != m_Id.begin() )
             os << " | ";
         os << it->AsString();
     }
-    return CNcbiOstrstreamToString(os);
+    return std::move(os).str();
 }
 
 
