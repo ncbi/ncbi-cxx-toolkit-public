@@ -68,9 +68,9 @@ namespace {
     template<class C>
     string AsnText(const C& obj)
     {
-        CNcbiOstrstream str;
+        ostringstream str;
         str << MSerial_AsnText << obj;
-        return CNcbiOstrstreamToString(str);
+        return std::move(str).str();
     }
 
     template<class C>
