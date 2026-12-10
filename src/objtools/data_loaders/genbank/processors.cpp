@@ -2387,29 +2387,27 @@ void CProcessor_AnnotInfo::LoadBlob(CReaderRequestResult& result,
         }
 
         vector<SAnnotTypeSelector> types;
+        types.reserve(1);
         if ( annot_info.IsSetAlign() ) {
-            types.push_back(SAnnotTypeSelector(CSeq_annot::C_Data::e_Align));
+            types.emplace_back(CSeq_annot::C_Data::e_Align);
         }
         if ( annot_info.IsSetGraph() ) {
-            types.push_back(SAnnotTypeSelector(CSeq_annot::C_Data::e_Graph));
+            types.emplace_back(CSeq_annot::C_Data::e_Graph);
         }
         if ( annot_info.IsSetFeat() ) {
             ITERATE ( CID2S_Seq_annot_Info::TFeat, feat_info_it, annot_info.GetFeat() ) {
                 const CID2S_Feat_type_Info& finfo = **feat_info_it;
                 int feat_type = finfo.GetType();
                 if ( feat_type == 0 ) {
-                    types.push_back(SAnnotTypeSelector
-                                    (CSeq_annot::C_Data::e_Seq_table));
+                    types.emplace_back(CSeq_annot::C_Data::e_Seq_table);
                 }
                 else if ( !finfo.IsSetSubtypes() ) {
-                    types.push_back(SAnnotTypeSelector
-                                    (CSeqFeatData::E_Choice(feat_type)));
+                    types.emplace_back(CSeqFeatData::E_Choice(feat_type));
                 }
                 else {
                     ITERATE ( CID2S_Feat_type_Info::TSubtypes,
                               subtype_it, finfo.GetSubtypes() ) {
-                        types.push_back(SAnnotTypeSelector
-                                        (CSeqFeatData::ESubtype(*subtype_it)));
+                        types.emplace_back(CSeqFeatData::ESubtype(*subtype_it));
                     }
                 }
             }
