@@ -57,7 +57,7 @@ CObjectOStream& CAsnSizer::OpenDataStream(void)
     m_AsnData.clear();
     m_CompressedData.clear();
     m_OStream.reset();
-    m_MStream.reset(new CNcbiOstrstream);
+    m_MStream.reset(new ostringstream);
     m_OStream.reset(CObjectOStream::Open(eSerial_AsnBinary, *m_MStream));
     return *m_OStream;
 }
@@ -66,7 +66,7 @@ CObjectOStream& CAsnSizer::OpenDataStream(void)
 void CAsnSizer::CloseDataStream(void)
 {
     m_OStream.reset();
-    string s = CNcbiOstrstreamToString(*m_MStream);
+    string_view s = m_MStream->view();
     m_AsnData.assign(s.data(), s.data() + s.size());
     m_MStream.reset();
 }
