@@ -108,7 +108,7 @@ BOOST_AUTO_TEST_CASE(Test_FastaRaw)
     /// first: raw formatting
     ///
     {{
-         CNcbiOstrstream os;
+         ostringstream os;
          {{
               CFastaOstream fasta_os(os);
               fasta_os.SetGapMode(CFastaOstream::eGM_dashes);
@@ -118,7 +118,7 @@ BOOST_AUTO_TEST_CASE(Test_FastaRaw)
               fasta_os.Write(seh);
           }}
          os.flush();
-         string s = string(CNcbiOstrstreamToString(os));
+         string s = std::move(os).str();
          static const string sc_Expected = 
 ">lcl|test-seq test sequence\n"
 "CGGTTGCTTGGGTTTTATAACATCAGTCAGTGACAGGCATTTCCAGAGTTGCCCTGTTCAACAATCGATA\n"
@@ -148,7 +148,7 @@ BOOST_AUTO_TEST_CASE(Test_FastaGap)
     /// next: alternate gap processing
     ///
     {{
-         CNcbiOstrstream os;
+         ostringstream os;
          {{
               CFastaOstream fasta_os(os);
               /// FIXME: this should be the default!!
@@ -157,7 +157,7 @@ BOOST_AUTO_TEST_CASE(Test_FastaGap)
               fasta_os.Write(seh);
           }}
          os.flush();
-         string s = string(CNcbiOstrstreamToString(os));
+         string s = std::move(os).str();
          static const string sc_Expected = 
 ">lcl|test-seq test sequence\n"
 "CGGTTGCTTGGGTTTTATAACATCAGTCAGTGACAGGCATTTCCAGAGTTGCCCTGTTCAACAATCGATA\n"
@@ -196,7 +196,7 @@ BOOST_AUTO_TEST_CASE(Test_FastaMask_SimpleSoft)
          }
          loc->SetId(*id);
 
-         CNcbiOstrstream os;
+         ostringstream os;
          {{
               CFastaOstream fasta_os(os);
               // fasta_os.SetGapMode(CFastaOstream::eGM_letters);
@@ -204,7 +204,7 @@ BOOST_AUTO_TEST_CASE(Test_FastaMask_SimpleSoft)
               fasta_os.Write(seh);
           }}
          os.flush();
-         string s = string(CNcbiOstrstreamToString(os));
+         string s = std::move(os).str();
          static const string sc_Expected = 
 ">lcl|test-seq test sequence\n"
 "CGGTTGCTTGggttttataaCATCAGTCAGTGACAGGcatttccagaGTTGCCCTGTTCAACAAtcgata\n"
@@ -244,7 +244,7 @@ BOOST_AUTO_TEST_CASE(Test_FastaMask_SimpleHard)
          }
          loc->SetId(*id);
 
-         CNcbiOstrstream os;
+         ostringstream os;
          {{
               CFastaOstream fasta_os(os);
               fasta_os.SetGapMode(CFastaOstream::eGM_dashes);
@@ -252,7 +252,7 @@ BOOST_AUTO_TEST_CASE(Test_FastaMask_SimpleHard)
               fasta_os.Write(seh);
           }}
          os.flush();
-         string s = string(CNcbiOstrstreamToString(os));
+         string s = std::move(os).str();
          static const string sc_Expected = 
 ">lcl|test-seq test sequence\n"
 "CGGTTGCTTGNNNNNNNNNNCATCAGTCAGTGACAGGNNNNNNNNNNGTTGCCCTGTTCAACAANNNNNN\n"
@@ -298,7 +298,7 @@ BOOST_AUTO_TEST_CASE(Test_FastaMask_ComplexSoft)
          loc->SetPacked_int().Set().push_back(ival);
          loc->SetId(*id);
 
-         CNcbiOstrstream os;
+         ostringstream os;
          {{
               CFastaOstream fasta_os(os);
               // fasta_os.SetGapMode(CFastaOstream::eGM_letters);
@@ -309,7 +309,7 @@ BOOST_AUTO_TEST_CASE(Test_FastaMask_ComplexSoft)
               fasta_os.Write(seh, &loc2);
           }}
          os.flush();
-         string s = string(CNcbiOstrstreamToString(os));
+         string s = std::move(os).str();
          static const string sc_Expected = 
 ">lcl|test-seq test sequence\n"
 "CGGTTGCTTGggttttataaCATCAGTCAGTGACAGGcatttccagaGTTGCCCTGTTCAACAAtcgata\n"
@@ -362,7 +362,7 @@ BOOST_AUTO_TEST_CASE(Test_FastaMask_ComplexSoftHard)
          hard_loc->SetInt().SetTo(145);
          hard_loc->SetId(*id);
 
-         CNcbiOstrstream os;
+         ostringstream os;
          {{
               CFastaOstream fasta_os(os);
               // fasta_os.SetGapMode(CFastaOstream::eGM_letters);
@@ -371,7 +371,7 @@ BOOST_AUTO_TEST_CASE(Test_FastaMask_ComplexSoftHard)
               fasta_os.Write(seh);
           }}
          os.flush();
-         string s = string(CNcbiOstrstreamToString(os));
+         string s = std::move(os).str();
          static const string sc_Expected = 
 ">lcl|test-seq test sequence\n"
 "CGGTTGCTTGggttttataaCATCAGTCAGTGACAGGcatttccagaGTTGCCCTGTTCAACAAtcgata\n"
@@ -406,7 +406,7 @@ BOOST_AUTO_TEST_CASE(Test_FastaMask_ComplexSoftHard)
          hard_loc->SetInt().SetTo(145);
          hard_loc->SetId(*id);
 
-         CNcbiOstrstream os;
+         ostringstream os;
          {{
               CFastaOstream fasta_os(os);
               // fasta_os.SetGapMode(CFastaOstream::eGM_letters);
@@ -422,7 +422,7 @@ BOOST_AUTO_TEST_CASE(Test_FastaMask_ComplexSoftHard)
               fasta_os.Write(seh, &loc2);
           }}
          os.flush();
-         string s = string(CNcbiOstrstreamToString(os));
+         string s = std::move(os).str();
          static const string sc_Expected = 
 ">lcl|test-seq test sequence\n"
 "CGGTTGCTTGggttttataaCATCAGTCAGTGACAGGcatttccagaGTTGCCCTGTTCAACAAtcgata\n"
@@ -480,7 +480,7 @@ BOOST_AUTO_TEST_CASE(Test_FastaMask_SoftHardSimpleOverlap)
          hard_loc->SetInt().SetTo(80);
          hard_loc->SetId(*id);
 
-         CNcbiOstrstream os;
+         ostringstream os;
          {{
               CFastaOstream fasta_os(os);
               // fasta_os.SetGapMode(CFastaOstream::eGM_letters);
@@ -489,7 +489,7 @@ BOOST_AUTO_TEST_CASE(Test_FastaMask_SoftHardSimpleOverlap)
               fasta_os.Write(seh);
           }}
          os.flush();
-         string s = string(CNcbiOstrstreamToString(os));
+         string s = std::move(os).str();
          static const string sc_Expected = 
 ">lcl|test-seq test sequence\n"
 "CGGTTGCTTGGGTTTTATAACATCAGTCAGTGACAGGCATTTCCAGAGTTgccctgttcannnnnnnnnn\n"
@@ -517,7 +517,7 @@ BOOST_AUTO_TEST_CASE(Test_FastaMods)
     /// formatting with modifiers
     ///
     {{
-         CNcbiOstrstream os;
+         ostringstream os;
          {{
               CFastaOstream fasta_os(os);
               fasta_os.SetGapMode(CFastaOstream::eGM_dashes);
@@ -527,7 +527,7 @@ BOOST_AUTO_TEST_CASE(Test_FastaMods)
               fasta_os.Write(seh);
           }}
          os.flush();
-         string s = string(CNcbiOstrstreamToString(os));
+         string s = std::move(os).str();
          static const string sc_Expected = 
 ">lcl|test-seq [div=CON] [organism=\"Sarcophilus='harrisii\"] [pathovar=fake data] [strain=some strain] [gcode=1] [tech=physical map] test sequence\n"
 "CGGTTGCTTGGGTTTTATAACATCAGTCAGTGACAGGCATTTCCAGAGTTGCCCTGTTCAACAATCGATA\n"
@@ -541,7 +541,7 @@ BOOST_AUTO_TEST_CASE(Test_FastaMods)
     {{
         seh.GetEditHandle().SetSeq().SetInst_Topology( CSeq_inst::eTopology_circular );
 
-        CNcbiOstrstream os;
+        ostringstream os;
         {{
             CFastaOstream fasta_os(os);
             fasta_os.SetGapMode(CFastaOstream::eGM_dashes);
@@ -551,7 +551,7 @@ BOOST_AUTO_TEST_CASE(Test_FastaMods)
             fasta_os.Write(seh);
         }}
         os.flush();
-        string s = string(CNcbiOstrstreamToString(os));
+        string s = std::move(os).str();
         static const string sc_Expected = 
             ">lcl|test-seq [div=CON] [topology=circular] [organism=\"Sarcophilus='harrisii\"] [pathovar=fake data] [strain=some strain] [gcode=1] [tech=physical map] test sequence\n"
             "CGGTTGCTTGGGTTTTATAACATCAGTCAGTGACAGGCATTTCCAGAGTTGCCCTGTTCAACAATCGATA\n"
@@ -601,7 +601,7 @@ BOOST_AUTO_TEST_CASE(Test_GapMods)
     ///
     ITERATE_BOTH_BOOL_VALUES(bShowGapModifiers)
     {
-         CNcbiOstrstream os;
+         ostringstream os;
          {{
               CFastaOstream fasta_os(os);
               fasta_os.SetGapMode(CFastaOstream::eGM_count);
@@ -613,9 +613,9 @@ BOOST_AUTO_TEST_CASE(Test_GapMods)
               fasta_os.Write(seh);
          }}
          os.flush();
-         string s = string(CNcbiOstrstreamToString(os));
+         string s = std::move(os).str();
 
-         CNcbiOstrstream expected_os;
+         ostringstream expected_os;
          expected_os << ">lcl|test-seq test sequence\n"
              "CGGTTGCTTGGGTTTTATAACATCAGTCAGTGACAGGCATTTCCAGAGTTGCCCTGTTCAACAATCGATA\n"
              "GCTGCCTTTGGCCACCAAAATCCCAAACT\n"
@@ -627,7 +627,7 @@ BOOST_AUTO_TEST_CASE(Test_GapMods)
          expected_os << "AATTAAAGAATTAAATAATTCGAATAATAATTAAGCCCAGTAACCTACGCAGCTTGAGTGCGTAACCGAT\n"
              "ATCTAGTATACATTTCGATACATCGAAAT\n";
 
-         BOOST_CHECK_EQUAL(s, string(CNcbiOstrstreamToString(expected_os)));
+         BOOST_CHECK_EQUAL(s, std::move(expected_os).str());
     }
 }
 
@@ -647,20 +647,20 @@ BOOST_AUTO_TEST_CASE(Test_OverlappingLocation)
                       "GGTTTTATAACTATAACATCAG\n";
 
     { 
-        CNcbiOstrstream os;
+        ostringstream os;
         CFastaOstream fasta_os(os);
         auto seh = pScope->AddTopLevelSeqEntry(*pEntry);
         fasta_os.Write(seh, pLoc.GetPointer());
-        auto s = string(CNcbiOstrstreamToString(os));
+        auto s = std::move(os).str();
         BOOST_CHECK_EQUAL(s, expected);
     }
     
     {
-        CNcbiOstrstream os;
+        ostringstream os;
         CFastaOstream fasta_os(os);
         auto bsh = pScope->GetBioseqHandle(*pLoc); 
         fasta_os.Write(bsh, pLoc.GetPointer());
-        auto s = string(CNcbiOstrstreamToString(os));
+        auto s = std::move(os).str();
         BOOST_CHECK_EQUAL(s, expected);
     }
 }
@@ -790,10 +790,10 @@ BOOST_AUTO_TEST_CASE(Test_LocationMitochondrion)
 
     CScope scope(*CObjectManager::GetInstance());
     CSeq_entry_Handle seh = scope.AddTopLevelSeqEntry(entry);
-    CNcbiOstrstream os;
+    ostringstream os;
     CFastaOstream fasta_os(os);
     fasta_os.Write(seh);
-    auto s = string(CNcbiOstrstreamToString(os));
+    auto s = std::move(os).str();
     string expected = ">lcl|id1 Mitochondrion, whole genome sequence\n"
     "ACTGCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCTAGC\n";
 
