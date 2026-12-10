@@ -108,7 +108,7 @@ public:
     // stream utility
     vector<char> m_AsnData;
     vector<char> m_CompressedData;
-    AutoPtr<CNcbiOstrstream> m_MStream;
+    AutoPtr<ostringstream> m_MStream;
     AutoPtr<CObjectOStream> m_OStream;
 };
 
