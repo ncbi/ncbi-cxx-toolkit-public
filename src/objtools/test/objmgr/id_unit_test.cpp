@@ -180,13 +180,13 @@ static CRef<CScope> s_InitScope(EAlwaysLoadExternal external)
 
 string s_AsString(const vector<CSeq_id_Handle>& ids)
 {
-    CNcbiOstrstream out;
+    ostringstream out;
     out << '{';
     ITERATE ( vector<CSeq_id_Handle>, it, ids ) {
         out << ' ' <<  *it;
     }
     out << " }";
-    return CNcbiOstrstreamToString(out);
+    return std::move(out).str();
 }
 
 enum EIncludePubseqos2 {
@@ -2482,9 +2482,7 @@ BOOST_AUTO_TEST_CASE(MTCrash1)
     
     vector<string> accs;
     for (int i = 1; i < 6; ++i) {
-        CNcbiOstrstream ss;
-        ss << "NC_" << std::setw(6) << std::setfill('0') << i;
-        accs.push_back(CNcbiOstrstreamToString(ss));
+        accs.push_back(format("NC_{:06}", i));
     }
     for (int c = 0; c < 5; ++c) {
         //                srand(time(0));
