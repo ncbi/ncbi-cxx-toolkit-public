@@ -374,7 +374,7 @@ int CTestApp::Run(void)
     }
 
     // Capture errors
-    CNcbiOstrstream err_out;
+    ostringstream err_out;
     SetDiagStream(&err_out);
 
     ITERATE(set<string>, test_it, subsections) {
@@ -445,7 +445,7 @@ int CTestApp::Run(void)
     // Check captured errors
     SetDiagStream(&NcbiCerr);
     if ( !IsOssEmpty(err_out) ) {
-        CheckString(CNcbiOstrstreamToString(err_out), args, "errors messages");
+        CheckString(err_out.str(), args, "errors messages");
     }
 
     LOG_POST("All tests passed");
