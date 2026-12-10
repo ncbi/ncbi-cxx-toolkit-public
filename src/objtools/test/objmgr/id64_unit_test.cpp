@@ -121,13 +121,13 @@ static CRef<CScope> s_InitScope(bool reset_loader = true)
 
 string s_AsString(const vector<CSeq_id_Handle>& ids)
 {
-    CNcbiOstrstream out;
+    ostringstream out;
     out << '{';
     ITERATE ( vector<CSeq_id_Handle>, it, ids ) {
         out << ' ' <<  *it;
     }
     out << " }";
-    return CNcbiOstrstreamToString(out);
+    return std::move(out).str();
 }
 
 enum EIncludePubseqos2 {
