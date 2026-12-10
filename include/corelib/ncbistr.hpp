@@ -3030,8 +3030,9 @@ public:
     /// Encode a string for HTML.
     ///
     /// Replace relevant characters by predefined entities.
+    /// Encode bytes that cannot be decoded as hexadecimal numeric references.
     /// @param str
-    ///   Original string in UTF8 encoding.
+    ///   Original string in UTF-8 encoding.
     static string HtmlEncode(const CTempString str,
                              THtmlEncode flags = fHtmlEnc_EncodeAll);
 

@@ -4308,7 +4308,7 @@ BOOST_AUTO_TEST_CASE(s_CUtf8)
             lcl_name = "ru-RU";
             try {
                 locale lcl(lcl_name);
-                string t("Êîìàíäû");
+                string t("ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½");
                 wstest = {1050, 1086, 1084, 1072, 1085, 1076, 1099};
                 u8 = CUtf8::AsUTF8(t, lcl);
                 xxxwss = CUtf8::AsBasicString<xxxMywchar>(u8);
@@ -4327,7 +4327,7 @@ BOOST_AUTO_TEST_CASE(s_CUtf8)
         {
             try {
                 locale lcl(lcl_name);
-                string t("Mo¿esz u¿ywaæ wy³¹czyæ");
+                string t("Moï¿½esz uï¿½ywaï¿½ wyï¿½ï¿½czyï¿½");
                 wstest = {77,111,380,101,115,122,32,117,380,121,119,97,263,32,119,121,322,261,99,122,121,263};
                 u8 = CUtf8::AsUTF8(t, lcl);
                 xxxwss = CUtf8::AsBasicString<xxxMywchar>(u8);
@@ -4344,7 +4344,7 @@ BOOST_AUTO_TEST_CASE(s_CUtf8)
         {
             try {
                 locale lcl(lcl_name);
-                string t("ÅÚÏÇÏÇÊ ÅÖÇÝíÉ");
+                string t("ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½");
                 wstest = {1573,1593,1583,1575,1583,1575,1578,32,1573,1590,1575,1601,1610,1577};
                 u8 = CUtf8::AsUTF8(t, lcl);
                 xxxwss = CUtf8::AsBasicString<xxxMywchar>(u8);
@@ -5181,6 +5181,12 @@ BOOST_AUTO_TEST_CASE(s_HtmlEncode)
         BOOST_CHECK_EQUAL(senc2, "amp = &amp;, preencoded = &amp;Aacute;&amp;#x960;, &amp;;");
         BOOST_CHECK_EQUAL(sdec2, stest);
     }
+    {
+        BOOST_CHECK_EQUAL(NStr::HtmlEncode("caf\xE9" "A<&"), "caf&#xE9;A&lt;&amp;");
+        BOOST_CHECK_EQUAL(NStr::HtmlEncode("\xE2\x82" "A\xC3\xA9"), "&#xE2;&#x82;A&#xE9;");
+        const char utf8[] = "\xE2\x82\xAC";
+        BOOST_CHECK_EQUAL(NStr::HtmlEncode(CTempString(utf8, 2)), "&#xE2;&#x82;");
+    }
 #if 0
     {
     string input = "this is &#32; but it's not &#33; a &#35; not &#38; a &#43; sign is different from a &#45; you can use &lt; but not &gt; &#63; &Agrave; &Aacute; &Aring; &Eacute; &Eumi; &Ntilde; &Uacute;";
@@ -5191,6 +5197,7 @@ BOOST_AUTO_TEST_CASE(s_HtmlEncode)
     }
 #endif
 }
+
 
 BOOST_AUTO_TEST_CASE(s_JsonEncode)
 {

@@ -4109,7 +4109,21 @@ string NStr::HtmlEncode(const CTempString str, THtmlEncode flags)
     const char* begin = str.data();
     const char* end = begin + str.size();
     for ( const char* curr = begin; curr < end; ++curr ) {
-        TUnicodeSymbol c = CUtf8::Decode(curr);
+        TUnicodeSymbol c = static_cast<unsigned char>(*curr);
+        try {
+            SIZE_TYPE more;
+            TUnicodeSymbol decoded = CUtf8::DecodeFirst(*curr, more);
+            if (more < static_cast<SIZE_TYPE>(end - curr)) {
+                const char* next = curr;
+                while (more--) {
+                    decoded = CUtf8::DecodeNext(decoded, *++next);
+                }
+                c = decoded;
+                curr = next;
+            }
+        } catch (const CStringException&) {
+            // Encode the original byte and retry decoding at the next byte.
+        }
         switch ( c ) {
         case '&':
             {{
