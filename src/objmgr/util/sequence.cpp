@@ -3240,10 +3240,10 @@ void CFastaOstream::x_WriteSequence(const CSeqVector& vec,
                         SGapModText gap_mod_text;
                         GetGapModText(seq_gap, gap_mod_text);
 
-                        CNcbiOstrstream gap_mod_strm;
+                        ostringstream gap_mod_strm;
                         gap_mod_text.WriteAllModsAsFasta(gap_mod_strm);
                         const string sGapModText = 
-                            CNcbiOstrstreamToString(gap_mod_strm);
+                            std::move(gap_mod_strm).str();
                         if( ! sGapModText.empty() ) {
                             m_Out << ' ' << sGapModText;
                         }
