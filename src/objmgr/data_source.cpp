@@ -391,15 +391,14 @@ void CDataSource::x_Map(const CObject* obj, const CTSE_Info_Object* info)
     pair<TInfoMap::iterator, bool> ins =
         m_InfoMap.insert(value_type(obj, info));
     if ( !ins.second ) {
-        CNcbiOstrstream str;
+        ostringstream str;
         str << "CDataSource::x_Map(): object already mapped:" <<
             " " << typeid(*obj).name() <<
             " obj: " << obj <<
             " " << typeid(*info).name() <<
             " info: " << info <<
             " was: " << ins.first->second;
-        NCBI_THROW(CObjMgrException, eOtherError,
-                   CNcbiOstrstreamToString(str));
+        NCBI_THROW(CObjMgrException, eOtherError, std::move(str).str());
     }
 }
 
