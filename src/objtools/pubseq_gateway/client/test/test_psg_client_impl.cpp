@@ -390,6 +390,8 @@ SFixture::SFixture()
         unparsable_chunks.back().append(buf.data(), chunk_size);
     }
 
+    // Force a mismatch because random bytes can occasionally match the rest of the prefix
+    unparsable_chunks.front().front() = '\0';
     unparsable_chunks.emplace_front(src_chunks.front().substr(0, r.Get(kPrefixPartMin, kPrefixPartMax)));
 
 
