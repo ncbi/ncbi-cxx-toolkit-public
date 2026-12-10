@@ -512,9 +512,9 @@ int CTestApp::Run(void)
         }
     }
 
-    CNcbiOstrstream str;
+    ostringstream str;
     sum.WriteChecksumData(str);
-    string str_sum = CNcbiOstrstreamToString(str);
+    string str_sum = std::move(str).str();
     NcbiCout << "Checksum: " << str_sum << NcbiEndl;
     if ( !ref_sum.empty() && str_sum != ref_sum ) {
         NcbiCerr << "Checksum failed:" << NcbiEndl <<
