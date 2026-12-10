@@ -552,7 +552,7 @@ private:
     ///   Which "standard" paths to add.
     /// @sa
     ///   FindCandidates
-    NCBI_XNCBI_EXPORT
+    static NCBI_XNCBI_EXPORT
     void x_AddExtraDllPath(vector<string>& paths, TExtraDllPath which);
 
 protected:
