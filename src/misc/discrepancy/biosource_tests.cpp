@@ -1507,58 +1507,73 @@ DISCREPANCY_CASE(UNNECESSARY_ENVIRONMENTAL, BIOSRC, eOncaller, "Unnecessary envi
 
 // UNPLACED_PROKARYOTIC_CHROMOSOME
 
-DISCREPANCY_CASE(UNPLACED_PROKARYOTIC_CHROMOSOME, BIOSRC, eDisc, "Unplaced Prokaryotic Chromosome")
+DISCREPANCY_CASE(UNPLACED_PROKARYOTIC_CHROMOSOME, SEQUENCE, eDisc, "Unplaced Prokaryotic Chromosome")
 {
-    for (const CBioSource* biosrc : context.GetBiosources()) {
-
-        if (! context.IsProkaryotic(biosrc)) {
-            continue;
-        }
-
-        int genome = CBioSource::eGenome_unknown;
-        if (biosrc && biosrc->IsSetGenome()) {
-            genome = biosrc->GetGenome();
-        }
-
-        // record only genome chromosome and two values that are incompatible with chromosome
-        switch (genome) {
-        case CBioSource::eGenome_unknown:
-            m_Objs["UNKNOWN"].Add(*context.BiosourceObjRef(*biosrc));
-            break;
-        case CBioSource::eGenome_genomic:
-            m_Objs["GENOMIC"].Add(*context.BiosourceObjRef(*biosrc));
-            break;
-        case CBioSource::eGenome_chromosome:
-            m_Objs["CHROMOSOME"].Add(*context.BiosourceObjRef(*biosrc));
-            break;
-        default:
-            break;
-        }
+    const CBioseq& bioseq = context.CurrentBioseq();
+    if (! bioseq.IsNa()) {
+        return;
     }
+    const CSeqdesc* desc = context.GetBiosource();
+    if (! desc) {
+        return;
+    }
+    const CBioSource& biosrc = desc->GetSource();
+    if (! context.IsProkaryotic(&biosrc)) {
+        return;
+    }
+
+    int genome = CBioSource::eGenome_unknown;
+    if (biosrc.IsSetGenome()) {
+        genome = biosrc.GetGenome();
+    }
+
+    // record only genome chromosome and two values that are incompatible with chromosome
+    string tag = "";
+
+    switch (genome) {
+    case CBioSource::eGenome_unknown:
+        tag = "UNKNOWN";
+        break;
+    case CBioSource::eGenome_genomic:
+        tag = "GENOMIC";
+        break;
+    case CBioSource::eGenome_chromosome:
+        tag = "CHROMOSOME";
+        break;
+    default:
+        return;
+    }
+
+    m_Objs[tag].Add(*context.BiosourceObjRef(biosrc));
 }
 
 
 DISCREPANCY_SUMMARIZE(UNPLACED_PROKARYOTIC_CHROMOSOME)
 {
-    CReportNode rep, rep1;
     int chromosomes = 0;
     int genomics = 0;
     int unknowns = 0;
 
-    if (m_Objs.GetMap().size() < 2) {
+    if (m_Objs.empty()) {
+        return;
+    }
+    CReportNode::TNodeMap& orig_map = m_Objs.GetMap();
+    if (orig_map.size() < 2) {
         return;
     }
 
     // count specific BioSource.genome values in entire record
-    for (auto& it: m_Objs.GetMap()) {
-        for (auto& obj: it.second->GetObjects()) {
-            if (it.first == "CHROMOSOME") {
-                chromosomes++;
-            } else if (it.first == "GENOMIC") {
-                genomics++;
-            } else if (it.first == "UNKNOWN") {
-                unknowns++;
-            }
+    for (auto& it: orig_map) {
+        string name = it.first;
+        if (name.empty()) {
+            continue;
+        }
+        if (name == "CHROMOSOME") {
+            chromosomes++;
+        } else if (name == "GENOMIC") {
+            genomics++;
+        } else if (name == "UNKNOWN") {
+            unknowns++;
         }
     }
 
@@ -1567,22 +1582,26 @@ DISCREPANCY_SUMMARIZE(UNPLACED_PROKARYOTIC_CHROMOSOME)
         return;
     }
 
-    for (auto& it: m_Objs.GetMap()) {
-        for (auto& obj: it.second->GetObjects()) {
-            if (it.first == "CHROMOSOME") {
-                string label = it.first;
-                rep["[n] sequence[s] annotated as chromosome"][label].Ext().Add(*obj);
-                rep1[label].Add(*obj);
-            } else if (it.first == "GENOMIC") {
-                string label = it.first;
-                rep["[n] sequence[s] unplaced with genomic location"][label].Ext().Add(*obj);
-                rep1[label].Add(*obj);
-            } else if (it.first == "UNKNOWN") {
-                string label = it.first;
-                rep["[n] sequence[s] unplaced with unknown location"][label].Ext().Add(*obj);
-                rep1[label].Add(*obj);
-            }
+    CReportNode rep, rep1;
+
+    for (auto& it: orig_map) {
+        string name = it.first;
+        if (name.empty()) {
+            continue;
         }
+        string label = "unknown";
+        if (name == "CHROMOSOME") {
+            label = "[n] sequence[s] annotated as chromosome";
+        } else if (name == "GENOMIC") {
+            label = "[n] sequence[s] unplaced with genomic location";
+        } else if (name == "UNKNOWN") {
+            label = "[n] sequence[s] unplaced with unknown location";
+        } else {
+            continue;
+        }
+
+        rep[label][name].Ext().Add(it.second->GetObjects());
+        rep1[name].Add(it.second->GetObjects());
     }
 
     m_ReportItems = rep1.GetMap().size() > 1 ? rep.Export(*this)->GetSubitems() : rep1.Export(*this)->GetSubitems();
