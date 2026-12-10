@@ -4026,6 +4026,7 @@ JAEN	s	Universidad de Jaen, Botanica
 JAR	s	Universidade Estadual de Goias			
 JAS	s	Jiangxi Academy of Sciences			
 JATH	s	University of Szeged			
+JAUCC	c	Jiangxi Agricultural University Culture Collection			
 JAUM	s	Jardin Botanico Joaquin Antonio Uribe			
 JAY	s	Fondation Cognacq-Jay			
 JAZUH	s	Jazan University			
