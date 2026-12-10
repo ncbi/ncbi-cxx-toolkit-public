@@ -123,7 +123,7 @@ typedef map<TFeatureKey, size_t> TFeatureIndex;
 
 TFeatureKey s_GetFeatureKey(const CMappedFeat& child)
 {
-    CNcbiOstrstream str;
+    ostringstream str;
     CRange<TSeqPos> range;
     try {
         range = child.GetLocation().GetTotalRange();
@@ -134,7 +134,7 @@ TFeatureKey s_GetFeatureKey(const CMappedFeat& child)
         << setw(10) << range.GetTo()
         << " " << MSerial_AsnText
         << child.GetMappedFeature();
-    string s = CNcbiOstrstreamToString(str);
+    string s = std::move(str).str();
     return TFeatureKey(s, child);
 }
 
