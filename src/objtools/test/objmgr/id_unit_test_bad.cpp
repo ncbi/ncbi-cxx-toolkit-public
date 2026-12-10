@@ -114,13 +114,13 @@ static CRef<CScope> s_InitScope(bool reset_loader = true)
 template<class E>
 string s_AsString(const vector<E>& ids)
 {
-    CNcbiOstrstream out;
+    ostringstream out;
     out << '{';
     for ( auto& e : ids ) {
         out << ' ' << e;
     }
     out << " }";
-    return CNcbiOstrstreamToString(out);
+    return std::move(out).str();
 }
 
 
