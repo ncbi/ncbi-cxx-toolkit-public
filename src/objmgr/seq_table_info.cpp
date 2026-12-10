@@ -1066,7 +1066,7 @@ bool CSeqTableInfo::HasLabel(size_t /*index*/) const
 
 string CSeqTableInfo::GetLabel(size_t index) const
 {
-    CNcbiOstrstream str;
+    ostringstream str;
     char sep = '/';
     for ( auto& c : m_ExtraColumns ) {
         const CSeqTable_column& col = *c.first.Get();
@@ -1084,7 +1084,7 @@ string CSeqTableInfo::GetLabel(size_t index) const
             }
         }
     }
-    return CNcbiOstrstreamToString(str);
+    return std::move(str).str();
 }
 
 
