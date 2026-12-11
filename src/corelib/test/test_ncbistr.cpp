@@ -4308,7 +4308,7 @@ BOOST_AUTO_TEST_CASE(s_CUtf8)
             lcl_name = "ru-RU";
             try {
                 locale lcl(lcl_name);
-                string t("ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½");
+                string t("Êîìàíäû");
                 wstest = {1050, 1086, 1084, 1072, 1085, 1076, 1099};
                 u8 = CUtf8::AsUTF8(t, lcl);
                 xxxwss = CUtf8::AsBasicString<xxxMywchar>(u8);
@@ -4327,7 +4327,7 @@ BOOST_AUTO_TEST_CASE(s_CUtf8)
         {
             try {
                 locale lcl(lcl_name);
-                string t("Moï¿½esz uï¿½ywaï¿½ wyï¿½ï¿½czyï¿½");
+                string t("Mo¿esz u¿ywaæ wy³¹czyæ");
                 wstest = {77,111,380,101,115,122,32,117,380,121,119,97,263,32,119,121,322,261,99,122,121,263};
                 u8 = CUtf8::AsUTF8(t, lcl);
                 xxxwss = CUtf8::AsBasicString<xxxMywchar>(u8);
@@ -4344,7 +4344,7 @@ BOOST_AUTO_TEST_CASE(s_CUtf8)
         {
             try {
                 locale lcl(lcl_name);
-                string t("ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½");
+                string t("ÅÚÏÇÏÇÊ ÅÖÇÝíÉ");
                 wstest = {1573,1593,1583,1575,1583,1575,1578,32,1573,1590,1575,1601,1610,1577};
                 u8 = CUtf8::AsUTF8(t, lcl);
                 xxxwss = CUtf8::AsBasicString<xxxMywchar>(u8);
@@ -5197,7 +5197,6 @@ BOOST_AUTO_TEST_CASE(s_HtmlEncode)
     }
 #endif
 }
-
 
 BOOST_AUTO_TEST_CASE(s_JsonEncode)
 {
