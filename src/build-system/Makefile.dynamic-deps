@@ -1,5 +1,7 @@
 # $Id$
 
+ATOMIC_LIBS                 = $(ATOMIC_DLLS)
+ATOMIC64_LIBS               = $(ATOMIC64_DLLS)
 ZSTD_LIBS                   = $(ZSTD_DLLS)
 CMPRS_LIBS                  = $(CMPRS_DLLS)
 BERKELEYDB_LIBS             = $(BERKELEYDB_DLLS)

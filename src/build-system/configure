@@ -845,7 +845,9 @@ MATH_LIBS
 RESOLVER_LIBS
 NETWORK_PURE_LIBS
 NETWORK_LIBS
+ATOMIC64_STATIC_LIBS
 ATOMIC64_LIBS
+ATOMIC_STATIC_LIBS
 ATOMIC_LIBS
 COLOR_DIAGNOSTICS
 AES_FLAG
@@ -994,6 +996,8 @@ BERKELEYDB_CXX_DLLS
 BERKELEYDB_DLLS
 CURL_DLLS
 ZSTD_DLLS
+ATOMIC64_DLLS
+ATOMIC_DLLS
 TBB_LIBS
 TBB_INCLUDE
 GOOGLE_CLOUD_LIBS
@@ -16885,6 +16889,12 @@ else
   ATOMIC_LIBS=
 fi
 
+case "$compiler:$ATOMIC_LIBS" in
+   GCC:?* )
+      ATOMIC_STATIC_LIBS=`$CXX --print-file-name=libatomic.a`
+      ;;
+esac
+: ${ATOMIC_STATIC_LIBS:=$ATOMIC_LIBS}
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking library needed for 64-bit std::atomic" >&5
 $as_echo_n "checking library needed for 64-bit std::atomic... " >&6; }
 if ${ncbi_cv_lib_atomic64+:} false; then :
@@ -16920,6 +16930,11 @@ fi
 $as_echo "$ncbi_cv_lib_atomic64" >&6; }
 if test "x$ncbi_cv_lib_atomic64" != "xnone required"; then
    ATOMIC64_LIBS=$ncbi_cv_lib_atomic64
+   if test "x$ATOMIC64_LIBS" = "x$ATOMIC_LIBS"; then
+      ATOMIC64_STATIC_LIBS=$ATOMIC_STATIC_LIBS
+   else
+      ATOMIC64_STATIC_LIBS=$ATOMIC64_LIBS
+   fi
 fi
 
 if test -z "${NETWORK_LIBS+set}"; then
@@ -38373,7 +38388,15 @@ fi
 done
 
 
-ZSTD_DLLS=$ZSTD_LIBS
+ATOMIC_DLLS=$ATOMIC_LIBS
+    if test "x$favor_static_deps" = "xyes"; then
+       ATOMIC_LIBS=$ATOMIC_STATIC_LIBS
+    fi
+    ATOMIC64_DLLS=$ATOMIC64_LIBS
+    if test "x$favor_static_deps" = "xyes"; then
+       ATOMIC64_LIBS=$ATOMIC64_STATIC_LIBS
+    fi
+    ZSTD_DLLS=$ZSTD_LIBS
     if test "x$favor_static_deps" = "xyes"; then
        ZSTD_LIBS=$ZSTD_STATIC_LIBS
     fi
@@ -39052,6 +39075,8 @@ c_ncbi_runpath=`echo "$ncbi_runpath" | sed -e 's:\\$\\$:\\$:g'`
 
 
 #AC_SUBST(real_srcdir)
+
+
 
 
 
