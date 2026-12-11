@@ -250,6 +250,7 @@ bool CWigBufferedLineReader::x_ReadBuffer()
         case eRW_Eof:
             m_Eof = true;
             // fall through
+            NCBI_FALLTHROUGH;
         case eRW_Success:
             m_End = m_Pos + size;
             return (result == eRW_Success  ||  size > 0);
@@ -647,7 +648,7 @@ CRef<CSeq_table> CWig2tableApplication::MakeTable(void)
     x_SetTotalLoc(*table_loc, *chrom_id);
 
     size_t size = m_Values.size();
-    table->SetNum_rows(size);
+    table->SetNum_rows(CSeq_table::TNum_rows(size));
     pos.reserve(size);
 
     CSeqTable_multi_data::TInt* span_ptr = 0;
@@ -764,7 +765,7 @@ CRef<CSeq_graph> CWig2tableApplication::MakeGraph(void)
         TSeqPos start = m_Values[0].m_Pos;
         TSeqPos end = m_Values.back().GetEnd();
         size_t size = (end-start)/stat.m_Span;
-        graph->SetNumval(size);
+        graph->SetNumval(CSeq_graph::TNumval(size));
         bytes.resize(size, stat.AsByte(m_GapValue));
         ITERATE ( TValues, it, m_Values ) {
             TSeqPos pos = it->m_Pos - start;
@@ -1197,8 +1198,8 @@ void CWig2tableApplication::ReadFixedStep(void)
     }
 
     SValueInfo value;
-    value.m_Pos = start-1;
-    value.m_Span = span;
+    value.m_Pos = TSeqPos(start-1);
+    value.m_Span = TSeqPos(span);
     while ( x_GetLine() ) {
         if ( !x_TryGetDouble(value.m_Value) ) {
             x_UngetLine();
