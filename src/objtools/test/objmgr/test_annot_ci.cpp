@@ -444,7 +444,7 @@ int CTestApp::Run(void)
     }
     // Check captured errors
     SetDiagStream(&NcbiCerr);
-    if ( !IsOssEmpty(err_out) ) {
+    if ( !err_out.view().empty() ) {
         CheckString(err_out.str(), args, "errors messages");
     }
 
