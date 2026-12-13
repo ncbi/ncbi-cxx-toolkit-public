@@ -348,15 +348,15 @@ static void XMLPerformIndex(ParserPtr pp)
 }
 
 /**********************************************************/
-static void XMLParseVersion(IndexblkPtr ibp, const string* line)
+static void XMLParseVersion(IndexblkPtr ibp, string_view line)
 {
-    if (! line) {
+    if (line.empty()) {
         FtaErrPost(SEV_FATAL, ERR_VERSION_BadVersionLine, "Empty <INSDSeq_accession-version> line. Entry dropped.");
         ibp->drop = true;
         return;
     }
 
-    string_view acc_ver(*line);
+    string_view acc_ver(line);
     for (char c : acc_ver) {
         if (c == ' ' || c == '\t') {
             FtaErrPost(SEV_FATAL, ERR_VERSION_BadVersionLine, "Incorrect <INSDSeq_accession-version> line: \"{}\". Entry dropped.", acc_ver);
@@ -389,7 +389,7 @@ static void XMLParseVersion(IndexblkPtr ibp, const string* line)
     }
     ibp->vernum = NStr::StringToNumeric<Int2>(ver, NStr::fConvErr_NoThrow);
     if (ibp->vernum < 1) {
-        FtaErrPost(SEV_FATAL, ERR_VERSION_InvalidVersion, "Version number \"{}\" from Accession.Version value \"{}\" is not a positive integer. Entry dropped.", ver, acc_ver);
+        FtaErrPost(SEV_FATAL, ERR_VERSION_InvalidVersion, "Version number \"{}\" in <INSDSeq_accession-version> line \"{}\" is not a positive integer. Entry dropped.", ver, acc_ver);
         ibp->drop = true;
         return;
     }
@@ -446,7 +446,7 @@ static void XMLInitialEntry(IndexblkPtr ibp, const char* entry, bool accver, Par
             if (xip.tag != INSDSEQ_ACCESSION_VERSION)
                 continue;
             auto buf = XMLGetTagValue(entry, xip);
-            XMLParseVersion(ibp, buf ? buf.get() : nullptr);
+            XMLParseVersion(ibp, buf ? *buf.get() : string_view());
             if (buf) {
                 FtaInstallPrefix(PREFIX_ACCESSION, *buf);
             }
