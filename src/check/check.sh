@@ -1,7 +1,7 @@
 #! /bin/sh
 
 # $Id$
-# Author:  Denis Vakatov, NCBI 
+# Author:  Denis Vakatov, NCBI
 #
 ###########################################################################
 #
@@ -52,9 +52,14 @@ mail_limit=199
 
 ####  ERROR STREAM
 
-err_log="/tmp/check.sh.err.$$"
-#exec 2>$err_log
-trap "rm -f $err_log" 1 2 15
+tmpdir="${TMPDIR:-/tmp}"
+case "$tmpdir" in
+    /*) ;;
+    *) tmpdir="$PWD/$tmpdir" ;;
+esac
+err_log="$tmpdir/check.sh.err.$$"
+#exec 2>"$err_log"
+trap 'rm -f "$err_log"' 1 2 15
 
 
 ####  INCLUDE COMMON.SH
@@ -110,14 +115,14 @@ $script_name $script_args
 ERROR:  $1
 EOF
 
-    cat $err_log
+    cat "$err_log"
 
     kill $$
     exit 1
 }
 
 
- 
+
 ####  SPECIAL ARGUMENTS (DEBUG, SENDONLY)
 
 debug="no"
@@ -146,7 +151,7 @@ signature="$1"
 shift
 
 # If "$need_check" = "no" that files with check results already
-# prepared and standing in the current directory. 
+# prepared and standing in the current directory.
 # Only post results in this case.
 
 if test "$need_check" = "yes" ; then
@@ -166,19 +171,19 @@ if test "$need_check" = "yes" ; then
     # Use passed $builddir for build_info only, and detect real directory
     # to run tests in case of fake root.
     builddir=`(cd ..; pwd)`
-    
+
     test -d "$builddir"  &&  cd "$builddir"  ||  \
       Error "Cannot change directory to:  $builddir"
 
     # Check if we have not a library-only build
-    
+
     appornull=`grep 'APP_OR_NULL' $builddir/Makefile.mk`
     if [ -n "$appornull" ]; then
         # No executables - no checks
         grep 'APP_OR_NULL = null' $builddir/Makefile.mk >/dev/null  &&  exit 0
     fi
-   
-    
+
+
     # Process action
 
     case "$action" in
@@ -198,17 +203,17 @@ if test "$need_check" = "yes" ; then
 
     export MAKEFLAGS
     MAKEFLAGS=
-   
+
     scope='r'
     if grep '^PROJECTS_ =.*[^ ]' Makefile.meta >/dev/null ; then
         scope='p'
     fi
-    
+
     # --- Multi thread tests
     if $use_mt_checks; then
-   
+
         # Prepare global check list
-       
+
         CHECK_RUN_LIST="$builddir/$script_name.list"
         export CHECK_RUN_LIST
         rm $CHECK_RUN_LIST >/dev/null
@@ -216,19 +221,19 @@ if test "$need_check" = "yes" ; then
         test -f $CHECK_RUN_LIST  ||  Error "Error preparing check list"
 
         # Get list of directories to check
-       
+
         list=`cat "$CHECK_RUN_LIST" | tr -d ' '`
         dirs=''
         for row in $list; do
             dir=`echo "$row" | sed -e 's|/.*$||'`
             dirs="$dirs $dir"
-        done 
+        done
         dirs=`echo $dirs | tr ' ' '\n' | uniq`
 
-        # Generate check.sh for parallel checks execution. 
+        # Generate check.sh for parallel checks execution.
         # It should look as any other check.sh, and can be
         # used later to concat results.
-        
+
 cat > check.sh <<EOF
 #! /bin/sh
 
@@ -257,13 +262,13 @@ Usage() {
 
 USAGE:  check.sh {run | clean | concat | concat_err}
 
- run         Run the tests. Create output file ("*.test_out") for each test, 
-             plus journal and log files. 
- clean       Remove all files created during the last "run" and this script 
+ run         Run the tests. Create output file ("*.test_out") for each test,
+             plus journal and log files.
+ clean       Remove all files created during the last "run" and this script
              itself.
- concat      Concatenate all files created during the last "run" into one big 
+ concat      Concatenate all files created during the last "run" into one big
              file "\$res_log".
- concat_err  Like previous. But into the file "\$res_concat_err" 
+ concat_err  Like previous. But into the file "\$res_concat_err"
              will be added outputs of failed tests only.
  report_err  Report failed tests directly to developers (NCBI/NIH only).
 
@@ -285,7 +290,7 @@ method="\$1"
 case "\$method" in
 #----------------------------------------------------------
    run )
-      # See below 
+      # See below
       ;;
 #----------------------------------------------------------
    clean )
@@ -299,7 +304,7 @@ case "\$method" in
 #----------------------------------------------------------
    concat )
       rm -f "\$res_concat"
-      ( 
+      (
          for dir in \$dirs; do
              cat \$builddir/\$dir/check.sh.log
          done
@@ -307,8 +312,8 @@ case "\$method" in
              files=\`cat \$builddir/\$dir/check.sh.journal | sed -e 's/ /%gj_s4%/g'\`
              for f in \$files; do
                  f=\`echo "\$f" | sed -e 's/%gj_s4%/ /g'\`
-                 echo 
-                 echo 
+                 echo
+                 echo
                  cat \$f
              done
          done
@@ -318,7 +323,7 @@ case "\$method" in
 #----------------------------------------------------------
    concat_err )
       rm -f "\$res_concat_err"
-      ( 
+      (
          for dir in \$dirs; do
              cat \$builddir/\$dir/check.sh.log | egrep 'ERR \[|TO  -'
          done
@@ -330,8 +335,8 @@ case "\$method" in
                  test \$code -ne 0 || continue
                  code=\`cat \$f | grep -c '@@@ EXIT CODE: 0'\`
                  if [ \$code -ne 1 ]; then
-                    echo 
-                    echo 
+                    echo
+                    echo
                     cat \$f
                  fi
              done
@@ -341,7 +346,7 @@ case "\$method" in
       ;;
 #----------------------------------------------------------
    report_err )
-      # This method works inside NCBI only 
+      # This method works inside NCBI only
       test "\$NCBI_CHECK_MAILTO_AUTHORS." = 'Y.'  ||  exit 0;
       for dir in \$dirs; do
           \$builddir/\$dir/check.sh report_err
@@ -371,7 +376,7 @@ tasks_pids=''
 Cleanup()
 {
     touch \$builddir/check.failed
-    for p in \$tasks_pids; do 
+    for p in \$tasks_pids; do
         kill -9 \$p 2>/dev/null
     done
 #    killall -9 -q -e check.sh 2>/dev/null
@@ -385,8 +390,8 @@ Cleanup()
 # --- Run
 
 trap "Cleanup"  1 2 15
-rm \$builddir/check.failed \$builddir/check.success > /dev/null 2>&1 
-rm \$res_journal \$res_log \$res_concat \$res_concat_err > /dev/null 2>&1 
+rm \$builddir/check.failed \$builddir/check.success > /dev/null 2>&1
+rm \$res_journal \$res_log \$res_concat \$res_concat_err > /dev/null 2>&1
 
 # Task queue and number of tasks in it
 tasks=''
@@ -405,7 +410,7 @@ for dir in \$dirs; do
     (./check.sh run || touch check.failed) >/dev/null 2>&1 &
     tasks_pids="\$tasks_pids \$!"
 
-    # Add it into the task list   
+    # Add it into the task list
     tasks="\$tasks \$dir "
     tasks_count=\`expr \$tasks_count + 1\`
     if [ \$tasks_count -lt \$mt_max_dirs ]; then
@@ -414,7 +419,7 @@ for dir in \$dirs; do
     fi
 
     # Wait any running task to finish
-    while true; do 
+    while true; do
        # Checks on finished tasks
        finished_task=''
        for t in \$tasks; do
@@ -452,7 +457,7 @@ for dir in \$dirs; do
     if [ -f "\$builddir/\$dir/check.failed" ]; then
         failed=true
     fi
-    cat \$builddir/\$dir/check.sh.journal >> \$res_journal 
+    cat \$builddir/\$dir/check.sh.journal >> \$res_journal
     cat \$builddir/\$dir/check.sh.log     >> \$res_log
 done
 
@@ -478,7 +483,7 @@ EOF
             cd $builddir/$dir ||  Error "Cannot change directory to:  $dir"
             "$make" check_${scope} RUN_CHECK=N  ||  Error "$dir: MAKE CHECK_${scope} failed"
         done
-      
+
 
     # --- Single thread tests
     else
@@ -565,16 +570,16 @@ n_err=`grep '^ERR \[[0-9][0-9]*\] --  '  "$summary_res" | wc -l | sed 's/ //g'`
 n_abs=`grep '^ABS --  '                  "$summary_res" | wc -l | sed 's/ //g'`
 
 subject="${signature}  OK:$n_ok ERR:$n_err ABS:$n_abs"
-tmp_src="/tmp/check.sh.$$.src"
-tmp_dst="/tmp/check.sh.$$.dst"
+tmp_src="$tmpdir/check.sh.$$.src"
+tmp_dst="$tmpdir/check.sh.$$.dst"
 
 if test -n "$mail_list_full" ; then
     {
         cat $summary_res
         echo ; echo '%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%' ; echo
         cat $error_res
-    } > $tmp_src 
-    COMMON_LimitTextFileSize $tmp_src $tmp_dst $mail_limit
+    } > "$tmp_src"
+    COMMON_LimitTextFileSize "$tmp_src" "$tmp_dst" "$mail_limit"
     for loc in $mail_list_full ; do
         mailto=`echo "$loc" | sed 's/,/ /g'`
         {
@@ -586,13 +591,13 @@ if test -n "$mail_list_full" ; then
             echo
             test -f $build_info  &&  cat $build_info
             echo
-            cat $tmp_dst
+            cat "$tmp_dst"
         } | $sendmail $mailto  ||  err_list="$err_list MAIL_ERR:\"$loc\""
     done
 fi
 
 if test -n "$mail_list"  -a  -s "$error_res" ; then
-    COMMON_LimitTextFileSize $error_res $tmp_dst $mail_limit
+    COMMON_LimitTextFileSize "$error_res" "$tmp_dst" "$mail_limit"
     for loc in $mail_list ; do
         mailto=`echo "$loc" | sed 's/,/ /g'`
         {
@@ -604,14 +609,14 @@ if test -n "$mail_list"  -a  -s "$error_res" ; then
             echo
             test -f $build_info  &&  cat $build_info
             echo
-            cat $tmp_dst
+            cat "$tmp_dst"
         } | $sendmail $mailto  ||  err_list="$err_list MAIL_ERR:\"$loc\""
     done
 fi
 
 # Post check statistics
 if test -n "$stat_list" ; then
-    COMMON_LimitTextFileSize $summary_res $tmp_dst $mail_limit
+    COMMON_LimitTextFileSize "$summary_res" "$tmp_dst" "$mail_limit"
     for loc in $stat_list ; do
         mailto=`echo "$loc" | sed 's/,/ /g'`
         {
@@ -619,7 +624,7 @@ if test -n "$stat_list" ; then
             echo "Subject: [`date '+%Y-%m-%d %H:%M'`]  $subject"
             DoMime
             echo
-            cat $tmp_dst
+            cat "$tmp_dst"
         } | $sendmail $mailto  ||  err_list="$err_list STAT_ERR:\"$loc\""
     done
 fi
@@ -637,13 +642,13 @@ if test -n "$watch_list" ; then
             test -f $build_info  &&  cat $build_info
             echo
             echo "========================================"
-            COMMON_LimitTextFileSize $err_log $tmp_dst $mail_limit
-            cat $tmp_dst
+            COMMON_LimitTextFileSize "$err_log" "$tmp_dst" "$mail_limit"
+            cat "$tmp_dst"
         } | $sendmail $watch_list
     fi
 fi
 
 # Cleanup
-rm -f $tmp_src $tmp_dst $err_log >/dev/null 2>&1
+rm -f "$tmp_src" "$tmp_dst" "$err_log" >/dev/null 2>&1
 
 exit 0
