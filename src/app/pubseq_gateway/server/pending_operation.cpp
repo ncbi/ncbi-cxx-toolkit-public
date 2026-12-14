@@ -106,8 +106,21 @@ void CPendingOperation::Start(void)
         if (m_UserRequest->NeedTrace()) {
             m_Reply->SendTrace(msg, m_UserRequest->GetStartTimestamp());
         }
+
+        CRequestContextResetter     context_resetter;
+        m_UserRequest->SetRequestContext();
+
         PSG_ERROR(msg);
-        m_Processor->Cancel();
+        try {
+            m_Processor->Cancel();
+            m_Processor->ProcessEvent();
+        } catch (const exception &  e) {
+            PSG_ERROR("Exception while cancelling processor / processing event: " +
+                      string(e.what()) + "\nIgnore and continue.");
+        } catch (...) {
+            PSG_ERROR("Unknown exception while cancelling processor / processing event. "
+                      "Ignore and continue.");
+        }
     } catch (...) {
         string  msg = "Failure to start processor " + m_Processor->GetName() +
                       ". The processor generated an unknown exception. "
@@ -115,8 +128,21 @@ void CPendingOperation::Start(void)
         if (m_UserRequest->NeedTrace()) {
             m_Reply->SendTrace(msg, m_UserRequest->GetStartTimestamp());
         }
+
+        CRequestContextResetter     context_resetter;
+        m_UserRequest->SetRequestContext();
+
         PSG_ERROR(msg);
-        m_Processor->Cancel();
+        try {
+            m_Processor->Cancel();
+            m_Processor->ProcessEvent();
+        } catch (const exception &  e) {
+            PSG_ERROR("Exception while cancelling processor / processing event: " +
+                      string(e.what()) + "\nIgnore and continue.");
+        } catch (...) {
+            PSG_ERROR("Unknown exception while cancelling processor / processing event. "
+                      "Ignore and continue.");
+        }
     }
 }
 

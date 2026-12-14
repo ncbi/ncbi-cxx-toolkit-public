@@ -1058,7 +1058,7 @@ CPSGS_Dispatcher::x_ConcludeIDGetNARequestStatus(
     size_t                  count_200 = 0;
     for (const auto &  name : annot_request->m_Names) {
         if (annot_request->WasSent(name)) {
-            result_per_na[name] = 200;
+            result_per_na[SanitizeInputValue(name)] = 200;
             ++count_200;
             continue;
         }
@@ -1067,13 +1067,13 @@ CPSGS_Dispatcher::x_ConcludeIDGetNARequestStatus(
         if (not_found_names.find(name) != not_found_names.end() &&
             it == error_names.end()) {
             // All of the processors reported the anotation as not found
-            result_per_na[name] = 404;
+            result_per_na[SanitizeInputValue(name)] = 404;
             continue;
         }
 
         if (it != error_names.end()) {
             // Explicitly reported as limited or error or timeout
-            result_per_na[name] = it->second;
+            result_per_na[SanitizeInputValue(name)] = it->second;
             overall_status = max(overall_status, it->second);
             continue;
         }
@@ -1081,7 +1081,7 @@ CPSGS_Dispatcher::x_ConcludeIDGetNARequestStatus(
         // Here: should not really happened; the annotation is not reported
         // in any way. Most probably a processor forgot to report it as not
         // found.
-        result_per_na[name] = 404;
+        result_per_na[SanitizeInputValue(name)] = 404;
     }
 
     if (!low_level_close) {

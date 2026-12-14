@@ -509,7 +509,6 @@ void CTcpWorker::Execute(void)
                          ", uv_run (2) returned " << err_code <<
                          ", st: " << m_started.load());
 
-            // uv_walk(m_internal->m_loop.Handle(), s_LoopWalk, this);
             err_code = m_internal->m_loop.Close();
             if (err_code != 0) {
                 PSG_INFO("worker " << m_id <<
@@ -751,9 +750,53 @@ void CTcpWorker::OnAsyncWork(void)
             // If a processor already signalled finished it means it thinks
             // all the fetches are done, i.e. no need to call Wait() at all
             if (!cass_proc->GetFinishSignalled()) {
-                bool            final_state = cass_fetch->GetLoader()->Wait();
+                bool    final_state = true;
+                bool    need_cancel = false;
+                {
+                    // Note: this is a common place where async
+                    // callbacks/events may happened. Thus Wait() may lead to a
+                    // callback invocation (e.g. on-error, on-data) and
+                    // potentially an exception may be generated. Thus a
+                    // try/catch block is introduced
+                    try {
+                        final_state = cass_fetch->GetLoader()->Wait();
+                    } catch (const exception &  exc) {
+                        CRequestContextResetter     context_resetter;
+                        cass_proc->GetRequest()->SetRequestContext();
+
+                        PSG_ERROR("Failure to process an asynchronous event: " +
+                                  string(exc.what()) + "\nThe processor will be cancelled");
+                        need_cancel = true;
+                    } catch (...) {
+                        CRequestContextResetter     context_resetter;
+                        cass_proc->GetRequest()->SetRequestContext();
+
+                        PSG_ERROR("Failure to process an asynchronous event. "
+                                  "The processor will be cancelled");
+                        need_cancel = true;
+                    }
+                }
+
                 if (final_state) {
-                    cass_proc->ProcessEvent();
+                    // Note: an exception should not be let out
+                    try {
+                        if (need_cancel) {
+                            cass_proc->Cancel();
+                        }
+                        cass_proc->ProcessEvent();
+                    } catch (const exception &  exc) {
+                        CRequestContextResetter     context_resetter;
+                        cass_proc->GetRequest()->SetRequestContext();
+
+                        PSG_ERROR("Exception while cancelling processor / processing event: " +
+                                  string(exc.what()) + "\nIgnore and continue.");
+                    } catch (...) {
+                        CRequestContextResetter     context_resetter;
+                        cass_proc->GetRequest()->SetRequestContext();
+
+                        PSG_ERROR("Unknown exception while cancelling processor / processing event. "
+                                  "Ignore and continue.");
+                    }
                 }
             }
         }
