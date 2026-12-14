@@ -764,15 +764,15 @@ CRef<CSeq_graph> CWig2tableApplication::MakeGraph(void)
         _ASSERT(stat.m_FixedSpan);
         TSeqPos start = m_Values[0].m_Pos;
         TSeqPos end = m_Values.back().GetEnd();
-        size_t size = (end-start)/stat.m_Span;
-        graph->SetNumval(CSeq_graph::TNumval(size));
+        TSeqPos size = (end-start)/stat.m_Span;
+        graph->SetNumval(size);
         bytes.resize(size, stat.AsByte(m_GapValue));
         ITERATE ( TValues, it, m_Values ) {
             TSeqPos pos = it->m_Pos - start;
             TSeqPos span = it->m_Span;
             _ASSERT(pos % stat.m_Span == 0);
             _ASSERT(span % stat.m_Span == 0);
-            size_t i = pos / stat.m_Span;
+            TSeqPos i = pos / stat.m_Span;
             int v = stat.AsByte(it->m_Value);
             for ( ; span > 0; span -= stat.m_Span, ++i ) {
                 bytes[i] = v;
@@ -1165,9 +1165,9 @@ void CWig2tableApplication::ReadFixedStep(void)
         x_Error("Track type=wiggle_0 is required");
     }
 
-    size_t start = 0;
-    size_t step = 0;
-    size_t span = 1;
+    TSeqPos start = 0;
+    TSeqPos step = 0;
+    TSeqPos span = 1;
     while ( x_SkipWS() ) {
         CTempString name = x_GetParamName();
         CTempString value = x_GetParamValue();
@@ -1175,13 +1175,13 @@ void CWig2tableApplication::ReadFixedStep(void)
             SetChrom(value);
         }
         else if ( name == "start" ) {
-            start = NStr::StringToUInt(value);
+            start = NStr::StringToNumeric<TSeqPos>(value);
         }
         else if ( name == "step" ) {
-            step = NStr::StringToUInt(value);
+            step = NStr::StringToNumeric<TSeqPos>(value);
         }
         else if ( name == "span" ) {
-            span = NStr::StringToUInt(value);
+            span = NStr::StringToNumeric<TSeqPos>(value);
         }
         else {
             x_Error("Bad param name");
@@ -1198,8 +1198,8 @@ void CWig2tableApplication::ReadFixedStep(void)
     }
 
     SValueInfo value;
-    value.m_Pos = TSeqPos(start-1);
-    value.m_Span = TSeqPos(span);
+    value.m_Pos = start-1;
+    value.m_Span = span;
     while ( x_GetLine() ) {
         if ( !x_TryGetDouble(value.m_Value) ) {
             x_UngetLine();
@@ -1218,7 +1218,7 @@ void CWig2tableApplication::ReadVariableStep(void)
         x_Error("Track type=wiggle_0 is required");
     }
 
-    size_t span = 1;
+    TSeqPos span = 1;
     while ( x_SkipWS() ) {
         CTempString name = x_GetParamName();
         CTempString value = x_GetParamValue();
@@ -1226,7 +1226,7 @@ void CWig2tableApplication::ReadVariableStep(void)
             SetChrom(value);
         }
         else if ( name == "span" ) {
-            span = NStr::StringToUInt(value);
+            span = NStr::StringToNumeric<TSeqPos>(value);
         }
         else {
             x_Error("Bad param name");
