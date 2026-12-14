@@ -1,11 +1,11 @@
 #! /bin/sh
 
 # $Id$
-# Author:  Vladimir Ivanov, NCBI 
+# Author:  Vladimir Ivanov, NCBI
 #
 ###########################################################################
 #
-# Compile a check script and copy necessary files to run tests in the 
+# Compile a check script and copy necessary files to run tests in the
 # UNIX build tree.
 #
 # Usage:
@@ -16,12 +16,12 @@
 #    signature       - build signature
 #    build_dir       - path to UNIX build tree like".../build/..."
 #                      (default: will try determine path from current work
-#                      directory -- root of build tree ) 
+#                      directory -- root of build tree )
 #    top_srcdir      - path to the root src directory
 #                      (default: will try determine path from current work
-#                      directory -- root of build tree ) 
+#                      directory -- root of build tree )
 #    target_dir      - path where the check script and logs will be created
-#                      (default: current dir) 
+#                      (default: current dir)
 #    check_script    - name of the check script (without path).
 #                      (default: "check.sh" / "<target_dir>/check.sh")
 #
@@ -51,7 +51,6 @@ res_list="$res_out.list"
 # (this symbols used directly in the "sed" command)
 x_delim=" ____ "
 x_delim_internal="~"
-x_tmp="/var/tmp"
 
 x_date_format="%m/%d/%Y %H:%M:%S"
 
@@ -66,7 +65,7 @@ x_buildcfg=$7
 
 if test "$x_buildcfg" != ""; then
   x_buildcfg="/$x_buildcfg"
-fi 
+fi
 
 # Detect Cygwin
 case `uname -s` in
@@ -78,7 +77,7 @@ esac
 if test ! -z "$x_build_dir"; then
    if test ! -d "$x_build_dir"; then
       echo "Build directory \"$x_build_dir\" don't exist."
-      exit 1 
+      exit 1
    fi
    x_build_dir=`(cd "$x_build_dir"; pwd | sed -e 's/\/$//g')`
 else
@@ -96,7 +95,7 @@ x_bin_dir=`(cd "$x_build_dir/../bin"; pwd | sed -e 's/\/$//g')`
 if test ! -z "$x_top_srcdir"; then
    if test ! -d "$x_top_srcdir"; then
       echo "Top source directory \"$x_top_srcdir\" don't exist."
-      exit 1 
+      exit 1
    fi
    x_root_dir=`(cd "$x_top_srcdir"; pwd | sed -e 's/\/$//g')`
 else
@@ -108,7 +107,7 @@ fi
 if test ! -z "$x_target_dir"; then
    if test ! -d "$x_target_dir"; then
       echo "Target directory \"$x_target_dir\" don't exist."
-      exit 1 
+      exit 1
    fi
     x_target_dir=`(cd "$x_target_dir"; pwd | sed -e 's/\/$//g')`
 else
@@ -142,7 +141,7 @@ x_script_name=`echo "$x_out" | sed -e 's%^.*/%%'`
 # Check for a list file
 if test ! -f "$x_list"; then
    echo "Check list file \"$x_list\" not found."
-   exit 1 
+   exit 1
 fi
 
 # Features detection
@@ -218,13 +217,13 @@ Usage() {
 
 USAGE:  $x_script_name {run | clean | concat | concat_err}
 
- run         Run the tests. Create output file ("*.test_out") for each test, 
-             plus journal and log files. 
- clean       Remove all files created during the last "run" and this script 
+ run         Run the tests. Create output file ("*.test_out") for each test,
+             plus journal and log files.
+ clean       Remove all files created during the last "run" and this script
              itself.
- concat      Concatenate all files created during the last "run" into one big 
+ concat      Concatenate all files created during the last "run" into one big
              file "\$res_log".
- concat_err  Like previous. But into the file "\$res_concat_err" 
+ concat_err  Like previous. But into the file "\$res_concat_err"
              will be added outputs of failed tests only.
 
 ERROR:  \$1
@@ -265,13 +264,13 @@ case "\$method" in
 #----------------------------------------------------------
    concat )
       rm -f "\$res_concat"
-      ( 
+      (
       cat \$res_log
       x_files=\`cat \$res_journal | sed -e 's/ /%gj_s4%/g'\`
       for x_file in \$x_files; do
          x_file=\`echo "\$x_file" | sed -e 's/%gj_s4%/ /g'\`
-         echo 
-         echo 
+         echo
+         echo
          cat \$x_file
       done
       ) >> \$res_concat
@@ -280,7 +279,7 @@ case "\$method" in
 #----------------------------------------------------------
    concat_err )
       rm -f "\$res_concat_err"
-      ( 
+      (
       cat \$res_log | egrep 'ERR \[|TO  -'
       x_files=\`cat \$res_journal | sed -e 's/ /%gj_s4%/g'\`
       for x_file in \$x_files; do
@@ -289,8 +288,8 @@ case "\$method" in
          test \$x_code -ne 0 || continue
          x_good=\`cat \$x_file | grep -c '@@@ EXIT CODE: 0'\`
          if test \$x_good -ne 1; then
-            echo 
-            echo 
+            echo
+            echo
             cat \$x_file
          fi
       done
@@ -299,7 +298,7 @@ case "\$method" in
       ;;
 #----------------------------------------------------------
    report_err )
-      # This method works inside NCBI only 
+      # This method works inside NCBI only
       test "\$NCBI_CHECK_MAILTO_AUTHORS." = 'Y.'  ||  exit 0;
       if test -x /usr/sbin/sendmail; then
          sendmail="/usr/sbin/sendmail -oi"
@@ -324,7 +323,7 @@ esac
 
 
 trap "touch \${checkdir}/check.failed; exit 1"  1 2 15
-rm \${checkdir}/check.failed \${checkdir}/check.success > /dev/null 2>&1 
+rm \${checkdir}/check.failed \${checkdir}/check.success > /dev/null 2>&1
 
 # Set log_site for tests
 NCBI_APPLOG_SITE=testcxx
@@ -567,8 +566,9 @@ RunTest()
     x_done="\$checkdir/~\$x_name"
     x_wlog_dir="\$x_work_dir"
     x_work_dir="\$x_work_dir/~\$x_name"
-    x_log="$x_tmp/\$\$.~\$x_name.out"
-    x_info="$x_tmp/\$\$.~\$x_name.info"
+    x_tmpdir="\${TMPDIR:-/var/tmp}"
+    x_log="\$x_tmpdir/\$\$.~\$x_name.out"
+    x_info="\$x_tmpdir/\$\$.~\$x_name.info"
 
     if test -e "\$checkdir/~ABORT"; then
         touch "\$checkdir/~RUN_CHECKS.next"
@@ -590,7 +590,7 @@ RunTest()
 
 
     # Check requirements
-    
+
     x_unmet_requires=""
     for x_req in \$x_requires; do
         t_minus=\${x_req::1}
@@ -627,7 +627,7 @@ RunTest()
     fi
 
     touch "\${x_done}.in_progress"
-    if test -f "\${x_done}.done"; then 
+    if test -f "\${x_done}.done"; then
         rm -f "\${x_done}.done"
     fi
     touch "\$checkdir/~RUN_CHECKS.next"
@@ -660,19 +660,19 @@ RunTest()
         done
     fi
 
-    # Run test under all specified check tools   
+    # Run test under all specified check tools
     for tool in \$NCBI_CHECK_TOOLS; do
 
         saved_phid=''
 
         tool_lo=\`echo \$tool | tr '[A-Z]' '[a-z]'\`
         tool_up=\`echo \$tool | tr '[a-z]' '[A-Z]'\`
-        
+
         case "\$tool_lo" in
             regular | valgrind | helgrind ) ;;
                              * ) continue ;;
         esac
-        
+
         x_cmd="[\$r_id/\$x_TestsTotal \$x_work_dir_tail] \$x_name"
         if test \$tool_lo = "regular"; then
            #x_cmd="[\$x_work_dir_tail] \$x_name"
@@ -686,7 +686,7 @@ RunTest()
            x_boost_rep="\$x_wlog_dir/\$x_name.boost_rep\$x_ext.\$tool_lo"
         fi
 
-   
+
         if \$is_run && \$is_automated; then
            echo "\$signature \$NCBI_CHECK_OS_NAME" > "\$x_test_rep"
            echo "\$x_work_dir_tail" >> "\$x_test_rep"
@@ -703,7 +703,7 @@ RunTest()
         # Check existence of the test's application directory
         if test -d "\$x_work_dir"; then
 
-            # Goto the test's directory 
+            # Goto the test's directory
             cd "\$x_work_dir"
 
             # Run test if it exist
@@ -719,11 +719,11 @@ RunTest()
                 NCBI_CHECK_TOOL=\`eval echo "\$"NCBI_CHECK_\${tool_up}""\`
                 case "\$tool_lo" in
                 regular  ) ;;
-                valgrind | helgrind ) 
+                valgrind | helgrind )
                            if test "\$tool_lo" = "valgrind"; then
-                              NCBI_CHECK_TOOL="\$NCBI_CHECK_VALGRIND \$VALGRIND_CMD" 
+                              NCBI_CHECK_TOOL="\$NCBI_CHECK_VALGRIND \$VALGRIND_CMD"
                            else
-                              NCBI_CHECK_TOOL="\$NCBI_CHECK_VALGRIND \$HELGRIND_CMD" 
+                              NCBI_CHECK_TOOL="\$NCBI_CHECK_VALGRIND \$HELGRIND_CMD"
                            fi
                            NCBI_CHECK_TIMEOUT_MULT=15
                            NCBI_RUN_UNDER_VALGRIND="yes"
@@ -748,8 +748,8 @@ RunTest()
                     MailToAuthors "\$x_authors" "\$x_test_out"
                     continue
                 fi
-         
-                echo \$x_run | grep '\.sh' > /dev/null 2>&1 
+
+                echo \$x_run | grep '\.sh' > /dev/null 2>&1
                 if test \$? -eq 0;  then
                     # Run script without any check tools.
                     # It will be applied inside script using \$CHECK_EXEC.
@@ -759,15 +759,15 @@ RunTest()
                     xx_run="\$NCBI_CHECK_TOOL \$x_run_fix"
                 fi
 
-                # Write header to output file 
+                # Write header to output file
                 (
                     echo "======================================================================"
                     echo "\$x_name"
                     echo "======================================================================"
-                    echo 
+                    echo
                     if test "\$x_run" != "\$x_name"; then
                        echo "Command line: \$x_run"
-                       echo 
+                       echo
                     fi
                     if test -n "\$NCBI_CHECK_ENV_SETTINGS"; then
                        echo "NCBI_CHECK_ENV_SETTINGS:"
@@ -808,17 +808,17 @@ RunTest()
                 start_time="\`date +'$x_date_format'\`"
 
                 if \$is_not_skipped; then
-                        
+
                 # Use separate shell to run test.
                 # This will allow to know execution time for applications with timeout.
                 # Also, process guard works better if used after "time -p".
-                launch_sh="$x_tmp/launch.\$\$.~\$x_name.sh"
-cat > \$launch_sh <<EOF_launch
+                launch_sh="\$x_tmpdir/launch.\$\$.~\$x_name.sh"
+cat > "\$launch_sh" <<EOF_launch
 #! /bin/sh
 exec time -p \$check_exec \`eval echo \$xx_run\`
 EOF_launch
-                chmod a+x \$launch_sh
-                \$launch_sh >\$x_log 2>&1
+                chmod a+x "\$launch_sh"
+                "\$launch_sh" >"\$x_log" 2>&1
                 result=\$?
                 stop_time="\`date +'$x_date_format'\`"
                 if \${have_uptime}; then
@@ -826,12 +826,12 @@ EOF_launch
                 else
                     load_avg="unavailable"
                 fi
-                rm \$launch_sh
+                rm "\$launch_sh"
 
                 LC_ALL=C sed -e '/ ["][$][@]["].*\$/ {
                         s/^.*: //
                         s/ ["][$][@]["].*$//
-                }' \$x_log >> \$x_test_out
+                }' "\$x_log" >> \$x_test_out
 
                 # RunID
                 runpid='?'
@@ -839,10 +839,10 @@ EOF_launch
                 runid="\`date -u +%y%m%d%H%M%S\`-\$runpid-\`uname -n\`"
                 runid="\`echo \$runid | tr -d '\n\r'\`"
                 rm -f check_exec.pid > /dev/null 2>&1
-                
+
                 # Get application execution time
-                exec_time=\`\${checkroot}/sysdep.sh tl 7 \$x_log | tr '\n\r' '%%' | tr -d '\000-\037' | tr  -d '\176-\377'\`
-                echo \$exec_time | egrep 'real [0-9]|Maximum execution .* is exceeded' > /dev/null 2>&1 
+                exec_time=\`\${checkroot}/sysdep.sh tl 7 "\$x_log" | tr '\n\r' '%%' | tr -d '\000-\037' | tr  -d '\176-\377'\`
+                echo \$exec_time | egrep 'real [0-9]|Maximum execution .* is exceeded' > /dev/null 2>&1
                 if test \$? -eq 0;  then
                     exec_time=\`echo \$exec_time | tr -d '\n\r' | \\
                                 sed -e 's/%%/%/g'    \\
@@ -855,12 +855,12 @@ EOF_launch
                 else
                     exec_time='unparsable timing stats'
                 fi
-               
-                rm -f \$x_log
+
+                rm -f "\$x_log"
 
                 # Analize check tool output
                 case "\$tool_lo" in
-                    valgrind | helgrind ) 
+                    valgrind | helgrind )
                                summary_all=\`grep -c 'ERROR SUMMARY:' \$x_test_out\`
                                summary_ok=\`grep -c 'ERROR SUMMARY: 0 ' \$x_test_out\`
                                # The number of given lines can be zero.
@@ -872,11 +872,11 @@ EOF_launch
                     * )
                                # GCC Sanitizer can fails with a 0 exit code
                                if \$is_max_debug; then
-                                   grep '==ERROR: AddressSanitizer:' \$x_test_out > /dev/null 2>&1 
+                                   grep '==ERROR: AddressSanitizer:' \$x_test_out > /dev/null 2>&1
                                    if test \$? -eq 0;  then
                                       result=253
                                    else
-                                       grep 'FATAL: ThreadSanitizer CHECK failed:' \$x_test_out > /dev/null 2>&1 
+                                       grep 'FATAL: ThreadSanitizer CHECK failed:' \$x_test_out > /dev/null 2>&1
                                        if test \$? -eq 0;  then
                                           result=252
                                        fi
@@ -913,10 +913,10 @@ EOF_launch
                     fi
                 fi
 
-                echo "t_cmd=\\"\$x_cmd\\"" > \$x_info
-                echo "t_test_out=\\"\$x_test_out\\"" >> \$x_info
-                echo "t_exec_time=\\"\$exec_time\\"" >> \$x_info
-                echo "t_result=\\"\$result\\"" >> \$x_info
+                echo "t_cmd=\\"\$x_cmd\\"" > "\$x_info"
+                echo "t_test_out=\\"\$x_test_out\\"" >> "\$x_info"
+                echo "t_exec_time=\\"\$exec_time\\"" >> "\$x_info"
+                echo "t_result=\\"\$result\\"" >> "\$x_info"
 
                 # Write results
                 if \$is_automated; then
@@ -943,8 +943,8 @@ EOF_launch
 
             else  # Run test if it exist
                 if \$is_run; then
-                    echo "t_cmd=\\"\$x_cmd\\"" > \$x_info
-                    echo "t_test_out=\\"\$x_test_out\\"" >> \$x_info
+                    echo "t_cmd=\\"\$x_cmd\\"" > "\$x_info"
+                    echo "t_test_out=\\"\$x_test_out\\"" >> "\$x_info"
                     if \$is_automated; then
                         echo "ABS"         >> "\$x_test_rep"
                         echo "\`date +'$x_date_format'\`" >> "\$x_test_rep"
@@ -956,8 +956,8 @@ EOF_launch
         else  # Check existence of the test's application directory
             if \$is_run; then
                 # Test application is absent
-                echo "t_cmd=\\"\$x_cmd\\"" > \$x_info
-                echo "t_test_out=\\"\$x_test_out\\"" >> \$x_info
+                echo "t_cmd=\\"\$x_cmd\\"" > "\$x_info"
+                echo "t_test_out=\\"\$x_test_out\\"" >> "\$x_info"
                 if \$is_automated; then
                     echo "ABS"         >> "\$x_test_rep"
                     echo "\`date +'$x_date_format'\`" >> "\$x_test_rep"
@@ -968,7 +968,7 @@ EOF_launch
 
         # Load test results to Database and Applog immediately after a test.
         # Always load test results for automated builds on a 'run' command.
-        
+
         if \$is_run && \$is_db_load; then
             while ! mkdir "\$checkdir/~test_stat_load.lock" 2>/dev/null
             do
@@ -1017,8 +1017,8 @@ EOF_launch
         if test \$is_run  -a  -n "\$saved_phid"; then
             rm -f \$saved_phid* > /dev/null 2>&1
         fi
-        
-    done  # Run test under all specified check tools   
+
+    done  # Run test under all specified check tools
 
     if test -n "\$x_resources"; then
         rev_resources=""
@@ -1029,8 +1029,8 @@ EOF_launch
             rm -rf "\$checkdir/~\$r.lock"
         done
     fi
-    if test -f \$x_info; then 
-        mv \$x_info "\${x_done}.done"
+    if test -f "\$x_info"; then
+        mv "\$x_info" "\${x_done}.done"
     else
         touch "\${x_done}.done"
     fi
@@ -1055,7 +1055,7 @@ MailToAuthors()
    done
    x_logfile="\$2"
    tmp="./check_mailtoauthors.tmp.\$\$.\`basename \$x_logfile\`"
-   
+
    echo '-----------------------'
    echo "Send results of the test \$x_app to \$x_authors"
    echo '-----------------------'
@@ -1065,7 +1065,7 @@ MailToAuthors()
         echo \$x_cmd
         echo
    echo "cmd = \$sendmail \$x_authors"
-   
+
    COMMON_LimitTextFileSize \$x_logfile \$tmp \$mail_limit
    {
         echo "To: \$x_authors"
@@ -1074,7 +1074,7 @@ MailToAuthors()
         echo \$x_cmd
         echo
         cat \$tmp
-        echo 
+        echo
         cat \$top_srcdir/build_info
    } | \$sendmail \$x_authors
    echo '-----------------------'
@@ -1261,7 +1261,7 @@ fi
 
 if test \$count_err -eq 0; then
    touch \${checkdir}/check.success
-else 
+else
    touch \${checkdir}/check.failed
 fi
 

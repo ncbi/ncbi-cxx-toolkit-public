@@ -1,18 +1,18 @@
 #! /bin/sh
 
 # $Id$
-# Author:  Vladimir Ivanov, NCBI 
+# Author:  Vladimir Ivanov, NCBI
 #
 ###########################################################################
 #
-# Compile a check script and copy necessary files to run tests in the 
+# Compile a check script and copy necessary files to run tests in the
 # MS VisualC++ / XCODE  build tree.
 #
 # Usage:
 #    check_make_cfg.sh <compiler> <action> <solution> <static|dll> <cfg> [build_dir]
 #
-#    <compiler>    - { MSVC | XCODE } 
-#    <action>      - { init | create } 
+#    <compiler>    - { MSVC | XCODE }
+#    <action>      - { init | create }
 #                      init   - initialize master script directory (MSVC only);
 #                      create - create check script.
 #    <solution>    - solution file name without .sln extention
@@ -22,7 +22,7 @@
 #                    (Debug, DebugDLL, DebugMT, Release, ReleaseDLL, ReleaseMT,...).
 #    [build_dir]   - path to build tree like ".../msvc1000_prj"
 #                    (default: will try determine path from current work
-#                    directory -- root of build tree) 
+#                    directory -- root of build tree)
 #
 ###########################################################################
 
@@ -35,7 +35,6 @@ x_check_scripts_dir=$(cd "$x_check_scripts_dir" && pwd)
 . ${x_check_scripts_dir}/check_setup.cfg
 
 # Field delimiters in the list (this symbols used directly in the "sed" command)
-x_tmp="/tmp"
 x_date_format="%m/%d/%Y %H:%M:%S"
 
 # Arguments
@@ -57,7 +56,7 @@ esac
 if test ! -z "$x_build_dir"; then
    if test ! -d "$x_build_dir"; then
       echo "Build directory \"$x_build_dir\" don't exist."
-      exit 1 
+      exit 1
    fi
    # Expand path and remove trailing slash
    x_build_dir=`(cd "$x_build_dir"; pwd | sed -e 's/\/$//g')`
@@ -76,20 +75,20 @@ if test $# -eq 2  -a  $x_action = "init"; then
    # Cygwin's shell don't works correctly with process pids.
    # echo "Changing scripts command interpreter..."
    script_dirs="scripts"
-   tmp="$x_tmp/check_make_win.$$"
-    
+
    for d in $script_dirs; do
        script_list=`find $x_root_dir/$d -name '*.sh'`
        for s in $script_list; do
            echo $s | grep 'check_make_' > /dev/null 2>&1  &&  continue
            grep '^#! */bin/sh' $s > /dev/null 2>&1
            if test $? -eq 0; then
-              cp -fp $s $tmp   ||  exit 2
-              sed -e 's|^#! */bin/sh.*$|#! /bin/bash|' $s > $tmp  ||  exit 2
+              tmp=$(mktemp "${TMPDIR:-/tmp}/check_make_win.XXXXXXXXXX") || exit 2
+              cp -fp $s "$tmp" ||  exit 2
+              sed -e 's|^#! */bin/sh.*$|#! /bin/bash|' $s > "$tmp" ||  exit 2
               chmod a+x $s
-              touch -r $s $tmp ||  exit 2
-              cp -fp $tmp $s   ||  exit 2
-              rm -f $tmp       ||  exit 2
+              touch -r $s "$tmp" ||  exit 2
+              cp -fp "$tmp" $s ||  exit 2
+              rm -f "$tmp" ||  exit 2
            fi
        done
    done
@@ -106,7 +105,7 @@ fi
 # Check list
 
 case "$x_compiler" in
-   MSVC  ) x_check_dir="$x_build_dir/$x_libdll/build/${x_solution}.check/$x_cfg" 
+   MSVC  ) x_check_dir="$x_build_dir/$x_libdll/build/${x_solution}.check/$x_cfg"
            x_time="time.exe -p"
            ;;
    XCODE ) x_check_dir="$x_build_dir/$x_libdll/${x_solution}.check/$x_cfg"
@@ -115,12 +114,12 @@ case "$x_compiler" in
 esac
 if test ! -d "$x_check_dir"; then
    echo "Check directory \"$x_check_dir\" not found."
-   exit 1 
+   exit 1
 fi
 x_list="$x_check_dir/check.sh.list"
 if test ! -f "$x_list"; then
    echo "Check list file \"$x_list\" not found."
-   exit 1 
+   exit 1
 fi
 x_out="$x_check_dir/check.sh"
 x_script_name=`echo "$x_out" | sed -e 's%^.*/%%'`
@@ -162,7 +161,7 @@ if test $x_compiler = "MSVC" ; then
     case "$x_cfg" in
        Debug* )
            x_check_mult=3
-           ;;        
+           ;;
     esac
 fi
 
@@ -189,8 +188,8 @@ root_dir="$x_root_dir"
 build_dir="$x_build_dir"
 check_dir="$x_check_dir"
 src_dir="\$root_dir/src"
-build_tree="$x_libdll" 
-build_cfg="$x_cfg" 
+build_tree="$x_libdll"
+build_cfg="$x_cfg"
 signature="$signature"
 
 res_script="$x_out"
@@ -212,11 +211,11 @@ Usage() {
 
 USAGE:  $x_script_name {run | concat | concat_err}
 
- run         Run tests. Create output file ("*.out") for each test, 
-             journal and log files. 
- concat      Concatenate all output files created during the last "run" 
+ run         Run tests. Create output file ("*.out") for each test,
+             journal and log files.
+ concat      Concatenate all output files created during the last "run"
              into one file "\$res_log".
- concat_err  Like 'concat', but output file "\$res_concat_err" 
+ concat_err  Like 'concat', but output file "\$res_concat_err"
              will contains outputs of failed tests only.
 
 ERROR:  \$1
@@ -244,14 +243,14 @@ case "\$method" in
 #----------------------------------------------------------
    concat )
       rm -f "\$res_concat"
-      ( 
+      (
 #      cat \$res_log
       test -f \$res_journal  ||  exit 0
       x_files=\`cat \$res_journal | tr -d '\r' | sed -e 's/ /%gj_s4%/g'\`
       for x_file in \$x_files; do
          x_file=\`echo "\$x_file" | sed -e 's/%gj_s4%/ /g'\`
-         echo 
-         echo 
+         echo
+         echo
          cat \$x_file
       done
       ) >> \$res_concat
@@ -260,7 +259,7 @@ case "\$method" in
 #----------------------------------------------------------
    concat_err )
       rm -f "\$res_concat_err"
-      ( 
+      (
 #      egrep 'ERR \[|TO  -' \$res_log
       test -f \$res_journal  ||  exit 0
       x_files=\`cat \$res_journal | tr -d '\r' | sed -e 's/ /%gj_s4%/g'\`
@@ -270,8 +269,8 @@ case "\$method" in
          test \$x_code -ne 0 || continue
          x_good=\`grep -c '@@@ EXIT CODE: 0' \$x_file\`
          if test \$x_good -ne 1 ; then
-            echo 
-            echo 
+            echo
+            echo
             cat \$x_file
          fi
       done
@@ -289,7 +288,7 @@ esac
 
 
 trap "touch \$check_dir/check.failed; exit 1"  1 2 15
-rm \$check_dir/check.failed \$check_dir/check.success > /dev/null 2>&1 
+rm \$check_dir/check.failed \$check_dir/check.success > /dev/null 2>&1
 
 # Set log_site for tests
 export NCBI_APPLOG_SITE=testcxx
@@ -418,7 +417,7 @@ RunTest() {
     x_app="\$3"
     x_run="\${4:-\$x_app}"
     x_alias="\$5"
-    x_name="\${5:-\$x_run}"  
+    x_name="\${5:-\$x_run}"
     x_ext="\$6"
     x_timeout="\$7"
     x_authors="\$8"
@@ -429,9 +428,9 @@ RunTest() {
     if test -n "\$x_unmet_req"; then
         is_not_skipped=false
     fi
- 
+
     x_work_dir="\$check_dir/\$x_wdir"
-    mkdir -p "\$x_work_dir" > /dev/null 2>&1 
+    mkdir -p "\$x_work_dir" > /dev/null 2>&1
 
     # Determine test application name
     x_path_run="\$build_dir/\${build_tree}/bin/\$build_cfg"
@@ -444,14 +443,14 @@ RunTest() {
        fi
     fi
 
-    # Run test under all specified check tools   
+    # Run test under all specified check tools
     for tool in \$NCBI_CHECK_TOOLS; do
 
         saved_phid=''
 
         tool_lo=\`echo \$tool | tr '[A-Z]' '[a-z]'\`
         tool_up=\`echo \$tool | tr '[a-z]' '[A-Z]'\`
-        
+
         case "\$tool_lo" in
            regular | inspxe ) ;;
                           * ) continue ;;
@@ -476,8 +475,8 @@ RunTest() {
            case "$x_compiler" in
               MSVC )
                  export NCBI_BOOST_REPORT_FILE="\$(cygpath -w "\$x_boost_rep")"
-                 ;;        
-              XCODE ) 
+                 ;;
+              XCODE )
                  export NCBI_BOOST_REPORT_FILE="\$x_boost_rep"
                  ;;
            esac
@@ -486,7 +485,7 @@ RunTest() {
         # Check existence of the test application
         if test \$result -eq 1; then
 
-           # Goto the work directory 
+           # Goto the work directory
            cd "\$x_work_dir"
 
            # Fix empty parameters (replace "" to \"\", '' to \'\')
@@ -497,7 +496,7 @@ RunTest() {
            # Define check tool variables
            case "\$tool_lo" in
            regular  ) ;;
-           inspxe   ) NCBI_CHECK_TOOL="inspxe.sh" 
+           inspxe   ) NCBI_CHECK_TOOL="inspxe.sh"
                       NCBI_CHECK_TIMEOUT_MULT=20
                       ;;
            esac
@@ -505,7 +504,7 @@ RunTest() {
            CHECK_TIMEOUT=\`expr \$x_timeout \* \$NCBI_CHECK_TIMEOUT_MULT\`
            export CHECK_TIMEOUT
 
-           echo \$x_run | grep '\.sh' > /dev/null 2>&1 
+           echo \$x_run | grep '\.sh' > /dev/null 2>&1
            if test \$? -eq 0;  then
               # Run script without any check tools.
               # It will be applied inside script using \$CHECK_EXEC.
@@ -515,16 +514,16 @@ RunTest() {
               xx_run="\$NCBI_CHECK_TOOL \$x_run_fix"
            fi
 
-           # Write header to output file 
+           # Write header to output file
            echo "\$x_test_out" >> \$res_journal
            (
               echo "======================================================================"
               echo "\$build_tree/\$build_cfg - \$x_name"
               echo "======================================================================"
-              echo 
+              echo
               if test "\$x_run" != "\$x_name"; then
                  echo "Command line: \$x_run"
-                 echo 
+                 echo
               fi
               if test -n "\$NCBI_CHECK_ENV_SETTINGS"; then
                  echo "NCBI_CHECK_ENV_SETTINGS:"
@@ -537,11 +536,11 @@ RunTest() {
 
 
            # Run check
-           
+
            rm -f check_exec.pid > /dev/null 2>&1
            start_time="\`date +'$x_date_format'\`"
            check_exec="\$root_dir/scripts/common/check/check_exec.sh"
-           
+
            if \$is_not_skipped; then
 
            # Generate PHID and SID for a new test
@@ -562,7 +561,7 @@ RunTest() {
            fi
            NCBI_CONFIG__LOG__FILE=\$logfile
            export NCBI_CONFIG__LOG__FILE
-           
+
            \$check_exec $x_time \`eval echo \$xx_run\` > \$x_test_out.\$\$ 2>&1
            result=\$?
            stop_time="\`date +'$x_date_format'\`"
@@ -582,17 +581,16 @@ RunTest() {
            runid="\`date -u +%y%m%d%H%M%S\`-\$runpid-\`uname -n\`"
            runid="\`echo \$runid | tr -d '\n\r'\`"
            rm -f check_exec.pid > /dev/null 2>&1
-                
+
            # Get application execution time
            exec_time=\`tail -3 \$x_test_out.\$\$\`
            exec_time=\`echo "\$exec_time" | tr '\n\r' '%%'\`
-           echo \$exec_time | grep 'real [0-9]\|Maximum execution .* is exceeded' > /dev/null 2>&1 
+           echo \$exec_time | grep 'real [0-9]\|Maximum execution .* is exceeded' > /dev/null 2>&1
            if test \$? -eq 0;  then
               exec_time=\`echo \$exec_time | tr -d '\n\r' | sed -e 's/^%*//' -e 's/%*$//' -e 's/%%/%/g' -e 's/%/, /g' -e 's/[ ] */ /g'\`
            else
               exec_time='unparsable timing stats'
            fi
-           rm -f $x_tmp/\$\$.out
            rm -f \$x_test_out.\$\$
 
            else # skipped
@@ -621,13 +619,13 @@ RunTest() {
               echo "DIS --  \$x_cmd" >> \$res_log
               count_absent=\`expr \$count_absent + 1\`
               \$is_automated && echo "DIS" >> "\$x_test_rep"
-      
+
            elif grep NCBI_UNITTEST_SKIPPED \$x_test_out >/dev/null; then
               echo "SKP --  \$x_cmd"
               echo "SKP --  \$x_cmd" >> \$res_log
               count_absent=\`expr \$count_absent + 1\`
               \$is_automated && echo "SKP" >> "\$x_test_rep"
-      
+
            elif grep NCBI_UNITTEST_TIMEOUTS_BUT_NO_ERRORS \$x_test_out >/dev/null; then
               echo "TO  --  \$x_cmd"
               echo "TO  --  \$x_cmd" >> \$res_log
@@ -652,7 +650,7 @@ RunTest() {
               count_err=\`expr \$count_err + 1\`
               \$is_automated && echo "ERR" >> "\$x_test_rep"
            fi
-   
+
            if \$is_automated; then
               echo "\$start_time" >> "\$x_test_rep"
               echo "\$result"     >> "\$x_test_rep"
@@ -674,10 +672,10 @@ RunTest() {
               fi
            fi
         fi
-        
+
         # Load test results to Database and Applog immediately after a test.
         # Always load test results for automated builds on a 'run' command.
-        
+
         if \$is_run && \$is_db_load; then
            stat_out="\$build_dir/test_stat_load.tmp.\$x_app"
            retry="${x_check_scripts_dir}/retry_db_load.sh"
@@ -700,8 +698,8 @@ RunTest() {
                 done
                 args=\`echo \$args | tr '\\\\\' '/'\`
                 \$retry \$stat_out test_stat_load \$args
-                ;;        
-             XCODE ) 
+                ;;
+             XCODE )
                 \$retry \$stat_out $NCBI/bin/_production/CPPCORE/test_stat_load "\$x_test_rep" "\$x_test_out" "\$x_boost_rep" "\$top_srcdir/build_info"
                 ;;
            esac
@@ -714,14 +712,14 @@ RunTest() {
                echo "ERR: Error loading results for [\$build_tree/\$build_cfg] \$x_name" >> \$stat_out 2>&1 ;;
            esac
            echo >> \$stat_out 2>&1
-           cat \$stat_out >> "\$build_dir/test_stat_load.log" 2>&1        
+           cat \$stat_out >> "\$build_dir/test_stat_load.log" 2>&1
            rm -f \$stat_out > /dev/null 2>&1
         fi
         if test \$is_run  -a  -n "\$saved_phid"; then
             rm -f \$saved_phid* > /dev/null 2>&1
         fi
 
-    done  # Run test under all specified check tools   
+    done  # Run test under all specified check tools
 }
 
 
@@ -759,7 +757,7 @@ EOF
 # Read list with tests
 x_tests=`cat "$x_list" | tr -d '\r' | sed -e 's/ /%gj_s4%/g'`
 x_test_prev=""
-   
+
 # For all tests
 for x_row in $x_tests; do
    # Get one row from list
@@ -791,7 +789,7 @@ for x_row in $x_tests; do
           (echo "$x_features" | grep " $x_req " > /dev/null)  ||  x_unmet_requires="${x_unmet_requires}${x_req} "
        fi
    done
-   
+
    # Copy specified files into the check tree
    if test ! -z "$x_files"  -a  -z "$x_unmet_requires"; then
       x_path="$x_check_dir/$x_rel_dir"
@@ -815,9 +813,9 @@ for x_row in $x_tests; do
          fi
       done
    fi
-   
+
    # Generate extension for tests output file
-   if test "$x_test" != "$x_test_prev" ; then 
+   if test "$x_test" != "$x_test_prev" ; then
       x_cnt=1
       x_test_ext=""
    else
@@ -846,7 +844,7 @@ EOF
 done # for x_row in x_tests
 
 
-# Write ending code into the script 
+# Write ending code into the script
 cat >> $x_out <<EOF
 ######################################################################
 
@@ -866,7 +864,7 @@ fi
 
 if test \$count_err -eq 0; then
    touch \$check_dir/check.success
-else 
+else
    touch \$check_dir/check.failed
 fi
 

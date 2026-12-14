@@ -30,9 +30,9 @@ script_dir=`dirname $0`
 script_dir=`(cd "$script_dir"; pwd)`
 
 # Make timestamp
-timestamp_file=`mktemp /tmp/check_exec_timestamp.XXXXXXXXXX`
-touch $timestamp_file
-trap "rm -f $timestamp_file" 0 1 2 15
+timestamp_file=$(mktemp "${TMPDIR:-/tmp}/check_exec_timestamp.XXXXXXXXXX") || exit 1
+touch "$timestamp_file"
+trap 'rm -f "$timestamp_file"' 0 1 2 15
 
 # Save current pid (need for RunID)
 echo $$ > check_exec.pid
@@ -77,7 +77,7 @@ fi
 # Run command.
 $cmd &
 pid=$!
-trap "$kill $pid; rm -f $timestamp_file" 1 2 15
+trap '$kill "$pid"; rm -f "$timestamp_file"' 1 2 15
 
 # Execute time-guard
 #echo MAIN guard -- timeout=$timeout, pid=$pid, script$is_script
@@ -91,12 +91,12 @@ status=$?
 # Special checks for core files on some platforms
 if [ $status -gt 128  -a  ! -f core ]; then
    if [ `uname -s` = "Darwin" -a -d "/cores" ]; then
-     core_files=`find /cores/core.* -newer $timestamp_file 2>/dev/null`
+     core_files=`find /cores/core.* -newer "$timestamp_file" 2>/dev/null`
    elif [ `uname -s` = "Linux" ]; then
      if [ -f core.$pid ]; then
        core_files=core.$pid
      else
-       core_files=`find core.* -newer $timestamp_file 2>/dev/null`
+       core_files=`find core.* -newer "$timestamp_file" 2>/dev/null`
      fi
    fi
    for core in $core_files ; do
@@ -119,7 +119,7 @@ if [ $status -gt 128  -a  ! -f core ]; then
       echo
    fi
 fi
-rm $timestamp_file > /dev/null 2>&1
+rm "$timestamp_file" > /dev/null 2>&1
 
 if [ $cygwin = false ]; then
    $kill $guard_pid >/dev/null 2>&1

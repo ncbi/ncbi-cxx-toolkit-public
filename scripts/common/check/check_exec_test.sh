@@ -39,9 +39,9 @@ is_stdin=false
 tmp=./$2.stdin.$$
 
 # Make timestamp
-timestamp_file=`mktemp /tmp/check_exec_timestamp.XXXXXXXXXX`
-touch $timestamp_file
-trap "rm -f $tmp $timestamp_file" 0 1 2 15
+timestamp_file=$(mktemp "${TMPDIR:-/tmp}/check_exec_timestamp.XXXXXXXXXX") || exit 1
+touch "$timestamp_file"
+trap 'rm -f "$tmp" "$timestamp_file"' 0 1 2 15
 
 # Reinforce timeout.
 # Note, we cannot set it just to $timeout for MT-test, because  CPU time
@@ -90,7 +90,7 @@ else
    $NCBI_CHECK_TOOL "$@" &
 fi
 pid=$!
-trap "$kill $pid; rm -f $tmp $timestamp_file" 1 2 15
+trap '$kill "$pid"; rm -f "$tmp" "$timestamp_file"' 1 2 15
 
 # Execute time-guard
 #echo TEST guard -- $timeout $pid 
@@ -105,12 +105,12 @@ rm -f $tmp > /dev/null 2>&1
 # Keep this part in sync with code in 'check_exec.sh'.
 if [ $status -gt 128  -a  ! -f core ]; then
    if [ `uname -s` = "Darwin" -a -d "/cores" ]; then
-     core_files=`find /cores/core.* -newer $timestamp_file 2>/dev/null`
+     core_files=`find /cores/core.* -newer "$timestamp_file" 2>/dev/null`
    elif [ `uname -s` = "Linux" ]; then
      if [ -f core.$pid ]; then
        core_files=core.$pid
      else
-       core_files=`find core.* -newer $timestamp_file 2>/dev/null`
+       core_files=`find core.* -newer "$timestamp_file" 2>/dev/null`
      fi
    fi
    for core in $core_files ; do
@@ -128,7 +128,7 @@ if [ $status -gt 128  -a  ! -f core ]; then
       echo
    fi
 fi
-rm $timestamp_file > /dev/null 2>&1
+rm "$timestamp_file" > /dev/null 2>&1
 
 # Return test exit code
 exit $status

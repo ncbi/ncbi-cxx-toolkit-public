@@ -1,7 +1,7 @@
 #! /bin/sh
 
 # $Id$
-# Author:  Vladimir Ivanov, NCBI 
+# Author:  Vladimir Ivanov, NCBI
 #
 ###########################################################################
 #
@@ -44,7 +44,7 @@ $cmd
 result=$?
 echo "----------------------------------------------------------------------"
 
-# Check tests list build result 
+# Check tests list build result
 if test $result -ne 0 ; then
    echo "Error in collecting tests."
    exit $result
@@ -98,21 +98,22 @@ result=$?
 if test -n "$NCBI_AUTOMATED_BUILD" -a -z "$TEAMCITY_VERSION"; then
    # Report test_stat_load errors if any
    if [ -f "$build_dir/test_stat_load.log" ]; then
-      grep "ERR: " $build_dir/test_stat_load.log > /tmp/$$.mail_stat
+      mail_stat=$(mktemp "${TMPDIR:-/tmp}/mail_stat.XXXXXXXXXX") || exit "$result"
+      grep "ERR: " "$build_dir/test_stat_load.log" > "$mail_stat"
       if [ $? -eq 0 ] ; then
-         cat <<-EOF >> /tmp/$$.mail_stat
+         cat <<-EOF >> "$mail_stat"
 
-	
+
 ------------------------------------------------------------------------
  test_stat_load.log
 ------------------------------------------------------------------------
 
 	EOF
-         cat $build_dir/test_stat_load.log >> /tmp/$$.mail_stat
-         cat /tmp/$$.mail_stat | tr -d '\015' | \
+         cat "$build_dir/test_stat_load.log" >> "$mail_stat"
+         tr -d '\015' < "$mail_stat" | \
             mailx -s "[WATCHERS][test_stat_load] C++ build: $signature" ivanov vakatov satskyse >/dev/null 2>&1
       fi
-      rm -f /tmp/$$.mail_stat >/dev/null 2>&1
+      rm -f "$mail_stat" >/dev/null 2>&1
    fi
 fi
 
