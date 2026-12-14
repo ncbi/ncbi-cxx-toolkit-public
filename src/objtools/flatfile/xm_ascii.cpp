@@ -1077,15 +1077,14 @@ static void XMLGetDescr(ParserPtr pp, const DataBlk& entry, CBioseq& bioseq)
 }
 
 /**********************************************************/
-static void XMLGetDivision(const char* entry, IndexblkPtr ibp)
+static void XMLGetDivision(const string& entry, IndexblkPtr ibp)
 {
-    if (! ibp || ! entry)
+    if (! ibp || entry.empty())
         return;
 
-    auto div = XMLFindTagValue(entry, ibp->xip, INSDSEQ_DIVISION);
+    auto div = XMLFindTagValue(entry.c_str(), ibp->xip, INSDSEQ_DIVISION);
     if (! div)
         return;
-
     StringNCpy(ibp->division, div->c_str(), 4);
     ibp->division[3] = '\0';
 }
@@ -1117,7 +1116,7 @@ CRef<CSeq_entry> CXml2Asn::xGetEntry()
         NCBI_THROW(CException, eUnknown, "Unable to load entry");
     }
 
-    XMLGetDivision(entry->c_str(), ibp);
+    XMLGetDivision(*entry, ibp);
 
     if (StringEqu(ibp->division, "TSA")) {
         if (ibp->tsa_allowed == false)

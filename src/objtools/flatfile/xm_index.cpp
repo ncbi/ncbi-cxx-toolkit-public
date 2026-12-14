@@ -348,15 +348,14 @@ static void XMLPerformIndex(ParserPtr pp)
 }
 
 /**********************************************************/
-static void XMLParseVersion(IndexblkPtr ibp, string_view line)
+static void XMLParseVersion(IndexblkPtr ibp, string_view acc_ver)
 {
-    if (line.empty()) {
+    if (acc_ver.empty()) {
         FtaErrPost(SEV_FATAL, ERR_VERSION_BadVersionLine, "Empty <INSDSeq_accession-version> line. Entry dropped.");
         ibp->drop = true;
         return;
     }
 
-    string_view acc_ver(line);
     for (char c : acc_ver) {
         if (c == ' ' || c == '\t') {
             FtaErrPost(SEV_FATAL, ERR_VERSION_BadVersionLine, "Incorrect <INSDSeq_accession-version> line: \"{}\". Entry dropped.", acc_ver);
@@ -446,7 +445,7 @@ static void XMLInitialEntry(IndexblkPtr ibp, const char* entry, bool accver, Par
             if (xip.tag != INSDSEQ_ACCESSION_VERSION)
                 continue;
             auto buf = XMLGetTagValue(entry, xip);
-            XMLParseVersion(ibp, buf ? *buf.get() : string_view());
+            XMLParseVersion(ibp, buf ? *buf : string_view());
             if (buf) {
                 FtaInstallPrefix(PREFIX_ACCESSION, *buf);
             }
@@ -1095,40 +1094,38 @@ static bool XMLCheckRequiredRefTags(const TXmlIndexList& xil)
 }
 
 /**********************************************************/
-static Int2 XMLGetRefTypePos(const char* reftag, size_t bases)
+static Int2 XMLGetRefTypePos(string_view reftag, size_t bases)
 {
-    if (! reftag || *reftag == '\0')
-        return (ParFlat_REF_NO_TARGET);
+    if (reftag.empty())
+        return ParFlat_REF_NO_TARGET;
 
     const string str = "1.." + to_string(bases);
-    if (StringEqu(reftag, str.c_str()))
-        return (ParFlat_REF_END);
-    if (StringEqu(reftag, "sites"))
-        return (ParFlat_REF_SITES);
-    return (ParFlat_REF_BTW);
+    if (reftag == string_view(str))
+        return ParFlat_REF_END;
+    if (reftag == "sites"sv)
+        return ParFlat_REF_SITES;
+    return ParFlat_REF_BTW;
 }
 
 /**********************************************************/
-static Int2 XMLGetRefType(const char* reftag, size_t bases)
+static Int2 XMLGetRefType(string_view reftag, size_t bases)
 {
-    const char* p;
+    if (reftag.empty())
+        return ParFlat_REF_NO_TARGET;
 
-    if (! reftag)
-        return (ParFlat_REF_NO_TARGET);
-
-    for (p = reftag; *p != '\0' && *p != '(';)
-        p++;
-    if (*p == '\0')
-        return (ParFlat_REF_NO_TARGET);
+    auto i = reftag.find('(');
+    if (i == string_view::npos)
+        return ParFlat_REF_NO_TARGET;
+    reftag.remove_prefix(i);
 
     const string str  = "(bases 1 to " + to_string(bases) + ")";
     const string str1 = "(bases 1 to " + to_string(bases) + ";";
 
-    if (StringStr(p, str.c_str()) || StringStr(p, str1.c_str()))
-        return (ParFlat_REF_END);
-    if (StringStr(p, "(sites)"))
-        return (ParFlat_REF_SITES);
-    return (ParFlat_REF_BTW);
+    if (fta_contains(reftag, str) || fta_contains(reftag, str1))
+        return ParFlat_REF_END;
+    if (fta_contains(reftag, "(sites)"))
+        return ParFlat_REF_SITES;
+    return ParFlat_REF_BTW;
 }
 
 /**********************************************************/
@@ -1211,10 +1208,10 @@ static bool XMLIndexReferences(const char* entry, TXmlIndexList& xil, size_t bas
         }
 
         if (reftagpos) {
-            xipref->type = XMLGetRefTypePos(reftagpos->c_str(), bases);
+            xipref->type = XMLGetRefTypePos(*reftagpos, bases);
             reftagpos.reset();
         } else if (reftagref) {
-            xipref->type = XMLGetRefType(reftagref->c_str(), bases);
+            xipref->type = XMLGetRefType(*reftagref, bases);
             reftagref.reset();
         } else {
             xipref->type = ParFlat_REF_NO_TARGET;
