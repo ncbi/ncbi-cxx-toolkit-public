@@ -514,6 +514,26 @@ void CJsonResponse::Fill(shared_ptr<CPSG_AccVerHistory> acc_ver_history)
     Set("chain",        GI_TO(Int8, acc_ver_history->GetChain()));
 }
 
+static unique_ptr<CCompressionStreamProcessor> s_CreateDecompressor(const string& compression)
+{
+    if (NStr::EqualNocase(compression, "gzip") || NStr::EqualNocase(compression, "zip")) {
+        return make_unique<CZipStreamDecompressor>(CZipCompression::fGZip);
+    }
+
+    return nullptr;
+}
+
+static unique_ptr<CCompressionIStream> s_OpenDecompressionStream(istream& input, const string& compression)
+{
+    if (auto processor = s_CreateDecompressor(compression)) {
+        auto stream = make_unique<CCompressionIStream>(input, processor.get(), CCompressionIStream::fOwnProcessor);
+        processor.release();
+        return stream;
+    }
+
+    return nullptr;
+}
+
 void CJsonResponse::AddMessage(const SPSG_Message& message)
 {
     auto messages = m_JsonObj["messages"];
@@ -713,15 +733,8 @@ bool SDataDeserializer::operator()(const shared_ptr<CPSG_BlobData>& blob_data, o
     auto& is = blob_data->GetStream();
 
     auto input_format = GetInputFormat(blob_info->GetFormat());
-    unique_ptr<CObjectIStream> in;
-
-    if (blob_info->GetCompression().find("zip") == string::npos) {
-        in.reset(CObjectIStream::Open(input_format, is));
-    } else {
-        unique_ptr<CZipStreamDecompressor> zip(new CZipStreamDecompressor);
-        unique_ptr<CCompressionIStream> compressed_is(new CCompressionIStream(is, zip.release(), CCompressionIStream::fOwnProcessor));
-        in.reset(CObjectIStream::Open(input_format, *compressed_is.release(), eTakeOwnership));
-    }
+    auto compressed_is = s_OpenDecompressionStream(is, blob_info->GetCompression());
+    unique_ptr<CObjectIStream> in(CObjectIStream::Open(input_format, compressed_is ? *compressed_is : is));
 
     _ASSERT(in);
     in->UseMemoryPool();
