@@ -77,13 +77,6 @@ const size_t kDfltIgBlastNumThreads = 4;
 
 const string kArgMatrixName("matrix");
 
-/* Turn on complexity adjustment for RMBlastN -RMH- */
-const string kArgComplexityAdj("complexity_adjust");
-
-/* Turn on masklevel parameter for RMBlastN -RMH- */
-const string kArgMaskLevel("mask_level");
-const string kDfltArgMaskLevel("-1");
-
 const string kArgEvalue("evalue");
 const string kArgMinRawGappedScore("min_raw_gapped_score");
 

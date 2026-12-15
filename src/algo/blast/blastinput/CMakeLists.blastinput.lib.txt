@@ -3,7 +3,7 @@
 NCBI_begin_lib(blastinput)
   NCBI_sources(
     blast_input blast_fasta_input blast_scope_src blast_args cmdline_flags
-    blast_input_aux blastp_args blastn_args rmblastn_args blastx_args
+    blast_input_aux blastp_args blastn_args blastx_args
     tblastn_args tblastx_args psiblast_args rpsblast_args rpstblastn_args
     igblastn_args igblastp_args deltablast_args magicblast_args kblastp_args
     blast_asn1_input
