@@ -42,7 +42,6 @@
 #include <algo/blast/api/objmgr_query_data.hpp>
 #include <objtools/data_loaders/blastdb/bdbloader_rmt.hpp>
 #include <objtools/data_loaders/genbank/gbloader.hpp>
-#include <objtools/data_loaders/genbank/id2/reader_id2.hpp>
 #include "blast_app_util.hpp"
 
 
@@ -265,6 +264,9 @@ s_InitializeSubject(CRef<blast::CBlastDatabaseArgs> db_args,
 
     _ASSERT(db_args.NotEmpty());
     CRef<CSearchDatabase> search_db = db_args->GetSearchDatabase();
+    SDataLoaderConfig dlconfig(search_db.NotEmpty()
+                               ? search_db->GetDatabaseName() : kEmptyStr,
+                               search_db.NotEmpty() && search_db->IsProtein());
 
     if (scope.Empty()) {
 	   scope.Reset(new CScope(*CObjectManager::GetInstance()));
@@ -282,46 +284,54 @@ s_InitializeSubject(CRef<blast::CBlastDatabaseArgs> db_args,
         }
     } else {
         _ASSERT(search_db.NotEmpty());
-        try {
-            // Try to open the BLAST database even for remote searches, as if
-            // it is available locally, it will be better to fetch the
-            // sequence data for formatting from this (local) source
-            CRef<CSeqDB> seqdb = search_db->GetSeqDb();
-            db_adapter.Reset(new CLocalDbAdapter(*search_db));
-            scope->AddDataLoader(RegisterOMDataLoader(seqdb), CBlastDatabaseArgs::kSubjectsDataLoaderPriority);
-            LOG_POST(Info <<"Add local loader " << search_db->GetDatabaseName());
-        } catch (const CSeqDBException&) {
-           	SetDiagPostLevel(eDiag_Critical);
-            string remote_loader = kEmptyStr;
+        db_adapter.Reset(new CLocalDbAdapter(*search_db));
+        if (dlconfig.m_UseBlastDbs) {
             try {
-            db_adapter.Reset(new CLocalDbAdapter(*search_db));
-            remote_loader = CRemoteBlastDbDataLoader::RegisterInObjectManager
-                                    (*( CObjectManager::GetInstance()),
-                                    search_db->GetDatabaseName(),
-                                    search_db->IsProtein()  ? CBlastDbDataLoader::eProtein : CBlastDbDataLoader::eNucleotide,
-                                    true, CObjectManager::eDefault, CBlastDatabaseArgs::kSubjectsDataLoaderPriority)
-                                    .GetLoader()->GetName();
-            scope->AddDataLoader(remote_loader, CBlastDatabaseArgs::kSubjectsDataLoaderPriority);
-            SetDiagPostLevel(eDiag_Warning);
-            isRemote = true;
-            LOG_POST(Info <<"Remote " << search_db->GetDatabaseName());
-            }
-            catch (CException & ) {
-            	SetDiagPostLevel(eDiag_Warning);
-            	NCBI_THROW(CException, eUnknown, "Fail to initialize local or remote DB" );
+                // Prefer a local database even when formatting remote results.
+                CRef<CSeqDB> seqdb = search_db->GetSeqDb();
+                scope->AddDataLoader(RegisterOMDataLoader(seqdb),
+                    CBlastDatabaseArgs::kSubjectsDataLoaderPriority);
+                LOG_POST(Info << "Add local loader "
+                         << search_db->GetDatabaseName());
+            } catch (const CSeqDBException&) {
+                SetDiagPostLevel(eDiag_Critical);
+                try {
+                    string remote_loader =
+                        CRemoteBlastDbDataLoader::RegisterInObjectManager
+                            (*CObjectManager::GetInstance(),
+                             search_db->GetDatabaseName(),
+                             search_db->IsProtein()
+                                 ? CBlastDbDataLoader::eProtein
+                                 : CBlastDbDataLoader::eNucleotide,
+                             true, CObjectManager::eDefault,
+                             CBlastDatabaseArgs::kSubjectsDataLoaderPriority)
+                            .GetLoader()->GetName();
+                    scope->AddDataLoader(remote_loader,
+                        CBlastDatabaseArgs::kSubjectsDataLoaderPriority);
+                    SetDiagPostLevel(eDiag_Warning);
+                    isRemote = true;
+                    LOG_POST(Info << "Remote "
+                             << search_db->GetDatabaseName());
+                } catch (CException&) {
+                    SetDiagPostLevel(eDiag_Warning);
+                    NCBI_THROW(CException, eUnknown,
+                               "Fail to initialize local or remote DB");
+                }
             }
         }
     }
-    try {
-    	const int kGenbankLoaderPriority = 99;
-        CRef<CReader> reader(new CId2Reader);
-        reader->SetPreopenConnection(false);
-        string genbank_loader = CGBDataLoader::RegisterInObjectManager
-            (*( CObjectManager::GetInstance()), reader,CObjectManager::eNonDefault).GetLoader()->GetName();
-        scope->AddDataLoader(genbank_loader, kGenbankLoaderPriority);
-    } catch (const CException& ) {
-    	LOG_POST(Info << "Failed to add genbank dataloader");
-    	// It's ok not to have genbank loader
+    if (dlconfig.m_UseGenbank) {
+        try {
+            const int kGenbankLoaderPriority = 99;
+            CGBLoaderParams params(CGBLoaderParams::ePreopenNever);
+            string genbank_loader = CGBDataLoader::RegisterInObjectManager
+                (*CObjectManager::GetInstance(), params,
+                 CObjectManager::eNonDefault).GetLoader()->GetName();
+            scope->AddDataLoader(genbank_loader, kGenbankLoaderPriority);
+        } catch (const CException&) {
+            LOG_POST(Info << "Failed to add genbank dataloader");
+            // It's ok not to have genbank loader
+        }
     }
     return isRemote;
 }
