@@ -345,7 +345,7 @@ BOOST_AUTO_TEST_CASE(LocalBlastDbAdapterMT)
 	}
 
 	NON_CONST_ITERATE(TTesterThreads, thread, the_threads) {
-	    long result = 0;
+	    Uint8 result = 1;
 	    (*thread)->Join(reinterpret_cast<void**>(&result));
 	    BOOST_REQUIRE_EQUAL(0L, result);
 	}
