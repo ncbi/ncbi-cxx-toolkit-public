@@ -127,7 +127,7 @@ namespace
         const CRangeCollection<TSeqPos> & trimmed_ranges )
     {
         BOOST_REQUIRE_GE( sInput.size(), sOutput.size() );
-        const TSeqPos num_bases_trimmed = sInput.size() - sOutput.size();
+        const TSeqPos num_bases_trimmed = TSeqPos(sInput.size() - sOutput.size());
         BOOST_CHECK_EQUAL( num_bases_trimmed,
                            trimmed_ranges.GetCoveredLength() );
 
@@ -245,7 +245,7 @@ namespace
         CSeq_inst & seq_inst = pBioseq->SetInst();
         seq_inst.SetRepr( CSeq_inst::eRepr_raw );
         seq_inst.SetMol( eInputMol );
-        seq_inst.SetLength( sInputSeq.length() );
+        seq_inst.SetLength( TSeqPos(sInputSeq.length()) );
 
         CSeq_data & seq_data = seq_inst.SetSeq_data();
         if( eInputMol == CSeq_inst::eMol_na ) {
