@@ -1,0 +1,9 @@
+*.d
+*.log
+*.out
+*_lib
+.*.dep
+.built
+.cvsignore
+.gitignore
+Makefile
