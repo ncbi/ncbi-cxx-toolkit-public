@@ -58,7 +58,7 @@ for spec in src/serial/test/we_cpp.asn src/objects/*/*.asn \
   src/internal/gpipe/objects/*/*.asn src/internal/gpipe/objects/*/*.dtd \
   src/internal/gpipe/objects/*/*.xsd \
   src/internal/gpipe/gpinit/src/asn_config/objects/gpinit_obj.asn \
-  src/internal/gpipe/gpexec/queue/lib/gpxapi.asn \
+  src/internal/gpipe/gpexec/queue/lib/gpxapi*.asn \
   src/internal/peptides/objects/unimod/unimod.xsd \
   src/internal/variation/lib/objects/*/*.asn \
   src/internal/variation/snp/objects/rsm/rsm.asn; do
