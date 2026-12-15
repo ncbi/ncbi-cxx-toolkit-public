@@ -313,6 +313,20 @@ void CJsonResponse::Fill(EPSG_Status reply_item_status, shared_ptr<CPSG_ReplyIte
     throw logic_error("Received unknown item: " + to_string(reply_item_type));
 }
 
+void CJsonResponse::SetBase64Data(const string& data)
+{
+    if (data.size() <= sm_DataLimit) {
+        Set("data", NStr::Base64Encode(data));
+        return;
+    }
+
+    Set("length", static_cast<Uint8>(data.size())); // macOS requires static_cast, Set() would be ambiguous otherwise
+    CHash hash;
+    hash.Calculate(data.data(), data.size());
+    Set("hash", hash.GetResultHex());
+    Set("preview", NStr::Base64Encode(CTempString(data.data(), min(data.size(), sm_PreviewSize))));
+}
+
 void CJsonResponse::Fill(shared_ptr<CPSG_BlobData> blob_data)
 {
     if (auto blob_id = CPSG_Misc::GetRawResponseBlobId(blob_data)) {
@@ -332,22 +346,14 @@ void CJsonResponse::Fill(shared_ptr<CPSG_BlobData> blob_data)
 
     auto data = ss.str();
 
-    if (const auto data_size = data.size(); data_size > sm_DataLimit) {
-        Set("length", static_cast<Uint8>(data_size)); // macOS requires static_cast, Set() would be ambiguous otherwise
-        CHash hash;
-        hash.Calculate(data.data(), data_size);
-        Set("hash", hash.GetResultHex());
-        data.erase(sm_PreviewSize);
-        Set("preview", NStr::Base64Encode(data));
-
-    } else if ((tsm_Deserializer == eSerial_None) || (tsm_Deserializer == eSerial_AsnBinary)) {
-        Set("data", NStr::Base64Encode(data));
+    if (tsm_Deserializer == eSerial_None || tsm_Deserializer == eSerial_AsnBinary || data.size() > sm_DataLimit) {
+        SetBase64Data(data);
 
     } else if (tsm_Deserializer != eSerial_Json) {
-        Set("data", ss.str());
+        Set("data", data);
 
     } else if (CJson_Document json_doc; !json_doc.Read(ss)) {
-        Set("data", ss.str());
+        Set("data", data);
 
     } else {
         m_JsonObj["data"].AssignCopy(json_doc);

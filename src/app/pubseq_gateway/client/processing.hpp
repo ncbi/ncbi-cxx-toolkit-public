@@ -164,6 +164,8 @@ private:
     void Fill(shared_ptr<CPSG_IpgInfo> ipg_info);
     void Fill(shared_ptr<CPSG_AccVerHistory> acc_ver_history);
 
+    void SetBase64Data(const string& data);
+
     void AddMessage(const SPSG_Message& message);
     void AddMessage(EDoNotAddRequestID = eDoNotAddRequestID) {}
 
