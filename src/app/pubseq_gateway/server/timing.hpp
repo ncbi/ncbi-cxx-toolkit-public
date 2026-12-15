@@ -409,6 +409,9 @@ class COperationTiming
                                       CPSGS_Request::EPSGS_Type  request_type,
                                       IPSGS_Processor *  processor,
                                       uint64_t  mks);
+        string x_GetOpTooLongIdentifier(EPSGOperation  op,
+                                        EPSGOperationStatus  op_status,
+                                        const string &  proc_group_name);
 
     private:
         string                                              m_OnlyForProcessor;

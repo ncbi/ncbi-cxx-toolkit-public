@@ -1076,11 +1076,11 @@ COperationTiming::COperationTiming(unsigned long  min_stat_value,
     m_TooLongIDs[eIPGResolveRetrieve] = "ipg_resolve_retrieve_too_long";
     m_TooLongIDs[eTseChunkRetrieve] = "tse_chunk_retrieve_too_long";
     m_TooLongIDs[eNAResolve] = "na_resolve_too_long";
-    m_TooLongIDs[eCDDNAResolveAndRetrieve] = "cdd_na_resolve_and_retrieve_too_long";
+    m_TooLongIDs[eCDDNAResolveAndRetrieve] = "na_resolve_and_retrieve_too_long";
     m_TooLongIDs[eVDBOpen] = "vdb_open_too_long";
     m_TooLongIDs[eBacklog] = "backlog_too_long";
-    m_TooLongIDs[eSNP_PTISLookup] = "snp_ptis_lookup_too_long";
-    m_TooLongIDs[eWGS_VDBLookup] = "wgs_vdb_lookup_too_long";
+    m_TooLongIDs[eSNP_PTISLookup] = "ptis_lookup_too_long";
+    m_TooLongIDs[eWGS_VDBLookup] = "vdb_lookup_too_long";
 
     // Prepare fast access exec too long timing threshold
     size_t  max_index = 0;
@@ -1272,7 +1272,7 @@ bool COperationTiming::Register(const IPSGS_Processor *  processor,
 // true => too long
 bool COperationTiming::Register(const IPSGS_Processor *  processor,
                                 EPSGOperation  operation,
-                                EPSGOperationStatus  status,
+                                EPSGOperationStatus  op_status,
                                 const psg_time_point_t &  op_begin_ts,
                                 const psg_time_point_t &  op_end_ts,
                                 const string &  datacenter,
@@ -1291,7 +1291,7 @@ bool COperationTiming::Register(const IPSGS_Processor *  processor,
     uint64_t        mks = chrono::duration_cast<chrono::microseconds>(op_end_ts - op_begin_ts).count();
 
     size_t          index = 0;
-    if (status == eOpStatusNotFound)
+    if (op_status == eOpStatusNotFound)
         index = 1;
 
     unsigned int    op_too_long_threshold = 0;
@@ -1346,7 +1346,7 @@ bool COperationTiming::Register(const IPSGS_Processor *  processor,
             break;
         case eBlobRetrieve:
             if (processor) {
-                if (status == eOpStatusNotFound) {
+                if (op_status == eOpStatusNotFound) {
                     m_NotFoundBlobRetrievalTiming[proc_index]->Add(mks);
                     op_too_long_threshold = m_BlobRetrieveNotFoundOpTooLong[proc_index];
                 } else {
@@ -1370,7 +1370,7 @@ bool COperationTiming::Register(const IPSGS_Processor *  processor,
         case eNARetrieve:
             if (processor) {
                 m_NARetrieveTiming[proc_index][index]->Add(mks);
-                if (status == eOpStatusNotFound) {
+                if (op_status == eOpStatusNotFound) {
                     op_too_long_threshold = m_NARetrieveNotFoundOpTooLong[proc_index];
                 } else {
                     op_too_long_threshold = m_NARetrieveFoundOpTooLong[proc_index];
@@ -1395,7 +1395,7 @@ bool COperationTiming::Register(const IPSGS_Processor *  processor,
         case eIPGResolveRetrieve:
             m_IPGResolveRetrieveTiming[index]->Add(mks);
             op_too_long_threshold = m_IpgResolveOpTooLong[index];
-            if (status == eOpStatusFound) {
+            if (op_status == eOpStatusFound) {
                 // blob_size for this case is a number of pages got from ipg
                 op_too_long_threshold *= blob_size;
             }
@@ -1441,7 +1441,7 @@ bool COperationTiming::Register(const IPSGS_Processor *  processor,
         case eTseChunkRetrieve:
             if (processor) {
                 m_TSEChunkRetrieveTiming[proc_index][index]->Add(mks);
-                if (status == eOpStatusNotFound) {
+                if (op_status == eOpStatusNotFound) {
                     op_too_long_threshold = m_TseChunkNotFoundOpTooLong[proc_index];
                 } else {
                     // The threshold has to be prorated by 64kb
@@ -1457,7 +1457,7 @@ bool COperationTiming::Register(const IPSGS_Processor *  processor,
             if (processor) {
                 if (group_name == "CDD" || group_name == "SNP") {
                     m_NAResolveTiming[proc_index][index]->Add(mks);
-                    if (status == eOpStatusNotFound) {
+                    if (op_status == eOpStatusNotFound) {
                         op_too_long_threshold = m_NAResolveNotFoundOpTooLong[proc_index];
                     } else {
                         op_too_long_threshold = m_NAResolveFoundOpTooLong[proc_index];
@@ -1490,7 +1490,7 @@ bool COperationTiming::Register(const IPSGS_Processor *  processor,
             if (processor) {
                 if (group_name == "WGS" || group_name == "SNP") {
                     m_VDBOpenTiming[proc_index][index]->Add(mks);
-                    if (status == eOpStatusNotFound) {
+                    if (op_status == eOpStatusNotFound) {
                         op_too_long_threshold = m_VDBOpenFailureOpTooLong[proc_index];
                     } else {
                         op_too_long_threshold = m_VDBOpenSuccessOpTooLong[proc_index];
@@ -1539,13 +1539,13 @@ bool COperationTiming::Register(const IPSGS_Processor *  processor,
 
                 if (group_name == "CASSANDRA") {
                     GetDiagContext().Extra().Print("op_too_long", mks)
-                                            .Print(m_TooLongIDs[operation], mks)
+                                            .Print(x_GetOpTooLongIdentifier(operation, op_status, group_name), mks)
                                             .Print("processor", group_name)
                                             .Print("datacenter", datacenter)
                                             .Print("active_stmt", app->GetCassandraActiveStatements());
                 } else {
                     GetDiagContext().Extra().Print("op_too_long", mks)
-                                            .Print(m_TooLongIDs[operation], mks)
+                                            .Print(x_GetOpTooLongIdentifier(operation, op_status, group_name), mks)
                                             .Print("processor", group_name);
                 }
                 return true;
@@ -2536,5 +2536,69 @@ COperationTiming::x_GetExecTooLongThreshold(const string &  proc_group_name,
     }
 
     return 0;
+}
+
+
+string
+COperationTiming::x_GetOpTooLongIdentifier(EPSGOperation  op,
+                                           EPSGOperationStatus  op_status,
+                                           const string &  proc_group_name)
+{
+    // Depending on an operation and its status a different suffix may be
+    // needed
+    string      suffix;
+
+    switch (op) {
+        case eLookupLmdbSi2csi:
+        case eLookupLmdbBioseqInfo:
+        case eLookupLmdbBlobProp:
+        case eLookupCassSi2csi:
+        case eLookupCassBioseqInfo:
+        case eLookupCassBlobProp:
+        case eMyNCBIRetrieve:
+        case eResolutionLmdb:
+        case eResolutionCass:
+        case eSplitHistoryRetrieve:
+        case ePublicCommentRetrieve:
+        case eAccVerHistRetrieve:
+        case eIPGResolveRetrieve:
+        case eSNP_PTISLookup:
+        case eWGS_VDBLookup:
+        case eBlobRetrieve:
+        case eNARetrieve:
+        case eTseChunkRetrieve:
+        case eNAResolve:
+        case eCDDNAResolveAndRetrieve:
+            if (op_status == eOpStatusFound) {
+                suffix = "_found";
+            } else {
+                suffix = "_not_found";
+            }
+            break;
+        case eMyNCBIRetrieveError:
+        case eBacklog:
+        case eResolutionFoundInCassandra:
+        case eResolutionError:
+        case eResolutionNotFound:
+        case eResolutionFound:
+            // No suffix needed; it is a unique operation
+            break;
+        case eVDBOpen:
+            if (op_status == eOpStatusFound) {
+                suffix = "_ok";
+            } else {
+                suffix = "_failure";
+            }
+            break;
+        default:
+            // Even if an id is forgotten to be added the worst will be logging
+            // without a good prefix
+            break;
+    }
+
+    if (proc_group_name.empty()) {
+        return m_TooLongIDs[op] + suffix;
+    }
+    return proc_group_name + "_" + m_TooLongIDs[op] + suffix;
 }
 
