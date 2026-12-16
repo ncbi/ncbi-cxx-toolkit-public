@@ -408,8 +408,9 @@ static bool IsWGSAccession(const CTextseq_id& id)
             return IsWGSAccession(acc, id, fAllow_contig|fAllow_scaffold);
         }
     case CSeq_id::eAcc_other:
-        // Some EMBL WGS accession aren't identified as WGS, so we'll try lookup anyway
+        // Some EMBL and DDBJ WGS accession aren't identified as WGS, so we'll try lookup anyway
         if ( type == CSeq_id::eAcc_embl_prot ||
+             type == CSeq_id::eAcc_ddbj_prot ||
              (type == CSeq_id::eAcc_gb_prot && acc.size() == 10) ) { // TODO: remove
             return IsWGSProtAccession(id);
         }
