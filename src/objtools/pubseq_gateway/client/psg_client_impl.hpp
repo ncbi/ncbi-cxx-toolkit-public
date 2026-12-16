@@ -120,6 +120,7 @@ struct CPSG_Queue::SImpl
 {
     SImpl(const string& service);
 
+    static shared_ptr<CPSG_Reply> CreateReply(shared_ptr<SPSG_Reply> reply, shared_ptr<const CPSG_Request> request);
     bool SendRequest(shared_ptr<CPSG_Request> request, CDeadline deadline);
     shared_ptr<CPSG_Reply> GetNextReply(CDeadline deadline);
     shared_ptr<CPSG_Reply> SendRequestAndGetReply(shared_ptr<CPSG_Request> request, CDeadline deadline);

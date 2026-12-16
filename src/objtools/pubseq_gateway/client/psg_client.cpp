@@ -953,6 +953,15 @@ void CPSG_Request_AccVerHistory::x_GetAbsPathRef(ostream& os) const
 }
 
 
+shared_ptr<CPSG_Reply> CPSG_Queue::SImpl::CreateReply(shared_ptr<SPSG_Reply> reply, shared_ptr<const CPSG_Request> request)
+{
+    shared_ptr<CPSG_Reply> user_reply(new CPSG_Reply);
+    user_reply->m_Impl->reply = std::move(reply);
+    user_reply->m_Impl->user_reply = user_reply;
+    user_reply->m_Request = std::move(request);
+    return user_reply;
+}
+
 shared_ptr<CPSG_Reply> CPSG_Queue::SImpl::SendRequestAndGetReply(shared_ptr<CPSG_Request> r, CDeadline deadline)
 {
     const array<size_t, CPSG_Request::eAccVerHistory + 1> kWeights = {10, 3, 7, 10, 7, 200, 40};
@@ -985,11 +994,7 @@ shared_ptr<CPSG_Reply> CPSG_Queue::SImpl::SendRequestAndGetReply(shared_ptr<CPSG
 
     if (ioc.queues.AddRequest(request, m_Queue->Stopped(), deadline)) {
         if (stats) stats->IncCounter(SPSG_Stats::eRequest, type);
-        shared_ptr<CPSG_Reply> user_reply(new CPSG_Reply);
-        user_reply->m_Impl->reply = std::move(reply);
-        user_reply->m_Impl->user_reply = user_reply;
-        user_reply->m_Request = std::move(user_request);
-        return user_reply;
+        return CreateReply(std::move(reply), std::move(user_request));
     }
 
     return {};
