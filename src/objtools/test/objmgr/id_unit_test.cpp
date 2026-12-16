@@ -2349,6 +2349,31 @@ BOOST_AUTO_TEST_CASE(CheckWGSFeat1)
 }
 
 
+BOOST_AUTO_TEST_CASE(CheckWGSProt1)
+{
+    if ( !s_HaveVDBWGS() ) {
+        LOG_POST("Skipping test for WGS VDB proteins without VDB");
+        return;
+    }
+    LOG_POST("Checking WGS VDB proteins");
+    CRef<CScope> scope = s_InitScope();
+    {{
+        CBioseq_Handle bh = scope->GetBioseqHandle(CSeq_id_Handle::GetHandle("MBA2057862"));
+        BOOST_REQUIRE("MBA2057862" && bh);
+    }}
+    {{
+        // EMBL protein
+        CBioseq_Handle bh = scope->GetBioseqHandle(CSeq_id_Handle::GetHandle("CCV09652.1"));
+        BOOST_REQUIRE("CCV09652.1" && bh);
+    }}
+    if ( 0 ) {{ // TODO: enable when PSG processor will be updated
+        // DDBJ protein
+        CBioseq_Handle bh = scope->GetBioseqHandle(CSeq_id_Handle::GetHandle("GAC2903901.1"));
+        BOOST_REQUIRE("GAC2903901.1" && bh);
+    }}
+}
+
+
 enum EInstType {
     eInst_ext, // inst.ext is set, inst.seq-data is not set
     eInst_data, // inst.ext is not set, inst.seq-data is set
@@ -3177,6 +3202,7 @@ NCBITEST_INIT_TREE()
         NCBITEST_DISABLE(CheckWGSMasterDescr13);
         NCBITEST_DISABLE(CheckWGSMasterDescr14);
         NCBITEST_DISABLE(CheckWGSFeat1);
+        NCBITEST_DISABLE(CheckWGSProt1);
     }
 #if defined(NCBI_THREADS) && !defined(RUN_SLOW_MT_TESTS)
     NCBITEST_DISABLE(MTCrash1);
