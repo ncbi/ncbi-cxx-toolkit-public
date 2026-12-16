@@ -33,10 +33,15 @@
  *
  */
 
+#include <mbedtls/build_info.h>
 #include <winsock2.h>
 #include <synchapi.h>
 
+#if MBEDTLS_VERSION_MAJOR >= 4
 typedef CRITICAL_SECTION mbedtls_platform_mutex_t;
 typedef CONDITION_VARIABLE mbedtls_platform_condition_variable_t;
+#else
+typedef CRITICAL_SECTION mbedtls_threading_mutex_t;
+#endif
 
 #endif /*CONNECT___MBEDTLS__THREADING_ALT__H*/

@@ -94,9 +94,18 @@ struct SNcbiMbedTlsCred {
  * also need condition variables, which integrate smoothly only with
  * critical sections and slim reader/writer locks, which yield no
  * feedback either. */
-static void mbtls_user_mutex_init(CRITICAL_SECTION* lock)
+static
+#if MBEDTLS_VERSION_MAJOR >= 4
+  int
+#else
+  void
+#endif
+  mbtls_user_mutex_init(CRITICAL_SECTION* lock)
 {
     InitializeCriticalSection(lock);
+#if MBEDTLS_VERSION_MAJOR >= 4
+    return 0;
+#endif
 }
 static void mbtls_user_mutex_deinit(CRITICAL_SECTION* lock)
 {
@@ -136,11 +145,7 @@ static int mbtls_user_cond_wait(CONDITION_VARIABLE* cond,
                                 CRITICAL_SECTION* lock)
 {
     BOOL status = SleepConditionVariableCS(cond, lock, INFINITE);
-    if (status) {
-        return 0;
-    } else {
-        return MBEDTLS_ERR_THREADING_USAGE_ERROR;
-    }
+    return status ? 0 : MBEDTLS_ERR_THREADING_USAGE_ERROR;
 }
 #    endif /*MBEDTLS_VERSION_MAJOR >= 4*/
 #  endif /*MBEDTLS_THREADING_ALT && NCBI_THREADS*/
@@ -195,8 +200,12 @@ static void x_MbedTlsLogger(void* unused, int level,
         return;
     if (message[len - 1] == '\n')
         --len;
-    CORE_LOGF_X(1, eLOG_Note,
-                ("MBEDTLS%02d: %.*s", level, (int) len, message));
+    CORE_LOGF_X(1, level < 0 ? eLOG_Trace : eLOG_Note,
+                ("%s%s%02d: %.*s",
+                 level < 0 ? file : "MBEDTLS",
+                 level < 0 ? ":"  : "",
+                 level < 0 ? line : level,
+                 (int) len, message));
 }
 
 
@@ -452,20 +461,20 @@ out:
 static char* x_MbedTlsDesc(const mbedtls_ssl_context* session)
 {
     const char* alpn     = mbedtls_ssl_get_alpn_protocol(session);
-    size_t      alpn_len = alpn ? strlen(alpn) : 0;
+    size_t      alpn_len = alpn  &&  *alpn ? strlen(alpn) : 0;
     const char* sslv     = mbedtls_ssl_get_version(session);
-    size_t      sslv_len = sslv ? strlen(sslv) : 0;
+    size_t      sslv_len = sslv  &&  *sslv ? strlen(sslv) : 0;
     const char* ciph     = mbedtls_ssl_get_ciphersuite(session);
-    size_t      ciph_len = ciph ? strlen(ciph) : 0;
+    size_t      ciph_len = ciph &&  *ciph ? strlen(ciph) : 0;
     size_t           len = alpn_len + sslv_len + ciph_len;
     char*       str;
     if (!len  ||  !(str = (char*) malloc(len + 3/*seps+EOL*/)))
         return 0;
-    len = 0;
     if (alpn_len) {
         memcpy(str, alpn, alpn_len);
         len = alpn_len;
-    }
+    } else
+        len = 0;
     if (sslv_len) {
         if (len)
             str[len++] = '/';
@@ -558,15 +567,15 @@ again:
     assert(x_read < 0  ||  (size_t) x_read <= n_todo);
 
     if (x_read <= 0) {
-        status = x_ErrorToStatus(x_read, ctx, eIO_Read);
 #ifdef MBEDTLS_ERR_SSL_RECEIVED_NEW_SESSION_TICKET
         if (x_read == MBEDTLS_ERR_SSL_RECEIVED_NEW_SESSION_TICKET) {
             char errbuf[256];
             mbedtls_strerror(x_read, errbuf, sizeof(errbuf));
-            CORE_LOGF_X(14, eLOG_Info, ("%s", errbuf));
+            x_MbedTlsLogger(NULL/*unused*/, -1, __FILE__, __LINE__, errbuf);
             goto again;
         }
 #endif
+        status = x_ErrorToStatus(x_read, ctx, eIO_Read);
         if (status == eIO_Success  &&  x_read == MBEDTLS_ERR_SSL_WANT_READ) {
 #if MBEDTLS_VERSION_MAJOR >= 3
             SOCK sock = ((SNcbiSSLctx*)(ctx->MBEDTLS_PRIVATE(p_bio)))->sock;
@@ -575,9 +584,8 @@ again:
 #endif
             const STimeout* timeout = SOCK_GetTimeout(sock, eIO_Read);
             status = SOCK_Wait(sock, eIO_Read, timeout);
-            if (status == eIO_Success) {
+            if (status == eIO_Success)
                 goto again;
-            }
         }
         *error = x_read;
         x_read = 0;
@@ -872,7 +880,7 @@ static EIO_Status s_MbedTlsInit(FSSLPull pull, FSSLPush push)
     if (val  &&  *val) {
         ELOG_Level level;
         s_MbedTlsLogLevel = atoi(val);
-        if (s_MbedTlsLogLevel) {
+        if (s_MbedTlsLogLevel > 0) {
             mbedtls_debug_set_threshold(s_MbedTlsLogLevel);
             mbedtls_ssl_conf_dbg(&s_MbedTlsConf, x_MbedTlsLogger, 0);
             level = eLOG_Note;
@@ -880,6 +888,8 @@ static EIO_Status s_MbedTlsInit(FSSLPull pull, FSSLPush push)
             level = eLOG_Trace;
         CORE_LOGF_X(6, level, ("%s V%s (LogLevel=%d)",
                                kMbedTls, version, s_MbedTlsLogLevel));
+        if (s_MbedTlsLogLevel < 0)
+            s_MbedTlsLogLevel = 0;
     }
 
     CORE_DEBUG_ARG(if (s_MbedTlsLogLevel))
@@ -910,7 +920,7 @@ static EIO_Status s_MbedTlsInit(FSSLPull pull, FSSLPush push)
     if ((psa_status = psa_crypto_init()) != PSA_SUCCESS) {
         extern int psa_generic_status_to_mbedtls(psa_status_t status);
         int err = psa_generic_status_to_mbedtls(psa_status);
-        char errbuf[80];
+        char errbuf[256];
         mbedtls_strerror(err, errbuf, sizeof(errbuf));
         CORE_LOG_ERRNO_EXX(13, eLOG_Error, psa_status, errbuf,
                            "Platform Security Architecture (PSA) failed to initialize");
@@ -1059,7 +1069,7 @@ NCBI_CRED NcbiCreateMbedTlsCertCredentials(const void* cert,
                          + ALIGN(sizeof(*xcred->cert))
                          +       sizeof(*xcred->pkey));
     CORE_DEBUG_ARG(char tmp[1024];)
-    char   errbuf[80];
+    char   errbuf[256];
     int    err;
 
     if (!(ncbi_cred = (NCBI_CRED) calloc(1, size))) {
@@ -1086,7 +1096,7 @@ NCBI_CRED NcbiCreateMbedTlsCertCredentials(const void* cert,
                                  (const unsigned char*) cert, certsz ? certsz
                                  : strlen((const char*) cert) + 1);
     if (err) {
-        mbedtls_strerror(err, errbuf, sizeof(errbuf) - 1);
+        mbedtls_strerror(err, errbuf, sizeof(errbuf));
         CORE_LOG_ERRNO_EXX(11, eLOG_Error, err, errbuf,
                            "mbedTLS cannot parse X.509 certificate");
         goto out;
@@ -1105,13 +1115,13 @@ NCBI_CRED NcbiCreateMbedTlsCertCredentials(const void* cert,
 #endif
                                );
     if (err) {
-        mbedtls_strerror(err, errbuf, sizeof(errbuf) - 1);
+        mbedtls_strerror(err, errbuf, sizeof(errbuf));
         CORE_LOG_ERRNO_EXX(12, eLOG_Error, err, errbuf,
                            "mbedTLS cannot parse private key");
         goto out;
     }
 #if MBEDTLS_VERSION_MAJOR >= 4
-    CORE_TRACEF(("Private key loaded"));
+    CORE_TRACE("Private key loaded");
 #else
     CORE_TRACEF(("Private key loaded: %s",
                  mbedtls_pk_get_name(xcred->pkey)));

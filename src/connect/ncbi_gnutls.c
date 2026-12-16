@@ -809,7 +809,7 @@ static EIO_Status s_GnuTlsInit(FSSLPull pull, FSSLPush push)
     if (val  &&  *val) {
         ELOG_Level level;
         s_GnuTlsLogLevel = atoi(val);
-        if (s_GnuTlsLogLevel) {
+        if (s_GnuTlsLogLevel > 0) {
             gnutls_global_set_log_function(x_GnuTlsLogger);
             if (val == buf)
                 gnutls_global_set_log_level(s_GnuTlsLogLevel);
@@ -818,6 +818,8 @@ static EIO_Status s_GnuTlsInit(FSSLPull pull, FSSLPush push)
             level = eLOG_Trace;
         CORE_LOGF_X(27, level, ("GNUTLS V%s (LogLevel=%d)",
                                 version, s_GnuTlsLogLevel));
+        if (s_GnuTlsLogLevel < 0)
+            s_GnuTlsLogLevel = 0;
     }
 
     CORE_DEBUG_ARG(if (s_GnuTlsLogLevel))
