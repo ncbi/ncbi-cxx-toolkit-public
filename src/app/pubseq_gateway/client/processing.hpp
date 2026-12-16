@@ -144,6 +144,9 @@ private:
     CJsonResponse() : m_JsonObj(SetObject()) {}
     CJsonResponse(const string& id);
 
+    template <class TItem, class... TArgs>
+    void Format(EPSG_Status status, TItem item, TArgs&&... args);
+
     template <class TItem>
     void AddRequestID(TItem, EDoNotAddRequestID) {}
 

@@ -167,7 +167,13 @@ SJsonOut::~SJsonOut()
 
 template <class TItem, class... TArgs>
 CJsonResponse::CJsonResponse(EPSG_Status status, TItem item, TArgs&&... args) :
-    m_JsonObj(SetObject())
+    CJsonResponse()
+{
+    Format(status, item, args...);
+}
+
+template <class TItem, class... TArgs>
+void CJsonResponse::Format(EPSG_Status status, TItem item, TArgs&&... args)
 {
     try {
         AddRequestID(item, std::forward<TArgs>(args)...);
