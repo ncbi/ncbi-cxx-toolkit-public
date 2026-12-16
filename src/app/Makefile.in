@@ -17,7 +17,7 @@ SUB_PROJ = asn2asn asn2fasta asn2flat flat2asn asnval asn_cleanup \
            pub_report gff_deconcat sub_fuse \
            feat_import split_cache wig2table idfetch pubseq_gateway
 
-EXPENDABLE_SUB_PROJ = netcache dblb tls
+EXPENDABLE_SUB_PROJ = netcache rmblastn dblb tls
 
 REQUIRES = app
 

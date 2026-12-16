@@ -65,6 +65,7 @@ NCBI_add_subdirectory(
   magicblast
   netcache
   pub_report
+  rmblastn
   split_cache
   sub_fuse
   tls
