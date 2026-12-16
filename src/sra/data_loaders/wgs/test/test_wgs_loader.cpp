@@ -2293,6 +2293,25 @@ BOOST_AUTO_TEST_CASE(FetchProt23c)
 }
 
 
+BOOST_AUTO_TEST_CASE(FetchProt24)
+{
+    // WGS VDB with proteins with new WGS repository - DDBJ accession
+    if ( !CDirEntry(s_NewWGSPath).Exists() ) {
+        return;
+    }
+    CRef<CObjectManager> om = sx_InitOM(eWithMasterDescr);
+
+    CRef<CScope> scope(new CScope(*om));
+    scope->AddDefaults();
+
+    string acc = "GAC2903901.1";
+    CSeq_id_Handle idh = CSeq_id_Handle::GetHandle(acc);
+    CBioseq_Handle bsh = scope->GetBioseqHandle(idh);
+    sx_ReportState(bsh, idh);
+    BOOST_REQUIRE(bsh);
+}
+
+
 static CScope::TIds s_LoadScaffoldIdsOnce(const string& name)
 {
     CScope::TIds ids;

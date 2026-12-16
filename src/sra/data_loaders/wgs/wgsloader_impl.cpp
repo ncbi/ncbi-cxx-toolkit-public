@@ -789,8 +789,9 @@ CWGSDataLoader_Impl::GetFileInfoByAcc(const CTextseq_id& text_id)
         break;
     case CSeq_id::eAcc_other:
         if ( type == CSeq_id::eAcc_embl_prot ||
+             type == CSeq_id::eAcc_ddbj_prot ||
              (type == CSeq_id::eAcc_gb_prot && acc.size() == 10) ) { // TODO: remove
-            // Some EMBL WGS accession aren't identified as WGS, so we'll try lookup anyway
+            // Some EMBL and DDBJ WGS accession aren't identified as WGS, so we'll try lookup anyway
             break;
         }
         return ret;
