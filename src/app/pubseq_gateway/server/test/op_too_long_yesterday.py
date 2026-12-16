@@ -171,7 +171,7 @@ for req_path, req_name in REQ_PATHS:
         summary[title] = 0
 
 col1_title, col2_title = "Req path (req name)", "# reqs"
-w1, w2 = 58, 10
+w1, w2 = 58, 13
 
 print("Total requests of type")
 print("----------------------")
@@ -270,9 +270,11 @@ for op in sorted(summary.keys()):
 
 
 
-OP_TOO_LOG_GROUPS = "-group 'median(op_too_long, .50)' " \
-                    "-group 'median(op_too_long, .90)' -group 'median(op_too_long, .95)' " \
-                    "-group 'median(op_too_long, .99)'"
+OP_TOO_LONG_GROUPS = "-group 'median(op_too_long, .50)' " \
+                     "-group 'median(op_too_long, .90)' -group 'median(op_too_long, .95)' " \
+                     "-group 'median(op_too_long, .99)' -group 'median(op_too_long, .999)' " \
+                     "-group 'median(op_too_long, .9999)'"
+OP_TOO_LONG_QUERIES = {}
 
 summary = {}
 for op, processors in TOO_LONG:
@@ -284,11 +286,11 @@ for op, processors in TOO_LONG:
 
     cmd_lines = []
     if processors is None:
-        cmd_lines.append([f"{cmd_line_begin} -q '{query}' -group 'avg({op})' {OP_TOO_LOG_GROUPS}", None])
+        cmd_lines.append([f"{cmd_line_begin} -q '{query}' -group 'avg({op})' {OP_TOO_LONG_GROUPS}", None])
     else:
         for processor_name in processors:
             proc_query = f"{query} AND processor={processor_name}"
-            cmd_lines.append([f"{cmd_line_begin} -q '{proc_query}' -group 'avg({op})' {OP_TOO_LOG_GROUPS}", processor_name])
+            cmd_lines.append([f"{cmd_line_begin} -q '{proc_query}' -group 'avg({op})' {OP_TOO_LONG_GROUPS}", processor_name])
 
     for cmd_line, processor_name in cmd_lines:
         if VERBOSE:
@@ -321,6 +323,8 @@ for op, processors in TOO_LONG:
         p90 = None
         p95 = None
         p99 = None
+        p999 = None
+        p9999 = None
         for line in output.splitlines():
             line = line.strip()
             if line.startswith('#'):
@@ -330,8 +334,8 @@ for op, processors in TOO_LONG:
 
             # Here: line with 2 values in it, both integer
             values = line.split()
-            if len(values) != 6:
-                print(f"Error parsing output for {cmd_line}\nSix values are expected.")
+            if len(values) != 8:
+                print(f"Error parsing output for {cmd_line}\n8 values are expected.")
             else:
                 reqs = TwoMostSignificant(int(values[0]))
                 avg_ms = TwoMostSignificant(round(float(values[1]) / 1000))
@@ -339,27 +343,43 @@ for op, processors in TOO_LONG:
                 p90 = TwoMostSignificant(round(float(values[3]) / 1000))
                 p95 = TwoMostSignificant(round(float(values[4]) / 1000))
                 p99 = TwoMostSignificant(round(float(values[5]) / 1000))
+                p999 = TwoMostSignificant(round(float(values[6]) / 1000))
+                p9999 = TwoMostSignificant(round(float(values[7]) / 1000))
 
         title = op
         if processor_name is not None:
             title += f" ({processor_name})"
         if reqs is not None:
-            summary[title] = (reqs, avg_ms, p50, p90, p95, p99)
+            summary[title] = (reqs, avg_ms, p50, p90, p95, p99, p999, p9999)
         else:
-            summary[title] = (0, 0, 0, 0, 0, 0)
+            summary[title] = (0, 0, 0, 0, 0, 0, 0, 0)
+        q = cmd_line.split('-q', 1)[1]
+        q = q.split('-group', 1)[0]
+        OP_TOO_LONG_QUERIES[title] = q
 
 
-col1_title, col2_title, col3_title, col4_title, col5_title, col6_title, col7_title, col8_title = "Op", "# reqs", "threshold, ms", "op avg, ms", "p50, ms", "p90, ms", "p95, ms", "p99, ms"
-w1, w2, w3, w4, w5, w6, w7, w8 = 48, 10, 14, 14, 12, 12, 12, 12
+col1_title, col2_title, col3_title, col4_title, col5_title, col6_title, col7_title, col8_title, col9_title, col10_title = "Op", "# reqs", "threshold, ms", "op avg, ms", "p50, ms", "p90, ms", "p95, ms", "p99, ms", "p999, ms", "p9999, ms"
+w1, w2, w3, w4, w5, w6, w7, w8, w9, w10 = 48, 10, 14, 14, 12, 12, 12, 12, 12, 12
 
 print()
 print()
 print("Operation too long")
 print("------------------")
-print(f"{col1_title:<{w1}} | {col2_title:<{w2}} | {col3_title:>{w3}} | {col4_title:>{w4}} | {col5_title:>{w5}} | {col6_title:>{w6}} | {col7_title:>{w7}} | {col8_title:>{w8}}")
-print("-" * (w1 + w2 + w3 + w4 + w5 + w6 + w7 + + w8 + 21))
+print(f"{col1_title:<{w1}} | {col2_title:<{w2}} | {col3_title:>{w3}} | {col4_title:>{w4}} | {col5_title:>{w5}} | {col6_title:>{w6}} | {col7_title:>{w7}} | {col8_title:>{w8}} | {col9_title:>{w9}} | {col10_title:>{w10}}")
+print("-" * (w1 + w2 + w3 + w4 + w5 + w6 + w7 + + w8 + w9 + w10 + 3*9))
 
 for op in sorted(summary.keys()):
-    val1, val2, val3, val4, val5, val6 = summary[op]
-    print(f"{op:<{w1}} | {val1:>{w2},} | {THRESHOLDS[op]:>{w3},} | {val2:>{w4},} | {val3:>{w5},} | {val4:>{w6},} | {val5:>{w7},} | {val6:>{w8},}")
+    val1, val2, val3, val4, val5, val6, val7, val8 = summary[op]
+    print(f"{op:<{w1}} | {val1:>{w2},} | {THRESHOLDS[op]:>{w3},} | {val2:>{w4},} | {val3:>{w5},} | {val4:>{w6},} | {val5:>{w7},} | {val6:>{w8},} | {val7:>{w9},} | {val8:>{w10},}")
+
+print()
+print()
+print("Operation too long command lines")
+print("--------------------------------")
+print(f"{col1_title:<{w1}} | Query")
+print("-" *(w1 + 13 + 3*1))
+
+for op in sorted(OP_TOO_LONG_QUERIES.keys()):
+    print(f"{op:<{w1}} | {OP_TOO_LONG_QUERIES[op]:<}")
+
 
