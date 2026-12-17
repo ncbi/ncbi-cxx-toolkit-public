@@ -79,9 +79,6 @@ static bool InitConfig(const CArgs& args, Parser& config)
     else if (args["m"].AsInteger() == 2) {
         config.mode = Parser::EMode::HTGSCON;
     }
-    else if (args["m"].AsInteger() == 3) {
-        config.mode = Parser::EMode::Relaxed;
-    }
     else {
         config.mode = Parser::EMode::Release;
     }
@@ -267,7 +264,7 @@ void CFlat2AsnApp::Init()
                               ncbi::CArgDescriptions::eBoolean, "F");
 
     // constraint: 0, 1
-    arg_descrs->AddDefaultKey("m", "ParsingMode", "Parsing mode. Values: 0 - RELEASE, 1 - HTGS, 2 - HTGSCON, 3 - Relaxed (only applies to NCBI source)", ncbi::CArgDescriptions::eInteger, "0");
+    arg_descrs->AddDefaultKey("m", "ParsingMode", "Parsing mode. Values: 0 - RELEASE, 1 - HTGS, 2 - HTGSCON", ncbi::CArgDescriptions::eInteger, "0");
     arg_descrs->AddAlias("mode", "m");
 
     arg_descrs->AddDefaultKey("Y", "AllowsInconsistentPair", "Allows inconsistent pairs of /gene+/locus_tag quals, when same genes go along with different locus_tags", ncbi::CArgDescriptions::eBoolean, "F");

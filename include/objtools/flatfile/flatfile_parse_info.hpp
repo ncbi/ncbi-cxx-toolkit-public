@@ -73,7 +73,6 @@ struct Parser {
         Release,
         HTGS,
         HTGSCON,
-        Relaxed
     };
 
     enum class ESource {

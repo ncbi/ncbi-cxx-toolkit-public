@@ -89,7 +89,7 @@ static bool gb_err_field(const char* str)
 }
 
 /**********************************************************/
-static void ParseGenBankVersion(IndexblkPtr entry, string_view line, Parser::ESource source, Parser::EMode mode, bool ign_toks)
+static void ParseGenBankVersion(IndexblkPtr entry, string_view line, Parser::ESource source, bool ign_toks)
 {
     if (line.empty())
         return;
@@ -102,10 +102,8 @@ static void ParseGenBankVersion(IndexblkPtr entry, string_view line, Parser::ESo
 
     size_t dot = acc_ver.rfind('.');
     if (dot == string_view::npos) {
-        if (mode != Parser::EMode::Relaxed) {
-            FtaErrPost(SEV_FATAL, ERR_VERSION_MissingVerNum, "Missing VERSION number in VERSION line: \"{}\".", line);
-            entry->drop = true;
-        }
+        FtaErrPost(SEV_FATAL, ERR_VERSION_MissingVerNum, "Missing VERSION number in VERSION line: \"{}\".", line);
+        entry->drop = true;
         return;
     }
 
@@ -113,20 +111,16 @@ static void ParseGenBankVersion(IndexblkPtr entry, string_view line, Parser::ESo
     string_view ver(acc_ver.substr(dot + 1));
 
     for (char c : ver) {
-        if (IS_DIGIT(c))
-            continue;
-        if (mode != Parser::EMode::Relaxed) {
+        if (! IS_DIGIT(c)) {
             FtaErrPost(SEV_FATAL, ERR_VERSION_NonDigitVerNum, "Incorrect VERSION number in VERSION line: \"{}\".", line);
             entry->drop = true;
+            return;
         }
-        return;
     }
 
     if (string_view(entry->acnum) != acc) {
-        if (mode != Parser::EMode::Relaxed) {
-            FtaErrPost(SEV_FATAL, ERR_VERSION_AccessionsDontMatch, "Accessions in VERSION and ACCESSION lines don't match: \"{}\" vs \"{}\".", acc, entry->acnum);
-            entry->drop = true;
-        }
+        FtaErrPost(SEV_FATAL, ERR_VERSION_AccessionsDontMatch, "Accessions in VERSION and ACCESSION lines don't match: \"{}\" vs \"{}\".", acc, entry->acnum);
+        entry->drop = true;
         return;
     }
 
@@ -405,10 +399,9 @@ bool GenBankIndex(ParserPtr pp, void (*fun)(IndexblkPtr entry, char* offset, Int
                     if (after_FEAT) {
                         FtaErrPost(SEV_ERROR, ERR_FORMAT_LineTypeOrder, "More than two lines 'FEATURES'");
                         entry->drop = true;
-                    } else if (pp->mode != Parser::EMode::Relaxed &&
-                               (after_LOCUS == false ||
+                    } else if (after_LOCUS == false ||
                                 after_DEFNTN == false ||
-                                after_SOURCE == false)) {
+                                after_SOURCE == false) {
                         FtaErrPost(SEV_ERROR, ERR_FORMAT_LineTypeOrder, "FEATURES field out of order");
                         entry->drop = true;
                     } else
@@ -420,11 +413,10 @@ bool GenBankIndex(ParserPtr pp, void (*fun)(IndexblkPtr entry, char* offset, Int
                         FtaErrPost(SEV_ERROR, ERR_FORMAT_LineTypeOrder, "More than two lines 'ORIGIN'");
                         entry->drop = true;
                     } else if (
-                        pp->mode != Parser::EMode::Relaxed &&
-                        (after_LOCUS == false ||
+                        after_LOCUS == false ||
                          after_DEFNTN == false ||
                          after_SOURCE == false ||
-                         after_FEAT == false)) {
+                         after_FEAT == false) {
                         FtaErrPost(SEV_ERROR, ERR_FORMAT_LineTypeOrder, "ORIGIN field out of order");
                         entry->drop = true;
                     } else {
@@ -437,9 +429,7 @@ bool GenBankIndex(ParserPtr pp, void (*fun)(IndexblkPtr entry, char* offset, Int
                     {
                         acwflag = true;
                         if (! GetAccession(pp, finfo.str, entry, 2)) {
-                            if (pp->mode != Parser::EMode::Relaxed) {
-                                pp->num_drop++;
-                            }
+                            pp->num_drop++;
                         }
                     }
                     break;
@@ -506,12 +496,6 @@ bool GenBankIndex(ParserPtr pp, void (*fun)(IndexblkPtr entry, char* offset, Int
                     kwds_len = 0;
                 }
 
-                if (pp->mode == Parser::EMode::Relaxed &&
-                    NStr::IsBlank(finfo.str)) {
-                    currentKeyword = ParFlat_UNKW;
-                    continue;
-                }
-
                 currentKeyword = SrchKeyword(finfo.str, genbankKeywords);
 
                 if (finfo.str[0] != ' ' && finfo.str[0] != '\t' &&
@@ -524,37 +508,35 @@ bool GenBankIndex(ParserPtr pp, void (*fun)(IndexblkPtr entry, char* offset, Int
 
             if (! entry->drop) {
 
-                if (pp->mode != Parser::EMode::Relaxed) {
-                    if (line_locus &&
-                        CkLocusLinePos(line_locus, pp->source, &entry->lc, entry->is_mga) == false)
-                        entry->drop = true;
+                if (line_locus &&
+                    CkLocusLinePos(line_locus, pp->source, &entry->lc, entry->is_mga) == false)
+                    entry->drop = true;
 
-                    if (entry->is_mga && after_MGA == false)
-                        entry->drop = gb_err_field("MGA");
+                if (entry->is_mga && after_MGA == false)
+                    entry->drop = gb_err_field("MGA");
 
-                    if (after_LOCUS == false)
-                        entry->drop = gb_err_field("LOCUS");
+                if (after_LOCUS == false)
+                    entry->drop = gb_err_field("LOCUS");
 
-                    if (after_VERSION == false && pp->accver)
-                        entry->drop = gb_err_field("VERSION");
+                if (after_VERSION == false && pp->accver)
+                    entry->drop = gb_err_field("VERSION");
 
-                    if (after_DEFNTN == false)
-                        entry->drop = gb_err_field("DEFINITION");
+                if (after_DEFNTN == false)
+                    entry->drop = gb_err_field("DEFINITION");
 
-                    if (after_SOURCE == false)
-                        entry->drop = gb_err_field("SOURCE");
+                if (after_SOURCE == false)
+                    entry->drop = gb_err_field("SOURCE");
 
-                    if (after_REFER == false &&
-                        entry->is_wgs == false &&
-                        (pp->source != Parser::ESource::Refseq ||
-                         ! fta_StartsWith(entry->acnum, "NW_"sv))) {
-                        entry->drop = gb_err_field("REFERENCE");
-                    }
+                if (after_REFER == false &&
+                    entry->is_wgs == false &&
+                    (pp->source != Parser::ESource::Refseq ||
+                        ! fta_StartsWith(entry->acnum, "NW_"sv))) {
+                    entry->drop = gb_err_field("REFERENCE");
+                }
 
-                    if (after_FEAT == false) {
-                        entry->drop = gb_err_field("FEATURES");
-                    }
-                } // !Parser::EMode::Relaxed
+                if (after_FEAT == false) {
+                    entry->drop = gb_err_field("FEATURES");
+                }
             }
             if (pp->accver) {
                 if (pp->mode == Parser::EMode::HTGSCON)
@@ -565,7 +547,6 @@ bool GenBankIndex(ParserPtr pp, void (*fun)(IndexblkPtr entry, char* offset, Int
                         line_ver,
                         // line_nid,
                         pp->source,
-                        pp->mode,
                         pp->ign_toks);
             }
             if (line_locus) {
@@ -582,8 +563,7 @@ bool GenBankIndex(ParserPtr pp, void (*fun)(IndexblkPtr entry, char* offset, Int
             }
             entry->len = pp->ffbuf.get_offs() - entry->offset;
 
-            if (acwflag == false &&
-                pp->mode != Parser::EMode::Relaxed) {
+            if (acwflag == false) {
                 FtaErrPost(SEV_ERROR, ERR_ACCESSION_NoAccessNum, "No accession # for this entry, about line {}", (long int)entry->linenum);
             }
 

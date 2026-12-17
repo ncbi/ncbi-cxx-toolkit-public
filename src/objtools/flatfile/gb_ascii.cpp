@@ -544,7 +544,7 @@ static CRef<CGB_block> GetGBBlock(ParserPtr pp, const DataBlk& entry, CMolInfo& 
             } else if (gbb->GetDiv() == "CON") {
                 gbb->ResetDiv();
             }
-        } else if (pp->mode != Parser::EMode::Relaxed) {
+        } else {
             MemCpy(msg, bptr, 3);
             msg[3] = '\0';
             FtaErrPost(SEV_REJECT, ERR_DIVISION_UnknownDivCode, "Unknown division code \"{}\" found in GenBank flatfile. Record rejected.", msg);
@@ -1275,8 +1275,7 @@ CRef<CSeq_entry> CGenbank2Asn::xGetEntry()
     }
 
     if (no_date(mParser.format, bioseq->GetDescr().Get()) && mParser.debug == false &&
-        mParser.no_date == false &&
-        mParser.mode != Parser::EMode::Relaxed) {
+        mParser.no_date == false) {
         ibp->drop = true;
         FtaErrPost(SEV_ERROR, ERR_DATE_IllegalDate, "Illegal create date. Entry dropped.");
         FtaErrPost(SEV_ERROR, ERR_ENTRY_Skipped, "Entry skipped: \"{}|{}\".", ibp->locusname, ibp->acnum);
@@ -1318,8 +1317,7 @@ CRef<CSeq_entry> CGenbank2Asn::xGetEntry()
 
     /* add PatentSeqId if patent is found in reference
      */
-    if (mParser.mode != Parser::EMode::Relaxed &&
-        mParser.debug == false &&
+    if (mParser.debug == false &&
         ibp->wgs_and_gi != 3 &&
         no_reference(*bioseq)) {
         if (mParser.source == Parser::ESource::Refseq &&
@@ -1369,12 +1367,6 @@ CRef<CSeq_entry> CGenbank2Asn::xGetEntry()
         }
     }
 
-    if (mParser.mode == Parser::EMode::Relaxed) {
-        for (auto pSeqEntry : seq_entries) {
-            auto pScope = Ref(new CScope(*CObjectManager::GetInstance()));
-            g_InstantiateMissingProteins(pScope->AddTopLevelSeqEntry(*pSeqEntry));
-        }
-    }
     if (mParser.convert) {
         if (mParser.cleanup <= 1) {
             FinalCleanup(seq_entries);

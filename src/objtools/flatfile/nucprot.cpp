@@ -300,21 +300,6 @@ static void GetProtRefSeqId(CBioseq::TId& ids, InfoBioseqPtr ibp, int* num, Pars
     CSeq_id::E_Choice cho;
     CSeq_id::E_Choice ncho;
 
-    if (pp->mode == Parser::EMode::Relaxed) {
-        protacc = CpTheQualValue(cds.SetQual(), "protein_id");
-        if (protacc.empty()) {
-            int    protein_id_counter = 0;
-            string idLabel;
-            auto   pProteinId =
-                edit::GetNewProtId(scope.GetBioseqHandle(cds.GetLocation()), protein_id_counter, idLabel, false);
-            cds.SetProduct().SetWhole().Assign(*pProteinId);
-            ids.push_back(pProteinId);
-            return;
-        }
-        CSeq_id::ParseIDs(ids, protacc);
-        return;
-    }
-
     if (pp->source == Parser::ESource::USPTO) {
         protacc = CpTheQualValue(cds.SetQual(), "protein_id");
         CRef<CSeq_id>        pat_seq_id(new CSeq_id);
@@ -2150,15 +2135,13 @@ static ECdRegionCheck CkCdRegion(ParserPtr pp, CScope& scope, CSeq_feat& cds, co
         return (ECdRegionCheck::eReject_record);
     }
 
-    if (pp->mode != Parser::EMode::Relaxed &&
-        pp->accver && is_transl == false && !cds.GetNamedQual("protein_id").empty()) {
+    if (pp->accver && is_transl == false && !cds.GetNamedQual("protein_id").empty()) {
         string loc = location_to_string(cds.GetLocation());
         FtaErrPost(SEV_ERROR, ERR_CDREGION_UnexpectedProteinId, "CDS without /translation should not have a /protein_id qualifier. CDS = \"{}\".", loc);
         return (ECdRegionCheck::eReject_record);
     }
 
-    if (pp->mode != Parser::EMode::Relaxed &&
-        is_transl == false && is_pseudo == false && is_stop == false) {
+    if (is_transl == false && is_pseudo == false && is_stop == false) {
         string loc = location_to_string(cds.GetLocation());
         if (pp->source != Parser::ESource::USPTO) {
             if (pp->accver == false) {

@@ -800,26 +800,23 @@ IndexblkPtr InitialEntry(ParserPtr pp, FinfoBlk& finfo)
     bool badlocus = false;
     if (tokens.num > 2) {
         p = finfo.str;
-        if (pp->mode == Parser::EMode::Relaxed) {
-            sSetLocusLineOffsets(p, entry->lc);
+
+        if (StringLen(p) > 78 && p[28] == ' ' && p[63] == ' ' && p[67] == ' ') {
+            entry->lc.bases    = ParFlat_COL_BASES_NEW;
+            entry->lc.bp       = ParFlat_COL_BP_NEW;
+            entry->lc.strand   = ParFlat_COL_STRAND_NEW;
+            entry->lc.molecule = ParFlat_COL_MOLECULE_NEW;
+            entry->lc.topology = ParFlat_COL_TOPOLOGY_NEW;
+            entry->lc.div      = ParFlat_COL_DIV_NEW;
+            entry->lc.date     = ParFlat_COL_DATE_NEW;
         } else {
-            if (StringLen(p) > 78 && p[28] == ' ' && p[63] == ' ' && p[67] == ' ') {
-                entry->lc.bases    = ParFlat_COL_BASES_NEW;
-                entry->lc.bp       = ParFlat_COL_BP_NEW;
-                entry->lc.strand   = ParFlat_COL_STRAND_NEW;
-                entry->lc.molecule = ParFlat_COL_MOLECULE_NEW;
-                entry->lc.topology = ParFlat_COL_TOPOLOGY_NEW;
-                entry->lc.div      = ParFlat_COL_DIV_NEW;
-                entry->lc.date     = ParFlat_COL_DATE_NEW;
-            } else {
-                entry->lc.bases    = ParFlat_COL_BASES;
-                entry->lc.bp       = ParFlat_COL_BP;
-                entry->lc.strand   = ParFlat_COL_STRAND;
-                entry->lc.molecule = ParFlat_COL_MOLECULE;
-                entry->lc.topology = ParFlat_COL_TOPOLOGY;
-                entry->lc.div      = ParFlat_COL_DIV;
-                entry->lc.date     = ParFlat_COL_DATE;
-            }
+            entry->lc.bases    = ParFlat_COL_BASES;
+            entry->lc.bp       = ParFlat_COL_BP;
+            entry->lc.strand   = ParFlat_COL_STRAND;
+            entry->lc.molecule = ParFlat_COL_MOLECULE;
+            entry->lc.topology = ParFlat_COL_TOPOLOGY;
+            entry->lc.div      = ParFlat_COL_DIV;
+            entry->lc.date     = ParFlat_COL_DATE;
         }
 
         auto ptr = tokens.list.begin();
@@ -852,7 +849,7 @@ IndexblkPtr InitialEntry(ParserPtr pp, FinfoBlk& finfo)
             FtaInstallPrefix(PREFIX_ACCESSION, entry->locusname);
         }
 
-        if (pp->mode != Parser::EMode::Relaxed && ! badlocus) {
+        if (! badlocus) {
             if (pp->format == Parser::EFormat::SPROT) {
                 auto it = next(ptr);
                 if (it == tokens.list.end() || it->empty() ||
@@ -864,7 +861,7 @@ IndexblkPtr InitialEntry(ParserPtr pp, FinfoBlk& finfo)
             } else
                 badlocus = CheckLocus(entry->locusname, pp->source);
         }
-    } else if (pp->mode != Parser::EMode::Relaxed) {
+    } else {
         badlocus = true;
         FtaErrPost(SEV_ERROR, ERR_LOCUS_NoLocusName, "No locus name for this entry");
     }
@@ -1294,7 +1291,7 @@ static bool CheckAccession(
     Int4 priformat;
     Int4 count;
 
-    if (! priacc || mode == Parser::EMode::Relaxed)
+    if (! priacc)
         return true;
 
     auto tbp = tokens.list.begin();
@@ -1615,18 +1612,14 @@ bool GetAccession(const Parser* pp, string_view line, IndexblkPtr entry, unsigne
 
     entry->is_tpa = false;
     if (tokens.num < 2) {
-        if (pp->mode != Parser::EMode::Relaxed) {
-            FtaErrPost(SEV_ERROR, ERR_ACCESSION_NoAccessNum, "No accession # for this entry, about line {}", (long int)entry->linenum);
-            entry->drop = true;
-        }
+        FtaErrPost(SEV_ERROR, ERR_ACCESSION_NoAccessNum, "No accession # for this entry, about line {}", (long int)entry->linenum);
+        entry->drop = true;
         return false;
     }
 
     string acc(*next(tokens.list.begin())); // get first accession
 
-    if (pp->mode != Parser::EMode::Relaxed) {
-        DelNonDigitTail(acc);
-    }
+    DelNonDigitTail(acc);
 
     StringCpy(entry->acnum, acc.c_str());
 
@@ -1646,7 +1639,7 @@ bool GetAccession(const Parser* pp, string_view line, IndexblkPtr entry, unsigne
         FtaInstallPrefix(PREFIX_ACCESSION, temp);
     }
 
-    if (pp->mode != Parser::EMode::Relaxed) {
+    {
         auto len = acc.size();
         if (len < 2) {
             FtaErrPost(SEV_ERROR, ERR_ACCESSION_BadAccessNum, "Wrong accession [{}] for this entry.", acc);
