@@ -53,6 +53,8 @@
 #include "descr_mod_apply.hpp"
 #include "feature_mod_apply.hpp"
 
+#include <misc/jsonwrapp/jsonwrapp.hpp>
+
 BEGIN_NCBI_SCOPE
 BEGIN_SCOPE(objects)
 
@@ -161,6 +163,32 @@ static const unordered_map<string, CSeq_inst::ETopology> s_TopologyStringToEnum 
 };
 
 
+namespace
+{
+    void x_ParseJsonModifiers(std::string_view title, CModHandler::TModList& mods)
+    {
+        std::string buf(title);
+        std::istringstream istr(buf);
+        CJson_Document json;
+
+        if (!json.Read(istr) || !json.IsSchema() || !json.IsObject())
+            NCBI_THROW(CModReaderException, eUnrecognizedFormat, "not a JSON defline");
+
+        if (istr.peek() != std::char_traits<char>::eof()) {
+            NCBI_THROW(CModReaderException, eUnrecognizedFormat, "extra character at the end of JSON defline");
+        }
+
+        auto obj = json.GetObject();
+        for (auto node: obj) {
+            if (node.value.IsValue() && node.value.GetType() == CJson_ConstNode::eString ) {
+                mods.emplace_back(node.name, node.value.GetValue().GetString());
+            } else {
+                NCBI_THROW(CModReaderException, eUnrecognizedFormat, "not supported JSON value in defline");
+            }
+        }
+    }
+}
+
 CModHandler::CModHandler(){}
 
 
@@ -172,7 +200,7 @@ void CModHandler::SetExcludedMods(const vector<string>& excluded_mods)
             [](const string& mod_name) { return GetCanonicalName(mod_name); });
 }
 
-void CModHandler::SetIgnoredMods(const list<string>& ignored_mods) 
+void CModHandler::SetIgnoredMods(const list<string>& ignored_mods)
 {
     m_IgnoredModifiers.clear();
     transform(ignored_mods.begin(), ignored_mods.end(),
@@ -723,6 +751,11 @@ void CTitleParser::Apply(const CTempString& title, TModList& mods, string& remai
 {
     mods.clear();
     remainder.clear();
+    if (title.size()>0 && title[0]=='{') {
+        x_ParseJsonModifiers(NStr::TruncateSpaces_Unsafe(title), mods);
+        return;
+    }
+
     size_t start_pos = 0;
     while(start_pos < title.size()) {
         size_t lb_pos, end_pos, eq_pos;

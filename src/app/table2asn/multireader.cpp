@@ -741,6 +741,7 @@ CRef<CSerialObject> CMultiReader::FetchEntry(const CFormatGuess::EFormat& format
             break;
         case CFormatGuess::eGff3:
             LoadGFF3Fasta(*pIstr, annots);
+            [[fallthrough]];
         case CFormatGuess::eFasta: // What about buffered input?
         default:
             m_iFlags = CFastaReader::fNoUserObjs;
@@ -929,7 +930,7 @@ static void s_UpdateProteinAndTranscriptIds(CSeq_feat& seqfeat)
     }
 
     // Update protein_id - remove origin_protein_id
-    if (auto orig_protein_id = seqfeat.GetNamedQual("orig_protein_id"); 
+    if (auto orig_protein_id = seqfeat.GetNamedQual("orig_protein_id");
             !orig_protein_id.empty()) {
         seqfeat.AddOrReplaceQualifier("protein_id", orig_protein_id);
         seqfeat.RemoveQualifier("orig_protein_id");
@@ -1092,7 +1093,7 @@ unique_ptr<IIndexedFeatureReader> CMultiReader::LoadIndexedAnnot(const string& f
 
         reader5col->Init(m_context.m_genome_center_id, reader_flags, m_context.m_logger);
         reader5col->Open(std::move(hugefile));
-        hasAnnots = (reader5col->size()>0); 
+        hasAnnots = (reader5col->size()>0);
         reader = std::move(reader5col);
     } break;
     case CFormatGuess::eTextASN: {

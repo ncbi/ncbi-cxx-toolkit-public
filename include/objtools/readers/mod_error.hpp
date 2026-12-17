@@ -42,7 +42,8 @@ public:
         eInvalidModifier,
         eInvalidValue,
         eMultipleValuesForbidden,
-        eUnknownModifier
+        eUnknownModifier,
+        eUnrecognizedFormat,
     };
 
     const char* GetErrCodeString(void) const override;

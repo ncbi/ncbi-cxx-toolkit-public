@@ -43,6 +43,7 @@ const char* CModReaderException::GetErrCodeString(void) const
         case eInvalidValue:            return "eInvalidValue";
         case eMultipleValuesForbidden: return "eMultipleValuesForbidden";
         case eUnknownModifier:         return "eUnknownModifier";
+        case eUnrecognizedFormat:      return "eUnrecognizedFormat";
         default:                       return CException::GetErrCodeString();
     }
 }

@@ -44,24 +44,28 @@
 #include <objects/general/Object_id.hpp>
 #include <objtools/readers/fasta.hpp>
 #include <objtools/readers/message_listener.hpp>
+#include <objtools/readers/mod_error.hpp>
 
 #include <cstdio>
 
 // This header must be included before all Boost.Test headers if there are any
 #include <corelib/test_boost.hpp>
 
+namespace
+{
+const std::string extConfig("cfg");
+const std::string extInput("fsa");
+const std::string extOutput("asn");
+const std::string extErrors("errors");
+const std::string extKeep("new");
+const std::string dirTestFiles("fasta_reader_test_cases");
+}
 
 USING_NCBI_SCOPE;
 USING_SCOPE(objects);
 
 //  ============================================================================
 //  Customization data:
-const string extConfig("cfg");
-const string extInput("fsa");
-const string extOutput("asn");
-const string extErrors("errors");
-const string extKeep("new");
-const string dirTestFiles("fasta_reader_test_cases");
 // !!!
 // !!! Must also customize reader type in sRunTest !!!
 // !!!
@@ -471,3 +475,64 @@ BOOST_AUTO_TEST_CASE(RunTests)
         BOOST_CHECK_NO_THROW(sRunTest(sName, testInfo, args["keep-diffs"]));
     }
 }
+
+BOOST_AUTO_TEST_CASE(RunJsonDeflineTests)
+{
+    CModHandler::TModList mods;
+    std::string remainder;
+    try
+    {
+        CTitleParser::Apply(R"({"name": "bad")", mods, remainder);
+        BOOST_CHECK(0); // must be unreacheable
+    }
+    catch(const CModReaderException&)
+    {
+    }
+    BOOST_CHECK_EQUAL(mods.size(), 0);
+
+    try
+    {
+        CTitleParser::Apply(R"({"name": 1})", mods, remainder);
+        BOOST_CHECK(0); // must be unreacheable
+    }
+    catch(const CModReaderException&)
+    {
+    }
+    BOOST_CHECK_EQUAL(mods.size(), 0);
+
+    try
+    {
+        CTitleParser::Apply(R"({"name": {"nested":1} })", mods, remainder);
+        BOOST_CHECK(0); // must be unreacheable
+    }
+    catch(const CModReaderException&)
+    {
+    }
+    BOOST_CHECK_EQUAL(mods.size(), 0);
+
+    CTitleParser::Apply(R"({"name": "bad"})", mods, remainder);
+    BOOST_CHECK_EQUAL(mods.size(), 1);
+    if (mods.size()==1) {
+        BOOST_CHECK_EQUAL(mods.front().GetName(), "name");
+        BOOST_CHECK_EQUAL(mods.front().GetValue(), "bad");
+    }
+
+    CTitleParser::Apply(R"({"name1": "bad", "name2": "good"})", mods, remainder);
+    BOOST_CHECK_EQUAL(mods.size(), 2);
+
+    // extra spaces are allowed
+    CTitleParser::Apply(R"({"name1": "bad", "name2": "good"}   )", mods, remainder);
+    BOOST_CHECK_EQUAL(mods.size(), 2);
+
+    try
+    {
+        CTitleParser::Apply(R"({"name": "1"} a)", mods, remainder);
+        BOOST_CHECK(0); // must be unreacheable
+    }
+    catch(const CModReaderException&)
+    {
+    }
+    BOOST_CHECK_EQUAL(mods.size(), 0);
+
+}
+
