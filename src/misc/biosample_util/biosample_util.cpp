@@ -1456,6 +1456,8 @@ GenerateDiffListFromBioSource(
     SaveSerialObject("submittedSource.asn1", newBioSource);
     CRef<CSeq_descr> pExistingBiosampleDescrs = biosample_util::GetBiosampleData(
         existingBiosampleAcc, false, nullptr);
+    if (! pExistingBiosampleDescrs)
+        return false;
     SaveSerialObject("curatedDescriptors.asn1", *pExistingBiosampleDescrs);
     bool assigned = false;
     for (auto pExistingDesc: pExistingBiosampleDescrs->Get()) {
