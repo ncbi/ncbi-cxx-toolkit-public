@@ -52,7 +52,7 @@ BOOST_AUTO_TEST_CASE(TestIstreamInterface)
     string test_data_dir {"test_data"};
 
     unique_ptr<Parser> pConfig(new Parser()); 
-    pConfig->mode = Parser::EMode::Relaxed;
+    pConfig->mode = Parser::EMode::Release;
     pConfig->output_format = Parser::EOutput::Seqsubmit;
     string format {"genbank"};
     string source {"ncbi"};
@@ -94,7 +94,7 @@ BOOST_AUTO_TEST_CASE(TestFileInterface)
     string test_data_dir {"test_data"};
 
     unique_ptr<Parser> pConfig(new Parser()); 
-    pConfig->mode = Parser::EMode::Relaxed;
+    pConfig->mode = Parser::EMode::Release;
     pConfig->output_format = Parser::EOutput::Seqsubmit;
     string format {"genbank"};
     string source {"ncbi"};
