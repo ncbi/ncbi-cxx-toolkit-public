@@ -1065,7 +1065,7 @@ NCBIcomponent_report(SNAPPY)
 # ARROW
 if(NOT NCBI_COMPONENT_ARROW_FOUND)
     NCBI_define_Xcomponent(NAME ARROW INTERFACELIB arrow::arrow MODULE parquet LIB parquet arrow arrow_bundled_dependencies ADD_COMPONENT THRIFT SNAPPY)
-    if(NCBI_PTBCFG_COMPONENT_StaticComponents)
+    if(NCBI_COMPONENT_ARROW_FOUND AND NCBI_PTBCFG_COMPONENT_StaticComponents)
         target_compile_definitions(arrow::arrow INTERFACE PARQUET_STATIC ARROW_STATIC)
     endif()
 endif()
