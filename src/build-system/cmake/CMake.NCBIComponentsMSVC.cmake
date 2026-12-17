@@ -82,8 +82,8 @@ if("${NCBI_ThirdPartyCompiler}" STREQUAL "vs2022.64")
     set(NCBI_ThirdParty_Z          ${NCBI_ThirdPartyBasePath}/z/${NCBI_ThirdPartyCompiler}/1.2.12-ncbi1 CACHE PATH "Z root")
     set(NCBI_ThirdParty_ZSTD       ${NCBI_ThirdPartyBasePath}/zstd/${NCBI_ThirdPartyCompiler}/1.5.2 CACHE PATH "ZSTD root")
     set(NCBI_ThirdParty_VDB        ${NCBI_ThirdParty_VDBROOT}/vdb-versions/3.4.0 CACHE PATH "VDB root")
-    set(NCBI_ThirdParty_VDB_ARCH_INC x86_64)
-    set(NCBI_ThirdParty_VDB_ARCH x86_64/v143)
+    set(NCBI_ThirdParty_VDB_ARCH x86_64)
+    set(NCBI_ThirdParty_VDB_VSTOOLS v143)
 
     if(NOT noUNICODE IN_LIST NCBI_PTBCFG_PROJECT_FEATURES AND NOT -UNICODE IN_LIST NCBI_PTBCFG_PROJECT_FEATURES)
         set(NCBI_ThirdParty_wxWidgets  ${NCBI_ThirdPartyBasePath}/wxwidgets/${NCBI_ThirdPartyCompiler}/3.2.1-ncbi1u CACHE PATH "wxWidgets root")
@@ -124,8 +124,8 @@ elseif("${NCBI_ThirdPartyCompiler}" STREQUAL "vs2019.64")
     set(NCBI_ThirdParty_Z          ${NCBI_ThirdPartyBasePath}/z/${NCBI_ThirdPartyCompiler}/1.2.11 CACHE PATH "Z root")
     set(NCBI_ThirdParty_ZSTD       ${NCBI_ThirdPartyBasePath}/zstd/${NCBI_ThirdPartyCompiler}/1.5.2 CACHE PATH "ZSTD root")
     set(NCBI_ThirdParty_VDB        ${NCBI_ThirdParty_VDBROOT}/vdb-versions/3.4.0 CACHE PATH "VDB root")
-    set(NCBI_ThirdParty_VDB_ARCH_INC x86_64)
-    set(NCBI_ThirdParty_VDB_ARCH x86_64/v142)
+    set(NCBI_ThirdParty_VDB_ARCH x86_64)
+    set(NCBI_ThirdParty_VDB_VSTOOLS v142)
 
     if(NOT noUNICODE IN_LIST NCBI_PTBCFG_PROJECT_FEATURES AND NOT -UNICODE IN_LIST NCBI_PTBCFG_PROJECT_FEATURES)
         set(NCBI_ThirdParty_wxWidgets  ${NCBI_ThirdPartyBasePath}/wxwidgets/${NCBI_ThirdPartyCompiler}/3.2.1-ncbi1u CACHE PATH "wxWidgets root")
@@ -165,8 +165,8 @@ elseif("${NCBI_ThirdPartyCompiler}" STREQUAL "vs2017.64")
     set(NCBI_ThirdParty_Z          ${NCBI_ThirdPartyBasePath}/z/${NCBI_ThirdPartyCompiler}/1.2.11 CACHE PATH "Z root")
     set(NCBI_ThirdParty_ZSTD       ${NCBI_ThirdPartyBasePath}/zstd/${NCBI_ThirdPartyCompiler}/1.5.2 CACHE PATH "ZSTD root")
     set(NCBI_ThirdParty_VDB        ${NCBI_ThirdParty_VDBROOT}/vdb-versions/3.4.0 CACHE PATH "VDB root")
-    set(NCBI_ThirdParty_VDB_ARCH_INC x86_64)
-    set(NCBI_ThirdParty_VDB_ARCH x86_64/v142)
+    set(NCBI_ThirdParty_VDB_ARCH x86_64)
+    set(NCBI_ThirdParty_VDB_VSTOOLS v142)
 
     if(NOT noUNICODE IN_LIST NCBI_PTBCFG_PROJECT_FEATURES AND NOT -UNICODE IN_LIST NCBI_PTBCFG_PROJECT_FEATURES)
         set(NCBI_ThirdParty_wxWidgets  ${NCBI_ThirdPartyBasePath}/wxwidgets/${NCBI_ThirdPartyCompiler}/3.2.1-ncbi1u CACHE PATH "wxWidgets root")
@@ -522,47 +522,7 @@ NCBIcomponent_report(Sybase)
 #############################################################################
 # VDB
 if(NOT NCBI_COMPONENT_VDB_DISABLED AND NOT NCBI_COMPONENT_VDB_FOUND)
-    set(NCBI_COMPONENT_VDB_INCLUDE
-        ${NCBI_ThirdParty_VDB}/interfaces
-        ${NCBI_ThirdParty_VDB}/interfaces/cc/vc++/${NCBI_ThirdParty_VDB_ARCH_INC}
-        ${NCBI_ThirdParty_VDB}/interfaces/cc/vc++
-        ${NCBI_ThirdParty_VDB}/interfaces/os/win)
-
-    foreach(_cfg IN LISTS NCBI_CONFIGURATION_TYPES)
-        if(${_cfg} IN_LIST NCBI_DEBUG_CONFIGURATION_TYPES)
-            set(NCBI_COMPONENT_VDB_BINPATH_${_cfg}
-                ${NCBI_ThirdParty_VDB}/win/debug/${NCBI_ThirdParty_VDB_ARCH}/bin)
-        else()
-            set(NCBI_COMPONENT_VDB_BINPATH_${_cfg}
-                ${NCBI_ThirdParty_VDB}/win/release/${NCBI_ThirdParty_VDB_ARCH}/bin)
-        endif()
-    endforeach()
-    if(NOT "${NCBI_DEBUG_CONFIGURATION_TYPES}" STREQUAL "")
-        set(NCBI_COMPONENT_VDB_BINPATH
-            ${NCBI_ThirdParty_VDB}/win/$<IF:$<CONFIG:${NCBI_DEBUG_CONFIGURATION_TYPES_STRING}>,debug,release>/${NCBI_ThirdParty_VDB_ARCH}/bin)
-    else()
-        set(NCBI_COMPONENT_VDB_BINPATH
-            ${NCBI_ThirdParty_VDB}/win/release/${NCBI_ThirdParty_VDB_ARCH}/bin)
-    endif()
-    set(NCBI_COMPONENT_VDB_LIBS
-        ${NCBI_COMPONENT_VDB_BINPATH}/ncbi-vdb-md.lib)
-
-    set(_found YES)
-    foreach(_inc IN LISTS NCBI_COMPONENT_VDB_INCLUDE)
-        if(NOT EXISTS ${_inc})
-            NCBI_notice("NOT FOUND VDB: ${_inc} not found")
-            set(_found NO)
-        endif()
-    endforeach()
-    if(_found)
-        message(STATUS "Found VDB: ${NCBI_ThirdParty_VDB}")
-        set(NCBI_COMPONENT_VDB_FOUND YES)
-        set(HAVE_NCBI_VDB 1)
-    else()
-        set(NCBI_COMPONENT_VDB_FOUND NO)
-        unset(NCBI_COMPONENT_VDB_INCLUDE)
-        unset(NCBI_COMPONENT_VDB_LIBS)
-    endif()
+    include(${NCBI_TREE_CMAKECFG}/CMakeChecks.vdb.cmake)
 endif()
 NCBIcomponent_report(VDB)
 

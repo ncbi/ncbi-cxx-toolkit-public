@@ -496,38 +496,9 @@ NCBIcomponent_report(PYTHON)
 #############################################################################
 # VDB
 if(NOT NCBI_COMPONENT_VDB_DISABLED AND NOT NCBI_COMPONENT_VDB_FOUND)
-    if("${HOST_OS}" MATCHES "linux")
-        set(NCBI_ThirdParty_VDB_OS linux)
-    elseif("${HOST_OS}" MATCHES "darwin")
-        set(NCBI_ThirdParty_VDB_OS mac)
-    endif()
-    if("${HOST_CPU}" MATCHES "x86")
-        set(NCBI_ThirdParty_VDB_ARCH x86_64)
-    elseif("${HOST_CPU}" MATCHES "arm" OR "${HOST_CPU}" MATCHES "aarch64")
-        set(NCBI_ThirdParty_VDB_ARCH arm64)
-    endif()
-    if("${NCBI_COMPILER}" MATCHES "CLANG")
-        set(NCBI_ThirdParty_VDB_COMPILER clang)
-    else() # Specifically check for "GCC"?
-        set(NCBI_ThirdParty_VDB_COMPILER gcc)
-    endif()
-    NCBI_define_Xcomponent(NAME VDB INTERFACELIB ncbi-vdb::ncbi-vdb LIB ncbi-vdb
-        LIBPATH_SUFFIX ${NCBI_ThirdParty_VDB_OS}/release/${NCBI_ThirdParty_VDB_ARCH}/lib
-#        LIBPATH_SUFFIX ${NCBI_ThirdParty_VDB_OS}/$<LOSTDCONFIG>/${NCBI_ThirdParty_VDB_ARCH}/lib
-        INCPATH_SUFFIX interfaces)
-    if(NCBI_COMPONENT_VDB_FOUND)
-        get_target_property(_inc ncbi-vdb::ncbi-vdb INTERFACE_INCLUDE_DIRECTORIES)
-        set_property(TARGET ncbi-vdb::ncbi-vdb APPEND PROPERTY INTERFACE_INCLUDE_DIRECTORIES
-            ${_inc}/os/${NCBI_ThirdParty_VDB_OS}
-            ${_inc}/os/unix
-            ${_inc}/cc/${NCBI_ThirdParty_VDB_COMPILER}/${NCBI_ThirdParty_VDB_ARCH}
-            ${_inc}/cc/${NCBI_ThirdParty_VDB_COMPILER}
-        )
-        if(NCBI_PTBCFG_COMPONENT_StaticComponents
-           AND NCBI_COMPONENT_ZSTD_FOUND)
-            target_link_libraries(ncbi-vdb::ncbi-vdb INTERFACE zstd::zstd)
-        endif()
-        set(HAVE_NCBI_VDB 1)
+    include(${NCBI_TREE_CMAKECFG}/CMakeChecks.vdb.cmake)
+    if(NCBI_PTBCFG_COMPONENT_StaticComponents AND NCBI_COMPONENT_ZSTD_FOUND)
+        set_property(TARGET ncbi-vdb::ncbi-vdb APPEND PROPERTY INTERFACE_LINK_LIBRARIES zstd::zstd)
     endif()
 endif()
 NCBIcomponent_report(VDB)

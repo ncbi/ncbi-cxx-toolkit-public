@@ -403,28 +403,7 @@ NCBIcomponent_report(PYTHON)
 #############################################################################
 # VDB
 if(NOT NCBI_COMPONENT_VDB_DISABLED AND NOT NCBI_COMPONENT_VDB_FOUND)
-    if("${HOST_CPU}" MATCHES "x86")
-        set(NCBI_ThirdParty_VDB_ARCH x86_64)
-    elseif("${HOST_CPU}" MATCHES "arm" OR "${HOST_CPU}" MATCHES "aarch64")
-        set(NCBI_ThirdParty_VDB_ARCH arm64)
-    endif()
-    if("${NCBI_COMPILER}" MATCHES "CLANG")
-        set(NCBI_ThirdParty_VDB_COMPILER clang)
-    else() # Specifically check for "GCC"?
-        set(NCBI_ThirdParty_VDB_COMPILER gcc)
-    endif()
-    NCBI_define_Xcomponent(NAME VDB INTERFACELIB ncbi-vdb::ncbi-vdb LIB ncbi-vdb
-        LIBPATH_SUFFIX mac/release/${NCBI_ThirdParty_VDB_ARCH}/lib INCPATH_SUFFIX interfaces)
-    if(NCBI_COMPONENT_VDB_FOUND)
-        get_target_property(_inc ncbi-vdb::ncbi-vdb INTERFACE_INCLUDE_DIRECTORIES)
-        set(NCBI_COMPONENT_VDB_INCLUDE
-            ${_inc}/os/mac
-            ${_inc}/os/unix
-            ${_inc}/cc/${NCBI_ThirdParty_VDB_COMPILER}/${NCBI_ThirdParty_VDB_ARCH}
-            ${_inc}/cc/${NCBI_ThirdParty_VDB_COMPILER}
-        )
-        set(HAVE_NCBI_VDB 1)
-    endif()
+    include(${NCBI_TREE_CMAKECFG}/CMakeChecks.vdb.cmake)
 endif()
 NCBIcomponent_report(VDB)
 
