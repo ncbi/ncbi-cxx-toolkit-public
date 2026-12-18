@@ -251,7 +251,7 @@ static CTime s_Number2Date(unsigned num, const CTime& t)
 
 
 // Calc <value> + <offset> on module <bound>.
-// Returns normalized value in <value>. 
+// Returns normalized value in <value>.
 // The <major> will have a remainder after dividing.
 static inline
 void s_Offset(long *value, Int8 offset, long bound, int *major)
@@ -267,7 +267,7 @@ void s_Offset(long *value, Int8 offset, long bound, int *major)
 
 
 // Convert 'value' to string, append result to string 'str'.
-static inline 
+static inline
 void s_AddInt(string& str, long value)
 {
     const size_t size = CHAR_BIT * sizeof(value);
@@ -283,7 +283,7 @@ void s_AddInt(string& str, long value)
 
 // Convert 'value' to string, add leading '0' to size 'len'.
 // Append result to string 'str'.
-static inline 
+static inline
 void s_AddZeroPadInt(string& str, long value, size_t len, bool ignore_trailing_zeros = false)
 {
     _ASSERT(value >= 0);
@@ -311,13 +311,13 @@ void s_AddZeroPadInt(string& str, long value, size_t len, bool ignore_trailing_z
 
 
 // Optimized variant of s_AddZeroPadInt() for len = 2.
-static inline 
+static inline
 void s_AddZeroPadInt2(string& str, long value)
 {
     _ASSERT((value >= 0)  &&  (value <= 99));
     char buf[2];
     buf[1] = char((value % 10) + '0');
-    buf[0] = char((value / 10) + '0'); 
+    buf[0] = char((value / 10) + '0');
     str.append(buf, 2);
 }
 
@@ -419,7 +419,7 @@ static string s_TimeDump(const CTime& time)
 {
     string out;
     out.reserve(128);
-    out = string("[") + 
+    out = string("[") +
         "year="    + NStr::Int8ToString(time.Year()) + ", " +
         "month="   + NStr::Int8ToString(time.Month()) + ", " +
         "day="     + NStr::Int8ToString(time.Day()) + ", " +
@@ -866,17 +866,17 @@ bool CTime::x_Init(const string& str, const CTimeFormat& format, EErrAction err_
         // else { error: non-matching spaces -- processed below }
     }
 
-    if (*fff != '\0'  &&  
+    if (*fff != '\0'  &&
         !(format.GetFlags() & CTimeFormat::fMatch_ShortTime)) {
-        X_INIT_ERROR(eFormat, "Time string '" + str + 
+        X_INIT_ERROR(eFormat, "Time string '" + str +
                               "' is too short for time format '" + fmt + "'");
     }
-    if (*sss != '\0'  &&  
+    if (*sss != '\0'  &&
         !(format.GetFlags() & CTimeFormat::fMatch_ShortFormat)) {
         X_INIT_ERROR(eFormat, "Time string '" + str +
                               "' is too long for time format '" + fmt + "'");
     }
-    if (*fff != '\0'  &&  *sss != '\0'  && 
+    if (*fff != '\0'  &&  *sss != '\0'  &&
         ((format.GetFlags() & CTimeFormat::fMatch_Weak) == CTimeFormat::fMatch_Weak)) {
         X_INIT_ERROR(eFormat, "Time string '" + str +
                               "' does not match time format '" + fmt + "'");
@@ -975,7 +975,7 @@ CTime::CTime(int year, int month, int day, int hour,
     SET_HOUR(hour);
     SET_MIN(minute);
     SET_SEC(second);
-    
+
     m_Data.nanosec     = (Int4)nanosecond;
     m_Data.tz          = tz;
     m_Data.tzprec      = tzp;
@@ -1153,7 +1153,7 @@ int CTime::YearWeekNumber(EDayOfWeek first_day_of_week) const
     }
     if (first_day_of_week > eSaturday) {
         NCBI_THROW(CTimeException, eArgument,
-                   "Day of week with value " + 
+                   "Day of week with value " +
                    NStr::IntToString((int)first_day_of_week) +
                    " is incorrect");
     }
@@ -1454,7 +1454,7 @@ CTime& CTime::SetTimeTM(const struct tm& t)
     SET_HOUR  (t.tm_hour);
     SET_MIN   (t.tm_min);
     SET_SEC   (t.tm_sec);
-    
+
     m_Data.nanosec     = 0;
     m_Data.tz          = eLocal;
     //m_Data.tzprec    -- not changed;
@@ -1569,7 +1569,7 @@ string CTime::AsString(const CTimeFormat& format, TSeconds out_tz) const
     bool x_isdst = false;
 
     // Speedup:: timezone information can be used if defined or for 'z' format symbols.
-    if (out_tz != eCurrentTimeZone  ||  fmt.find('z') != NPOS) 
+    if (out_tz != eCurrentTimeZone  ||  fmt.find('z') != NPOS)
     {{
 #if USE_TIME_MUTEX
         CMutexGuard LOCK(s_TimeMutex);
@@ -1765,19 +1765,19 @@ CTime& CTime::x_SetTime(const time_t* value)
     t = ( GetTimeZone() == eLocal ) ? localtime(&timer) : gmtime(&timer);
     if ( !t ) {
         // Error was detected: incorrect timer value or system error
-        NCBI_THROW(CTimeException, eConvert, 
+        NCBI_THROW(CTimeException, eConvert,
                    "localtime/gmtime error, possible incorrect time_t value");
     }
 #endif
     m_Data.adjTimeDiff = 0;
-    
+
     SET_YEAR  (t->tm_year + 1900);
     SET_MONTH (t->tm_mon + 1);
     SET_DAY   (t->tm_mday);
     SET_HOUR  (t->tm_hour);
     SET_MIN   (t->tm_min);
     SET_SEC   (t->tm_sec);
-    
+
     CHECK_RANGE_NSEC(ns);
     m_Data.nanosec = (Int4)ns;
 
@@ -1975,12 +1975,12 @@ CTime& CTime::Round(ERoundPrecision precision, EDaylight adl)
             m_Data.nanosec = 0;
             break;
         case eRound_Millisecond:
-            m_Data.nanosec = 
-                (Int4)(m_Data.nanosec + kNanoSecondsPerSecond/2000) 
+            m_Data.nanosec =
+                (Int4)(m_Data.nanosec + kNanoSecondsPerSecond/2000)
                 / 1000000 * 1000000;
             break;
         case eRound_Microsecond:
-            m_Data.nanosec = 
+            m_Data.nanosec =
                 (Int4)(m_Data.nanosec + kNanoSecondsPerSecond/2000000)
                 / 1000 * 1000;
             break;
@@ -1989,8 +1989,8 @@ CTime& CTime::Round(ERoundPrecision precision, EDaylight adl)
                        "Rounding precision is out of range");
     }
     if ( m_Data.nanosec == kNanoSecondsPerSecond ) {
-        AddSecond(1, adl);
         m_Data.nanosec = 0;
+        AddSecond(1, adl);
     }
     // Clean time components with lesser precision
     Truncate(precision);
@@ -2332,7 +2332,7 @@ int CTime::DiffWholeDays(const CTime& t) const
 }
 
 TSeconds CTime::DiffSecond(const CTime& from) const
-{ 
+{
     const CTime* p1, *p2;
     CTime        t1,  t2;
     if (GetTimeZone() != from.GetTimeZone()) {
@@ -2358,9 +2358,9 @@ CTimeSpan CTime::DiffTimeSpan(const CTime& t) const
 {
     TSeconds sec = DiffSecond(t);
     if (sec < kMin_Long  || sec > kMax_Long) {
-        NCBI_THROW(CTimeException, eConvert, 
+        NCBI_THROW(CTimeException, eConvert,
                    "Difference in time " +
-                   NStr::Int8ToString(sec) + 
+                   NStr::Int8ToString(sec) +
                    " is too big to convert to CTimeSpan");
     }
     return CTimeSpan((long)sec , NanoSecond() - t.NanoSecond());
@@ -2370,7 +2370,7 @@ CTimeSpan CTime::DiffTimeSpan(const CTime& t) const
 void CTimeSpan::Set(double seconds)
 {
     if (seconds < (double)kMin_Long  || seconds > (double)kMax_Long) {
-        NCBI_THROW(CTimeException, eConvert, 
+        NCBI_THROW(CTimeException, eConvert,
                   "Value " + NStr::DoubleToString(seconds) +
                   " is too big to convert to CTimeSpan");
     }
@@ -2484,9 +2484,9 @@ CTimeSpan::CTimeSpan(long days, long hours, long minutes, long seconds,
                      long nanoseconds)
 {
     TSeconds sec = (((TSeconds)days*24 + hours)*60 + minutes)*60 +
-                   seconds + nanoseconds/kNanoSecondsPerSecond;        
+                   seconds + nanoseconds/kNanoSecondsPerSecond;
     if (sec < kMin_Long  || seconds > kMax_Long) {
-        NCBI_THROW(CTimeException, eConvert, 
+        NCBI_THROW(CTimeException, eConvert,
                    "Value (" +
                    NStr::Int8ToString(days)    + ", " +
                    NStr::Int8ToString(hours)   + ", " +
@@ -2677,13 +2677,13 @@ void CTimeSpan::x_Init(const string& str, const CTimeFormat& format)
     }
 
     // Check on errors
-    if (*fff != '\0'  &&  
+    if (*fff != '\0'  &&
         !(format.GetFlags() & CTimeFormat::fMatch_ShortTime)) {
-        NCBI_THROW(CTimeException, eFormat, 
+        NCBI_THROW(CTimeException, eFormat,
                    "Time string '" + str +
                    "' is too short for time format '" + fmt + "'");
     }
-    if (*sss != '\0'  && 
+    if (*sss != '\0'  &&
         !(format.GetFlags() & CTimeFormat::fMatch_ShortFormat)) {
         NCBI_THROW(CTimeException, eFormat,
                    "Time string '" + str +
@@ -3143,7 +3143,7 @@ string CTimeSpan::x_AsSmartString_Precision(TSmartStringFlags flags) const
     }
 
     // Prepare data
-   
+
     long sec = ts.GetCompleteSeconds();
     long nanoseconds = ts.GetNanoSecondsAfterSecond();
 
@@ -3178,7 +3178,7 @@ string CTimeSpan::x_AsSmartString_Precision(TSmartStringFlags flags) const
     }
 
     // Result string
-    string result;  
+    string result;
     // Precision level to start from (first non-zero)
     int start = is_named_precision ? eYear  : ePrecision;
 
@@ -3252,7 +3252,7 @@ string CTimeSpan::AsSmartString(TSmartStringFlags flags) const
 
     // Check flags compatibility
 
-    _ASSERT(fSS_PrecisionMask == 
+    _ASSERT(fSS_PrecisionMask ==
            (fSS_Year        | fSS_Month       | fSS_Day         |
             fSS_Hour        | fSS_Minute      | fSS_Second      |
             fSS_Millisecond | fSS_Microsecond | fSS_Nanosecond  |
@@ -3351,7 +3351,7 @@ CTimeSpan& CTimeSpan::AssignFromSmartString(const string& str)
                 size_t n = sss - start;
                 if (n > 10) {
                     NCBI_THROW(CTimeException, eConvert,
-                        "Too long numeric value '" + string(start, n) + 
+                        "Too long numeric value '" + string(start, n) +
                         "': string '" + str + "' (pos = " +
                         NStr::NumericToString(start - str.c_str()) + ")" );
                 }
@@ -3371,7 +3371,7 @@ CTimeSpan& CTimeSpan::AssignFromSmartString(const string& str)
                     frac_len = sss - start;
                     if (frac_len > 9) {
                         NCBI_THROW(CTimeException, eConvert,
-                            "Too long fractional part '" + string(start, frac_len) + 
+                            "Too long fractional part '" + string(start, frac_len) +
                             "': string '" + str + "' (pos = " +
                             NStr::NumericToString(start - str.c_str()) + ")" );
                     }
@@ -3382,7 +3382,7 @@ CTimeSpan& CTimeSpan::AssignFromSmartString(const string& str)
             --sss;
             numeric_expected = false;
             continue;
-        } 
+        }
 
         // Unit specifier expected after numeric value
         else  {
@@ -3413,7 +3413,7 @@ CTimeSpan& CTimeSpan::AssignFromSmartString(const string& str)
             // Use bigger values for calculations to check on possible overflow
             TSeconds sec = m_Sec;
             TSeconds ns  = m_NanoSec;
-            
+
             // Add component to timespan
             switch (EUnit(i)) {
             case eYear:
@@ -3455,7 +3455,7 @@ CTimeSpan& CTimeSpan::AssignFromSmartString(const string& str)
                     if (((TSeconds)frac * 10 / div) >=5 ) {
                         ++ns;
                     }
-                } else 
+                } else
                     // us, ms -- increase nanoseconds
                     ns += ((TSeconds)frac * (kTimeSpanUnitMultipliers[i] / div));
                 }
@@ -3464,7 +3464,7 @@ CTimeSpan& CTimeSpan::AssignFromSmartString(const string& str)
             // Check repetition of time components -- not allowed
             if (repetitions[i]) {
                 NCBI_THROW(CTimeException, eConvert,
-                    "Time component for '" + string(kUnitNames[i].name_full) + 
+                    "Time component for '" + string(kUnitNames[i].name_full) +
                     "s' already exists: string '" + str +
                     "' (pos = " + NStr::NumericToString(start - str.c_str()) + ")");
             }
@@ -3477,7 +3477,7 @@ CTimeSpan& CTimeSpan::AssignFromSmartString(const string& str)
             }
 
             // Check on overflow
-            if ( sec <= kMin_Long || sec >= kMax_Long || 
+            if ( sec <= kMin_Long || sec >= kMax_Long ||
                  ns  <= kMin_Long || ns  >= kMax_Long) {
                 NCBI_THROW(CTimeException, eConvert,
                     "Value is too big to convert to CTimeSpan: string '" + str +
@@ -3516,7 +3516,7 @@ CTimeSpan& CTimeSpan::AssignFromSmartString(const string& str)
 
 
 static string s_SpecialValueName(CTimeout::EType type)
-{ 
+{
     switch(type) {
     case CTimeout::eDefault:
         return "eDefault";
@@ -3533,7 +3533,7 @@ bool CTimeout::IsZero(void) const
 {
     if ( !IsFinite() ) {
         if (m_Type == eDefault) {
-            NCBI_THROW(CTimeException, eInvalid, 
+            NCBI_THROW(CTimeException, eInvalid,
                        "IsZero() cannot be used with " +
                        s_SpecialValueName(m_Type) + " timeout");
         }
@@ -3544,9 +3544,9 @@ bool CTimeout::IsZero(void) const
 
 
 unsigned long CTimeout::GetAsMilliSeconds(void) const
-{ 
+{
     if ( !IsFinite() ) {
-        NCBI_THROW(CTimeException, eConvert, 
+        NCBI_THROW(CTimeException, eConvert,
                    "Cannot convert from " +
                    s_SpecialValueName(m_Type) + " timeout value");
     }
@@ -3554,9 +3554,9 @@ unsigned long CTimeout::GetAsMilliSeconds(void) const
     // Roughly calculate maximum number of seconds that can be safely converted
     // to milliseconds without an overflow.
     if (m_Sec > kMax_ULong / kMilliSecondsPerSecond - 1) {
-        NCBI_THROW(CTimeException, eConvert, 
+        NCBI_THROW(CTimeException, eConvert,
                    "Timeout value " +
-                   NStr::UIntToString(m_Sec) + 
+                   NStr::UIntToString(m_Sec) +
                    " too big to convert to unsigned long");
     }
 #endif
@@ -3568,7 +3568,7 @@ unsigned long CTimeout::GetAsMilliSeconds(void) const
 double CTimeout::GetAsDouble(void) const
 {
     if ( !IsFinite() ) {
-        NCBI_THROW(CTimeException, eConvert, 
+        NCBI_THROW(CTimeException, eConvert,
                    "Cannot convert from " +
                    s_SpecialValueName(m_Type) + " timeout value");
     }
@@ -3579,13 +3579,13 @@ double CTimeout::GetAsDouble(void) const
 CTimeSpan CTimeout::GetAsTimeSpan(void) const
 {
     if ( !IsFinite() ) {
-        NCBI_THROW(CTimeException, eConvert, 
+        NCBI_THROW(CTimeException, eConvert,
                    "Cannot convert from " +
                    s_SpecialValueName(m_Type) + " timeout value");
     }
 #if (SIZEOF_INT == SIZEOF_LONG)
     if ( m_Sec > (unsigned int) kMax_Long ) {
-        NCBI_THROW(CTimeException, eConvert, 
+        NCBI_THROW(CTimeException, eConvert,
                    "Timeout value " +
                    NStr::UIntToString(m_Sec) +
                    " too big to convert to CTimeSpan");
@@ -3601,7 +3601,7 @@ CTimeSpan CTimeout::GetAsTimeSpan(void) const
 void CTimeout::Get(unsigned int* sec, unsigned int* usec) const
 {
     if ( !IsFinite() ) {
-        NCBI_THROW(CTimeException, eConvert, 
+        NCBI_THROW(CTimeException, eConvert,
                    "Cannot convert from " +
                    s_SpecialValueName(m_Type) + " timeout value");
     }
@@ -3617,7 +3617,7 @@ void CTimeout::Get(unsigned int* sec, unsigned int* usec) const
 void CTimeout::GetNano(unsigned int *sec, unsigned int *nanosec) const
 {
     if ( !IsFinite() ) {
-        NCBI_THROW(CTimeException, eConvert, 
+        NCBI_THROW(CTimeException, eConvert,
                    "Cannot convert from " +
                    s_SpecialValueName(m_Type) + " timeout value");
     }
@@ -3642,7 +3642,7 @@ void CTimeout::Set(EType type)
         Set(0,0);
         break;
     default:
-        NCBI_THROW(CTimeException, eArgument, 
+        NCBI_THROW(CTimeException, eArgument,
                    "Incorrect type value " + NStr::IntToString(type));
     }
 }
@@ -3668,12 +3668,12 @@ void CTimeout::SetNano(unsigned int sec, unsigned int nanosec)
 void CTimeout::Set(double sec)
 {
     if (sec < 0) {
-        NCBI_THROW(CTimeException, eArgument, 
+        NCBI_THROW(CTimeException, eArgument,
                    "Cannot set negative value " +
                    NStr::DoubleToString(sec));
     }
     if (sec > kMax_UInt) {
-        NCBI_THROW(CTimeException, eArgument, 
+        NCBI_THROW(CTimeException, eArgument,
                    "Timeout value " +
                    NStr::DoubleToString(sec) + " too big");
     }
@@ -3686,12 +3686,12 @@ void CTimeout::Set(double sec)
 void CTimeout::Set(const CTimeSpan& ts)
 {
     if (ts.GetSign() == eNegative) {
-        NCBI_THROW(CTimeException, eArgument, 
+        NCBI_THROW(CTimeException, eArgument,
                    "Cannot convert from negative CTimeSpan(" +
                    ts.AsString() + ")");
     }
     if ((Uint8) ts.GetCompleteSeconds() > kMax_UInt) {
-        NCBI_THROW(CTimeException, eArgument, 
+        NCBI_THROW(CTimeException, eArgument,
                    "CTimeSpan value (" +
                    ts.AsString() + ") too big");
         // We don't need to check nanoseconds, because CTimeSpan always has it
@@ -3797,7 +3797,7 @@ bool CTimeout::operator<= (const CTimeout& t) const
     case COMPARE_TIMEOUT_TYPES(eDefault, eInfinite):
         return true;      // anything <= infinity
     case COMPARE_TIMEOUT_TYPES(eFinite, eDefault):
-        if ( IsZero() ) 
+        if ( IsZero() )
             return true;  // zero <= default
         // fall through
         NCBI_FALLTHROUGH;
@@ -3900,7 +3900,7 @@ void CDeadline::x_SetNowPlus(unsigned int seconds, unsigned int nanoseconds)
 void CDeadline::GetExpirationTime(time_t* sec, unsigned int* nanosec) const
 {
     if ( IsInfinite() ) {
-        NCBI_THROW(CTimeException, eConvert, 
+        NCBI_THROW(CTimeException, eConvert,
                    "Cannot convert from " +
                    s_SpecialValueName(CTimeout::eInfinite) +
                    " deadline value");
@@ -3917,7 +3917,7 @@ void CDeadline::GetExpirationTime(time_t* sec, unsigned int* nanosec) const
 CNanoTimeout CDeadline::GetRemainingTime(void) const
 {
     if ( IsInfinite() ) {
-        NCBI_THROW(CTimeException, eConvert, 
+        NCBI_THROW(CTimeException, eConvert,
                    "Cannot convert from " +
                    s_SpecialValueName(CTimeout::eInfinite) +
                    " deadline value");
