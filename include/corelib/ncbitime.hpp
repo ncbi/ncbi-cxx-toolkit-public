@@ -56,14 +56,14 @@
 ///  3) On Windows-based computers the time zone database usually stores
 ///     a single start and end rule for each zone only, regardless of year.
 ///     One of the problems of this approach is that using time-zone
-///     information for some year in past will get incorrect results, 
-///     if time zone rules changes since then. This affect local time only, 
+///     information for some year in past will get incorrect results,
+///     if time zone rules changes since then. This affect local time only,
 ///     any calculations with UTC time should be fine.
-/// 
+///
 ///     For example, the most recent change to Daylight Saving Time (DST)
-///     rules in the United States was made by the Energy Policy Act of 2005, 
+///     rules in the United States was made by the Energy Policy Act of 2005,
 ///     which took effect in 2007. That law moved the start of DST to the second
-///     Sunday in March and the end to the first Sunday in November each year 
+///     Sunday in March and the end to the first Sunday in November each year
 ///     - and that schedule is still in use today. So CTime uses this information
 ///     even for all dates starting from 1970 and for now.
 ///
@@ -177,7 +177,7 @@ public:
         fMatch_Weak          = fMatch_ShortTime | fMatch_ShortFormat,
         /// Ignore all white spaces in the time and format strings
         /// on the matching/parsing step (CTime only).
-        /// Use it for backward compatibility with old code only. 
+        /// Use it for backward compatibility with old code only.
         /// Don't recommended to use, can lead to odd results and incorrect
         /// time on parsing some time strings.
         fMatch_IgnoreSpaces  = (1 << 8),
@@ -301,7 +301,7 @@ private:
 ///
 /// NOTE: Do not use local time with time span and dates < "1/1/1900"
 /// (use universal time only!!!).
-/// 
+///
 /// @sa CCurrentTime, CTimeSpan
 
 class NCBI_XNCBI_EXPORT CTime
@@ -475,7 +475,7 @@ public:
     ///   method, or default "M/D/Y h:m:s".
     /// @param tz
     ///   If current format contains 'Z', then objects timezone will be set to:
-    ///     - eUTC if "str" has words "GMT", "UTC" or "Z" (zero UTC offset) in 
+    ///     - eUTC if "str" has words "GMT", "UTC" or "Z" (zero UTC offset) in
     ///       the appropriate position;
     ///     - eLocal otherwise.
     ///   If current format does not contain 'Z', objects timezone
@@ -541,7 +541,7 @@ public:
     /// @param t
     ///   Time to set in time object. This time always represents a local
     ///   time in current time zone. Time object will be set to have eLocal
-    ///   time format, and nanoseconds will be truncated. Note that all 
+    ///   time format, and nanoseconds will be truncated. Note that all
     ///   significant fields in the time structure should be set and have
     ///   correct vales, otherwise exception will be thrown.
     /// @return
@@ -706,7 +706,7 @@ public:
     ///   its value is 18000). This parameter works only with local time.
     ///   If the time object contains universal (GMT/UTC/Z) time it is ignored.
     ///   Before doing transformation to string, the time will be converted
-    ///   to the output timezone. Timezone can be printed as a string 
+    ///   to the output timezone. Timezone can be printed as a string
     ///   'GMT/UTC/Z[+|-]HHMM' using the format symbol 'z'.
     ///   By default the current timezone is used.
     /// @sa
@@ -1007,22 +1007,22 @@ public:
     /// components will be adjusted accordingly to rules for rounding
     /// numbers.
     /// @param precision
-    ///   Rounding precision. 
+    ///   Rounding precision.
     /// @param adl
     ///   Whether to adjust for daylight saving time. Default is to adjust
     ///   for daylight saving time. This parameter is for eLocal time zone
     ///   and where the time zone precision is not eNone.
     /// @sa ERoundPrecision, Truncate
-    CTime& Round(ERoundPrecision precision = eRound_Day, 
+    CTime& Round(ERoundPrecision precision = eRound_Day,
                  EDaylight       adl       = eDaylightDefault);
 
     /// Truncate time.
     ///
     /// Truncate stored time to specified precision. All time components with
-    /// precision less that specified will be zero-filled. 
+    /// precision less that specified will be zero-filled.
     /// By default method strips hours, minutes, seconds and nanoseconds.
     /// @param precision
-    ///   Truncating precision. 
+    ///   Truncating precision.
     /// @sa ERoundPrecision, Round
     CTime& Truncate(ERoundPrecision precision = eRound_Day);
 
@@ -1290,7 +1290,7 @@ public:
     ///
     /// @param tz
     ///   Whether to use local time (default, CTime::eLocal) or Universal Coordinated Time (CTime::eUTC).
-    CCurrentTime(ETimeZone tz = eLocal) 
+    CCurrentTime(ETimeZone tz = eLocal)
         : CTime(eCurrent, tz)
     {};
 
@@ -1411,7 +1411,7 @@ public:
 
     /// Get the current time span format.
     ///
-    /// If SetFormat() has not used before, that default formats are: 
+    /// If SetFormat() has not used before, that default formats are:
     ///   "-S.n" - to output with AsString();
     ///   "-G"   - to initialize from string.
     /// @return
@@ -1444,7 +1444,7 @@ public:
     enum ESmartStringFlags {
         /// @note precision
         ///   Flags describing how many parts of time span should be
-        ///   returned. 
+        ///   returned.
         ///   - Values from fSS_Year to fSS_Nanosecond apparently
         ///     describe part of time span which will be last in output string.
         ///   - Floating precision levels fSS_PrecisionN say that only up to 'N'
@@ -1475,7 +1475,7 @@ public:
         /// @note rounding
         ///   Rounding flags. By default time span will be truncated at last value
         ///   specified by precision. If fSS_Round specified, that time span will be
-        ///   arithmetically rounded by precision level. 
+        ///   arithmetically rounded by precision level.
         fSS_Round       = (1 << 20),
         fSS_Trunc       = (1 << 21),
 
@@ -1496,7 +1496,7 @@ public:
         ///   or full "minutes".
         fSS_Short       = (1 << 24),
         fSS_Full        = (1 << 25),
-        
+
         /// Default flags
         fSS_Default     = 0  // fSS_Smart | fSS_Trunc | fSS_SkipZero | fSS_Full
     };
@@ -1556,7 +1556,7 @@ public:
     string AsSmartString(TSmartStringFlags flags = 0) const;
 
     /// Assign value to time span object from string representation of time
-    /// in formats produced by AsSmartString(). 
+    /// in formats produced by AsSmartString().
     ///
     /// @param str
     ///   String representation of time span in the format produced by AsSmartString().
@@ -1804,7 +1804,7 @@ private:
 
 /////////////////////////////////////////////////////////////////////////////
 ///
-/// CNanoTimeout -- Timeout interval, using nanoseconds 
+/// CNanoTimeout -- Timeout interval, using nanoseconds
 ///
 /// @sa CTimeout, STimeout, CConnTimeout, CTimeSpan
 /// @note Throw exception of type CTimeException on errors.
@@ -1822,7 +1822,7 @@ public:
 
 
 /////////////////////////////////////////////////////////////////////////////
-/// 
+///
 /// CDeadline
 ///
 ///  Given a relative timeout, compose the absolute time mark
@@ -2590,7 +2590,7 @@ void CTimeSpan::Set(long seconds, long nanoseconds)
 
 inline
 bool CTimeSpan::IsEmpty(void) const
-{ 
+{
     return m_Sec == 0  &&  m_NanoSec == 0;
 }
 
@@ -2704,7 +2704,7 @@ string CTimeSpan::AsSmartString(
     ESmartStringZeroMode  zero_mode) const
 {
     TSmartStringFlags flags = precision;
-    flags |= (rounding == eRound) ? 
+    flags |= (rounding == eRound) ?
         CTimeSpan::fSS_Round : CTimeSpan::fSS_Trunc;
     flags |= (zero_mode == CTimeSpan::eSSZ_NoSkipZero) ?
         CTimeSpan::fSS_NoSkipZero : CTimeSpan::fSS_SkipZero;
@@ -2734,7 +2734,7 @@ CTimeout::CTimeout(double sec) { Set(sec); }
 
 inline
 bool CTimeout::IsDefault() const
-{ 
+{
     return m_Type == eDefault;
 }
 
@@ -2867,7 +2867,7 @@ string CStopWatch::AsSmartString(
     const
 {
     CTimeSpan::TSmartStringFlags flags = precision;
-    flags |= (rounding == eRound) ? 
+    flags |= (rounding == eRound) ?
         CTimeSpan::fSS_Round : CTimeSpan::fSS_Trunc;
     flags |= (zero_mode == CTimeSpan::eSSZ_NoSkipZero) ?
         CTimeSpan::fSS_NoSkipZero : CTimeSpan::fSS_SkipZero;

@@ -28,8 +28,8 @@
  * File Description:
  *   Test for CTime - the standard Date/Time class.
  *
- * NOTE: 
- *   The time change dates for Daylight Saving Time in the US. and 
+ * NOTE:
+ *   The time change dates for Daylight Saving Time in the US. and
  *   Europe are different. Because this test have hardcoded dates, it works
  *   only on the machines with US timezones.
  *
@@ -78,31 +78,31 @@ static void s_TestMisc(void)
 
     // Month and Day name<->num conversion
     {{
-        assert(CTime::MonthNameToNum("Jan")              == CTime::eJanuary); 
-        assert(CTime::MonthNameToNum("January")          == 1); 
-        assert(CTime::MonthNameToNum("JAN")              == CTime::eJanuary); 
-        assert(CTime::MonthNameToNum("JANUARY")          == 1); 
-        assert(CTime::MonthNameToNum("Dec")              == CTime::eDecember); 
-        assert(CTime::MonthNameToNum("December")         == 12); 
-        assert(CTime::MonthNumToName(CTime::eJanuary)    == "January"); 
-        assert(CTime::MonthNumToName(1, CTime::eAbbr)    == "Jan"); 
+        assert(CTime::MonthNameToNum("Jan")              == CTime::eJanuary);
+        assert(CTime::MonthNameToNum("January")          == 1);
+        assert(CTime::MonthNameToNum("JAN")              == CTime::eJanuary);
+        assert(CTime::MonthNameToNum("JANUARY")          == 1);
+        assert(CTime::MonthNameToNum("Dec")              == CTime::eDecember);
+        assert(CTime::MonthNameToNum("December")         == 12);
+        assert(CTime::MonthNumToName(CTime::eJanuary)    == "January");
+        assert(CTime::MonthNumToName(1, CTime::eAbbr)    == "Jan");
         assert(CTime::MonthNumToName(CTime::eDecember,
-                                     CTime::eFull)       == "December"); 
-        assert(CTime::MonthNumToName(12,CTime::eAbbr)    == "Dec"); 
+                                     CTime::eFull)       == "December");
+        assert(CTime::MonthNumToName(12,CTime::eAbbr)    == "Dec");
 
-        assert(CTime::DayOfWeekNameToNum("Sun")          == CTime::eSunday); 
-        assert(CTime::DayOfWeekNameToNum("Sunday")       == 0); 
-        assert(CTime::DayOfWeekNameToNum("SUN")          == CTime::eSunday); 
-        assert(CTime::DayOfWeekNameToNum("SUNDAY")       == 0); 
+        assert(CTime::DayOfWeekNameToNum("Sun")          == CTime::eSunday);
+        assert(CTime::DayOfWeekNameToNum("Sunday")       == 0);
+        assert(CTime::DayOfWeekNameToNum("SUN")          == CTime::eSunday);
+        assert(CTime::DayOfWeekNameToNum("SUNDAY")       == 0);
         assert(CTime::DayOfWeekNameToNum("Sat")          == CTime::eSaturday);
-        assert(CTime::DayOfWeekNameToNum("Saturday")     == 6); 
-        assert(CTime::DayOfWeekNumToName(CTime::eSunday) == "Sunday"); 
-        assert(CTime::DayOfWeekNumToName(0,CTime::eAbbr) == "Sun"); 
+        assert(CTime::DayOfWeekNameToNum("Saturday")     == 6);
+        assert(CTime::DayOfWeekNumToName(CTime::eSunday) == "Sunday");
+        assert(CTime::DayOfWeekNumToName(0,CTime::eAbbr) == "Sun");
         assert(CTime::DayOfWeekNumToName(CTime::eSaturday,
-                                       CTime::eFull)     == "Saturday"); 
-        assert(CTime::DayOfWeekNumToName(6,CTime::eAbbr) == "Sat"); 
+                                       CTime::eFull)     == "Saturday");
+        assert(CTime::DayOfWeekNumToName(6,CTime::eAbbr) == "Sat");
         try {
-            CTime::MonthNameToNum("Month"); 
+            CTime::MonthNameToNum("Month");
             _TROUBLE;
         }
         catch (CTimeException&) {}
@@ -122,7 +122,7 @@ static void s_TestMisc(void)
         {{
             // Year 2000 problem:
             CTime::SetFormat("M/D/Y");
-            CTime t(1999, 12, 30); 
+            CTime t(1999, 12, 30);
             t.AddDay();
             assert(t.AsString() == "12/31/1999");
             t.AddDay();
@@ -356,7 +356,7 @@ static void s_TestMisc(void)
     }}
 
     // Day of week
-    {{   
+    {{
         CTime t(1900, 1, 1);
         int i;
         for (i = 1; t <= CTime(2030, 12, 31); t.AddDay(),i++) {
@@ -462,7 +462,7 @@ static void s_TestFormats(void)
 {
     struct SFormatTest {
         const char* format;
-        int         truncated; 
+        int         truncated;
     };
 
     static const SFormatTest s_Fmt[] = {
@@ -503,11 +503,11 @@ static void s_TestFormats(void)
     for ( int hour = 0; hour < 24; ++hour ) {
         for (int i = 0;  s_Fmt[i].format;  i++) {
             const char* fmt = s_Fmt[i].format;
-            
+
             bool is_UTC = (strchr(fmt, 'Z') ||  strchr(fmt, 'z'));
             CTime t1(2001, 4, 2, hour, 4, 5, 88888888,
                      is_UTC ? CTime::eUTC : CTime::eLocal);
-            
+
             CTime::SetFormat(fmt);
             string t1_str = t1.AsString();
             CTime::SetFormat("MDY__s");
@@ -798,7 +798,7 @@ static void s_TestFormats(void)
             catch (CTimeException&) {}
         }}
         // Check that strict matching is by default.
-        {{  
+        {{
             try {
                 CTime t("2001", "Y/M/D");
                 _TROUBLE;  // by default used strict format matching
@@ -825,7 +825,7 @@ static void s_TestFormats(void)
     //
     // JIRA: CXX-5422
     {{
-        CTimeFormat::EFlags ign = (CTimeFormat::EFlags)(CTimeFormat::fDefault | 
+        CTimeFormat::EFlags ign = (CTimeFormat::EFlags)(CTimeFormat::fDefault |
                                                         CTimeFormat::fMatch_IgnoreSpaces);
 
         // default flags
@@ -848,11 +848,11 @@ static void s_TestFormats(void)
         assert( !CTime::ValidateString("   0101 2001  ", CTimeFormat("MDY")     ));
         assert( !CTime::ValidateString("01/01/2001\n\n", CTimeFormat("M/D/Y")   ));
         assert(  CTime::ValidateString("01/01/2001\n\n", CTimeFormat("M/D/Y ")  ));
-        
+
         // "short" flags
-        assert(  CTime::ValidateString("01/01/2001\n\n", CTimeFormat("M/D/Y",   
+        assert(  CTime::ValidateString("01/01/2001\n\n", CTimeFormat("M/D/Y",
                                                          CTimeFormat::fMatch_ShortFormat)));
-        assert(  CTime::ValidateString("01/01/2001",     CTimeFormat("M/D/Y ",   
+        assert(  CTime::ValidateString("01/01/2001",     CTimeFormat("M/D/Y ",
                                                          CTimeFormat::fMatch_ShortTime)));
         // fMatch_IgnoreSpaces -- all valid
         assert(  CTime::ValidateString("01/01/2001",     CTimeFormat("M/D/Y",  ign) ));
@@ -1016,7 +1016,7 @@ static void s_TestUTC(void)
     }}
     //------------------------------------------------------------------------
     // Process timezone string
-    {{   
+    {{
         CTime t;
         t.SetFormat("M/D/Y h:m:s Z");
         t = "03/12/2001 11:22:33 UTC";
@@ -1030,7 +1030,7 @@ static void s_TestUTC(void)
     }}
     //------------------------------------------------------------------------
     // Day of week
-    {{   
+    {{
         CTime t(2001, 4, 1);
         t.SetFormat("M/D/Y h:m:s w");
         int i;
@@ -1040,7 +1040,7 @@ static void s_TestUTC(void)
     }}
     //------------------------------------------------------------------------
     // Test GetTimeT
-    {{   
+    {{
 
         time_t timer = time(0);
         CTime tgmt(CTime::eCurrent, CTime::eUTC,   CTime::eTZPrecisionDefault);
@@ -1080,7 +1080,7 @@ static void s_TestUTC(void)
         assert(t22.GetTimeT()/3600 - t21.GetTimeT()/3600 == 3);
 
         // Check for underlying implementations not based on time_t (Win/Unix).
-        // Results should be close, but not necessary equal, 
+        // Results should be close, but not necessary equal,
         // and even 'timer' can be greater than 'now'.
         // On Linux this behavior is due to the implementation of timekeeping
         // in the kernel. Note: time() is called after gettimeofday()
@@ -1096,7 +1096,7 @@ static void s_TestUTC(void)
 
     //------------------------------------------------------------------------
     // Test GetTimeTM
-    {{   
+    {{
         CTime tloc(CTime::eCurrent, CTime::eLocal, CTime::eTZPrecisionDefault);
         struct tm l_ = tloc.GetTimeTM();
         CTime tmp(CTime::eCurrent, CTime::eUTC, CTime::eTZPrecisionDefault);
@@ -1113,8 +1113,8 @@ static void s_TestUTC(void)
     }}
     //------------------------------------------------------------------------
     // Test TimeZoneOffset (1) -- EST timezone only
-    {{  
-        CTime tw(2001, 1, 1, 12); 
+    {{
+        CTime tw(2001, 1, 1, 12);
         CTime ts(2001, 6, 1, 12);
         assert(tw.TimeZoneOffset() / 3600 == -5);
         assert(ts.TimeZoneOffset() / 3600 == -4);
@@ -1128,8 +1128,8 @@ static void s_TestUTC(void)
     }}
     //------------------------------------------------------------------------
     // Test TimeZoneOffset (2) -- EST timezone only
-    {{   
-        CTime tw(2001, 6, 1, 12); 
+    {{
+        CTime tw(2001, 6, 1, 12);
         CTime ts(2002, 1, 1, 12);
         assert(tw.TimeZoneOffset() / 3600 == -4);
         assert(ts.TimeZoneOffset() / 3600 == -5);
@@ -1138,13 +1138,13 @@ static void s_TestUTC(void)
             if ((tw.TimeZoneOffset() / 3600) == -5) {
                 ERR_POST(Note << "First non daylight saving day = " + STR(tw));
                 break;
-             
+
             }
         }
     }}
     //------------------------------------------------------------------------
     // Test AdjustTime -- EST timezone only
-    {{   
+    {{
         CTime::SetFormat("M/D/Y h:m:s");
         CTime t("03/11/2007 01:01:00");
         CTime tn;
@@ -1152,10 +1152,10 @@ static void s_TestUTC(void)
 
         t.SetTimeZone(CTime::eUTC);
         tn = t;
-        tn.AddDay(5);  
+        tn.AddDay(5);
         assert(tn.AsString() == "03/16/2007 01:01:00");
         tn = t;
-        tn.AddDay(40); 
+        tn.AddDay(40);
         assert(tn.AsString() == "04/20/2007 01:01:00");
 
         t.SetTimeZone(CTime::eLocal);
@@ -1170,49 +1170,49 @@ static void s_TestUTC(void)
         t.SetTimeZonePrecision(CTime::eMonth);
         tn = t;
         tn.AddDay(5);
-        tn = t; 
+        tn = t;
         tn.AddMonth(-1);
         assert(tn.AsString() == "02/11/2007 01:01:00");
-        tn = t; 
+        tn = t;
         tn.AddMonth(+1);
         assert(tn.AsString() == "04/11/2007 02:01:00");
 
         t.SetTimeZonePrecision(CTime::eDay);
         tn = t;
-        tn.AddDay(-1); 
+        tn.AddDay(-1);
         assert(tn.AsString() == "03/10/2007 01:01:00");
-        tn.AddDay();   
+        tn.AddDay();
         assert(tn.AsString() == "03/11/2007 01:01:00");
         tn = t;
-        tn.AddDay(); 
+        tn.AddDay();
         assert(tn.AsString() == "03/12/2007 02:01:00");
 
         t.SetTimeZonePrecision(CTime::eHour);
-        tn = t; 
+        tn = t;
         tn.AddHour(-3);
-        CTime te = t; 
+        CTime te = t;
         te.AddHour(3);
         assert(tn.AsString() == "03/10/2007 22:01:00");
         assert(te.AsString() == "03/11/2007 05:01:00");
-        CTime th = tn; 
+        CTime th = tn;
         th.AddHour(49);
         assert(th.AsString() == "03/13/2007 00:01:00");
 
-        tn = "11/04/2007 00:01:00"; 
+        tn = "11/04/2007 00:01:00";
         tn.SetTimeZonePrecision(CTime::eHour);
-        te = tn; 
-        tn.AddHour(-3); 
+        te = tn;
+        tn.AddHour(-3);
         te.AddHour(9);
         assert(tn.AsString() == "11/03/2007 21:01:00");
         assert(te.AsString() == "11/04/2007 08:01:00");
-        th = tn; 
+        th = tn;
         th.AddHour(49);
         assert(th.AsString() == "11/05/2007 21:01:00");
 
-        tn = "11/04/2007 09:01:00"; 
+        tn = "11/04/2007 09:01:00";
         tn.SetTimeZonePrecision(CTime::eHour);
-        te = tn; 
-        tn.AddHour(-10); 
+        te = tn;
+        tn.AddHour(-10);
         te.AddHour(+10);
         assert(tn.AsString() == "11/04/2007 00:01:00");
         assert(te.AsString() == "11/04/2007 19:01:00");
@@ -1226,7 +1226,7 @@ static void s_TestUTC(void)
 //
 // Calendars and Time zones available in STD lib since version 201907L:
 // https://en.cppreference.com/w/cpp/experimental/feature_test.html#cpp_lib_chrono
-// 
+//
 //============================================================================
 
 static void s_TestAgainstChrono(void)
@@ -1248,7 +1248,7 @@ static void s_TestAgainstChrono(void)
 
     // On Windows CTime works with last DST rules for a current timezone only.
     // In the the United States they changed by the Energy Policy Act of 2005,
-    // which took effect in 2007. That law moved the start of DST to 
+    // which took effect in 2007. That law moved the start of DST to
     // the second Sunday in March and the end to the first Sunday in November
     // each year - and that schedule is still in use today.
     // The std::chrono can use full tzdata, so it produce correct local time.
@@ -1284,7 +1284,7 @@ static void s_TestAgainstChrono(void)
         ct.ToLocalTime();
         string ct_loc = ct.AsString();
         assert(ct.GetTimeT() == timer);
-        
+
         // CTime: convert back to UTC
         ct.ToUniversalTime();
         assert(ct_utc == ct.AsString());
@@ -1296,11 +1296,11 @@ static void s_TestAgainstChrono(void)
             cout << s_loc << " - " << ct_loc << endl;
             sys_info info = tz_loc->get_info(t);
             if (info.save != std::chrono::minutes{ 0 }) {
-                cout << "DST is active. Saving: " << info.save.count() << " min. " 
+                cout << "DST is active. Saving: " << info.save.count() << " min. "
                         << "Offset from UTC: " << info.offset.count() / 3600 << " hours." << endl;
             }
             else {
-                cout << "Standard Time (no DST). " 
+                cout << "Standard Time (no DST). "
                         << "Offset from UTC: " << info.offset.count() / 3600 << " hours." << endl;
             }
         #endif
@@ -1329,7 +1329,7 @@ static void s_TestAgainstChrono(void)
 
 #if ENABLE_SPEED_TESTS
 
-static void s_TestUTCSpeedRun(string comment, CTime::ETimeZone tz, 
+static void s_TestUTCSpeedRun(string comment, CTime::ETimeZone tz,
                               CTime::ETimeZonePrecision tzp)
 {
     CTime t(CTime::eCurrent, tz, tzp);
@@ -1344,7 +1344,7 @@ static void s_TestUTCSpeedRun(string comment, CTime::ETimeZone tz,
 #endif
 
     t.SetFormat("M/D/Y h:m:s");
-    t = "03/31/2001 00:00:00"; 
+    t = "03/31/2001 00:00:00";
 
     timer.Start();
     for (long i = 0; i < kCount; i++) {
@@ -1451,15 +1451,15 @@ static void s_TestTimeSpan(void)
             t = "-123.4";
             t += CTimeSpan("1.0");
             assert(t == CTimeSpan("-122.4"));
-            t += CTimeSpan("222.4");  
+            t += CTimeSpan("222.4");
             assert(t == CTimeSpan("100.0") );
-            t -= CTimeSpan("50.1");  
+            t -= CTimeSpan("50.1");
             assert(t == CTimeSpan("49.9"));
-            t += CTimeSpan("0.1");  
+            t += CTimeSpan("0.1");
             assert(t == CTimeSpan("50.0"));
-            t += CTimeSpan("3.7");  
+            t += CTimeSpan("3.7");
             assert(t == CTimeSpan("53.7"));
-            t -= CTimeSpan("3.8");  
+            t -= CTimeSpan("3.8");
             assert(t == CTimeSpan("49.9"));
         }}
         // And now the same with another format "-S.n".
@@ -1474,17 +1474,17 @@ static void s_TestTimeSpan(void)
             assert(t == CTimeSpan("-8.999999999"));
 
             t = "-123.4";
-            t += CTimeSpan("1.0");  
+            t += CTimeSpan("1.0");
             assert(t == CTimeSpan("-122.4"));
-            t += CTimeSpan("222.4");  
+            t += CTimeSpan("222.4");
             assert(t == CTimeSpan("100.0") );
-            t -= CTimeSpan("50.1");  
+            t -= CTimeSpan("50.1");
             assert(t == CTimeSpan("49.999999999"));
-            t += CTimeSpan("0.1");  
+            t += CTimeSpan("0.1");
             assert(t == CTimeSpan("50.0"));
-            t += CTimeSpan("3.7");  
+            t += CTimeSpan("3.7");
             assert(t == CTimeSpan("53.7"));
-            t -= CTimeSpan("3.8");  
+            t -= CTimeSpan("3.8");
             assert(t == CTimeSpan("49.999999999"));
         }}
     }}
@@ -1592,19 +1592,19 @@ static void s_TestTimeSpan_AssignFromSmartString(void)
         { "\t ",             CTimeSpan()              },
         { "1s",              CTimeSpan(0,  0,  0,  1) },
         { "44s",             CTimeSpan(0,  0,  0, 44) },
-        { "35m",             CTimeSpan(0,  0, 35,  0) }, 
-        { "1d 13h 35m 44s",  CTimeSpan(1, 13, 35, 44) }, 
-        { "1d13h35m44s",     CTimeSpan(1, 13, 35, 44) }, 
-        { "13h 35m 44s",     CTimeSpan(0, 13, 35, 44) }, 
-        { "35m 44s",         CTimeSpan(0,  0, 35, 44) }, 
-        { "1d 13h 35m",      CTimeSpan(1, 13, 35,  0) }, 
-        { "13h 35m",         CTimeSpan(0, 13, 35,  0) }, 
-        { "1d 44s",          CTimeSpan(1,  0,  0, 44) }, 
-        { "1d 13h",          CTimeSpan(1, 13,  0,  0) }, 
-        { "1d 35m 44s",      CTimeSpan(1,  0, 35, 44) }, 
-        { "1 day 35m 3.4s",  CTimeSpan(1,  0, 35,  3, 400000000) }, 
-        { "1d 35m 44s 3ms",  CTimeSpan(1,  0, 35, 44,   3000000) }, 
-        { "2mo 13h",         CTimeSpan(2*(long)kAverageSecondsPerMonth + 13*3600L, 0) }, 
+        { "35m",             CTimeSpan(0,  0, 35,  0) },
+        { "1d 13h 35m 44s",  CTimeSpan(1, 13, 35, 44) },
+        { "1d13h35m44s",     CTimeSpan(1, 13, 35, 44) },
+        { "13h 35m 44s",     CTimeSpan(0, 13, 35, 44) },
+        { "35m 44s",         CTimeSpan(0,  0, 35, 44) },
+        { "1d 13h 35m",      CTimeSpan(1, 13, 35,  0) },
+        { "13h 35m",         CTimeSpan(0, 13, 35,  0) },
+        { "1d 44s",          CTimeSpan(1,  0,  0, 44) },
+        { "1d 13h",          CTimeSpan(1, 13,  0,  0) },
+        { "1d 35m 44s",      CTimeSpan(1,  0, 35, 44) },
+        { "1 day 35m 3.4s",  CTimeSpan(1,  0, 35,  3, 400000000) },
+        { "1d 35m 44s 3ms",  CTimeSpan(1,  0, 35, 44,   3000000) },
+        { "2mo 13h",         CTimeSpan(2*(long)kAverageSecondsPerMonth + 13*3600L, 0) },
         { "2y 1 nanosecond", CTimeSpan(2*(long)kAverageSecondsPerYear, 1) },
 
         // fractional values
@@ -1652,9 +1652,9 @@ static void s_TestTimeSpan_AssignFromSmartString(void)
         { "1",        CTimeSpan() },   // no time specifier
         { "s",        CTimeSpan() },   // no value
         { "2k",       CTimeSpan() },   // unknown specifier
-        { "1d 2d",    CTimeSpan() },   // repetitions not allowed 
-        { "1day 2d",  CTimeSpan() },   // repetitions not allowed 
-        { "1.2s 3ns", CTimeSpan() },   // implicit repetitions not allowed 
+        { "1d 2d",    CTimeSpan() },   // repetitions not allowed
+        { "1day 2d",  CTimeSpan() },   // repetitions not allowed
+        { "1.2s 3ns", CTimeSpan() },   // implicit repetitions not allowed
         { "1..2s",    CTimeSpan() },   // double ..
         // stopper
         { NULL,       CTimeSpan() }
@@ -2343,14 +2343,14 @@ static void s_TestTimeout(void)
         // Nanoseconds truncates to 0 here
         ts = t.GetAsTimeSpan();
         assert(ts.GetCompleteSeconds() == 1);
-        assert(ts.GetNanoSecondsAfterSecond() == 200); 
+        assert(ts.GetNanoSecondsAfterSecond() == 200);
         assert(ts == ts1);
 
         // Microseconds correcly converts to nanoseconds
         t = ts2;
         ts = t.GetAsTimeSpan();
         assert(ts.GetCompleteSeconds() == 1);
-        assert(ts.GetNanoSecondsAfterSecond() == 200000); 
+        assert(ts.GetNanoSecondsAfterSecond() == 200000);
         assert(ts == ts2);
 
         // Cannot copy from negative time span
