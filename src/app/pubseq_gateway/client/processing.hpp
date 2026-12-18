@@ -166,6 +166,7 @@ private:
     void Fill(shared_ptr<CPSG_Processor> processor);
     void Fill(shared_ptr<CPSG_IpgInfo> ipg_info);
     void Fill(shared_ptr<CPSG_AccVerHistory> acc_ver_history);
+    void Fill(shared_ptr<CPSG_ReplyData> reply_data);
 
     void SetBase64Data(const string& data);
 

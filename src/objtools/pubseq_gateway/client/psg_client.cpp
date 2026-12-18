@@ -379,6 +379,15 @@ CPSG_ReplyItem* CPSG_Reply::SImpl::CreateImpl(CPSG_SkippedBlob::EReason reason, 
     return new CPSG_SkippedBlob(std::move(id), reason, std::move(sent_seconds_ago), std::move(time_until_resend));
 }
 
+CPSG_ReplyItem* CPSG_Reply::SImpl::CreateImpl(SPSG_Reply::SItem::TTS& item_ts, const SPSG_Args& args)
+{
+    unique_ptr<CPSG_ReplyData> rv(new CPSG_ReplyData(
+            args.GetValue<string>("data_type"), args.GetValue<string>("fmt"), args.GetValue<string>("compression")));
+    rv->m_Stream.reset(new SPSG_RStream(item_ts));
+    rv->m_AssocIds = args.GetValue("assoc_id");
+    return rv.release();
+}
+
 CPSG_Processor::EProgressStatus s_GetProgressStatus(const SPSG_Args& args)
 {
     const auto& progress = args.GetValue("progress");
@@ -417,6 +426,7 @@ CPSG_ReplyItem* CPSG_Reply::SImpl::CreateImpl(SPSG_Reply::SItem::TTS& item_ts, S
             case CPSG_ReplyItem::eProcessor:        return new CPSG_Processor(s_GetProgressStatus(args));
             case CPSG_ReplyItem::eIpgInfo:          return CreateImpl(new CPSG_IpgInfo, chunks);
             case CPSG_ReplyItem::eAccVerHistory:    return CreateImpl(new CPSG_AccVerHistory, chunks);
+            case CPSG_ReplyItem::eReplyData:        return CreateImpl(item_ts, args);
             case CPSG_ReplyItem::eEndOfReply:       return nullptr;
         }
 
@@ -481,7 +491,7 @@ SItemTypeAndReason SItemTypeAndReason::Get(SPSG_Args& args, bool raw)
         case SPSG_Args::eProcessor:      return CPSG_ReplyItem::eProcessor;
         case SPSG_Args::eIpgInfo:        return CPSG_ReplyItem::eIpgInfo;
         case SPSG_Args::eAccVerHistory:  return CPSG_ReplyItem::eAccVerHistory;
-        case SPSG_Args::eReplyData:      return CPSG_ReplyItem::eEndOfReply; // CXX-14518 Phase 1: Suppress warning
+        case SPSG_Args::eReplyData:      return CPSG_ReplyItem::eReplyData;
         case SPSG_Args::eUnknownItem:
             if (!raw) break;
             args.ConvertToRaw(item_type.second, raw_last_modified);
@@ -515,6 +525,8 @@ shared_ptr<CPSG_ReplyItem> CPSG_Reply::SImpl::Create(SPSG_Reply::SItem::TTS& ite
         rv->m_Reply = user_reply.lock();
         rv->m_ProcessorId = args.GetValue("processor_id");
         _ASSERT(rv->m_Reply);
+
+        item_locked->user_item = rv;
     }
 
     return rv;
@@ -1447,6 +1459,44 @@ CPSG_BlobId CPSG_AccVerHistory::GetBlobId() const
 TGi CPSG_AccVerHistory::GetChain() const
 {
     return static_cast<TGi>(m_Data.GetInteger("chain"));
+}
+
+
+CPSG_ReplyData::CPSG_ReplyData(string data_type, string format, string compression) :
+    CPSG_ReplyItem(eReplyData),
+    m_DataType(std::move(data_type)),
+    m_Format(format.empty() ? "json" : std::move(format)),
+    m_Compression(std::move(compression))
+{
+}
+
+
+CPSG_ReplyData::TAssocItems CPSG_ReplyData::GetAssocItems() const
+{
+    TAssocItems rv;
+    vector<CTempString> ids;
+    NStr::Split(m_AssocIds, ",", ids, NStr::fSplit_Tokenize);
+
+    if (ids.empty()) return rv;
+
+    auto items_locked = GetReply()->m_Impl->reply->items.GetLock();
+
+    for (auto& item : *items_locked) {
+        // user_item must be checked before item_id,
+        // as an item can appear in the list before its args are initialized
+
+        auto item_locked = item.GetLock();
+        if (item_locked->user_item.expired()) continue;
+
+        const CTempString id(item_locked->args.GetValue("item_id"));
+        if (find(ids.begin(), ids.end(), id) == ids.end()) continue;
+
+        if (auto assoc_item = item_locked->user_item.lock()) {
+            rv.push_back(std::move(assoc_item));
+        }
+    }
+
+    return rv;
 }
 
 

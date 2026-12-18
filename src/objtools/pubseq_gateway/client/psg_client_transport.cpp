@@ -404,6 +404,7 @@ struct SPSG_StatsCounters::SGroup<SPSG_StatsCounters::eReplyItem>
         CPSG_ReplyItem::eProcessor,
         CPSG_ReplyItem::eIpgInfo,
         CPSG_ReplyItem::eAccVerHistory,
+        CPSG_ReplyItem::eReplyData,
         CPSG_ReplyItem::eEndOfReply,
     };
 
@@ -420,6 +421,7 @@ struct SPSG_StatsCounters::SGroup<SPSG_StatsCounters::eReplyItem>
             case CPSG_ReplyItem::eProcessor:            return "processor";
             case CPSG_ReplyItem::eIpgInfo:              return "ipg_info";
             case CPSG_ReplyItem::eAccVerHistory:        return "acc_ver_history";
+            case CPSG_ReplyItem::eReplyData:            return "reply_data";
             case CPSG_ReplyItem::eEndOfReply:           return "end_of_reply";
         }
 
@@ -757,6 +759,7 @@ void SPSG_Reply::SItem::Reset()
 {
     chunks.clear();
     args = SPSG_Args{};
+    user_item.reset();
     expected = null;
     received = 0;
     state.Reset();
@@ -1079,7 +1082,7 @@ int SPSG_Request::UpdateItem(SPSG_Args::EItemType item_type, SPSG_Reply::SItem& 
     auto get_status = [&]() { return args.GetValue<int, nothrow>("status"); };
     auto can_retry_503 = [&](auto s, auto m) { return (s == CRequestStatus::e503_ServiceUnavailable) && Retry(m); };
 
-    const bool is_streaming = item_type == SPSG_Args::eBlob;
+    const bool is_streaming = item_type == SPSG_Args::eBlob || item_type == SPSG_Args::eReplyData;
     ++item.received;
 
     auto chunk_type = args.GetValue<SPSG_Args::eChunkType>();

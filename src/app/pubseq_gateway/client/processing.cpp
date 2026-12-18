@@ -170,6 +170,17 @@ CJsonResponse::CJsonResponse(EPSG_Status status, TItem item, TArgs&&... args) :
     CJsonResponse()
 {
     Format(status, item, args...);
+
+    if constexpr (is_same_v<TItem, shared_ptr<CPSG_ReplyItem>>) {
+        if (m_Error || status != EPSG_Status::eSuccess || item->GetType() != CPSG_ReplyItem::eReplyData) return;
+
+        auto assoc_items = m_JsonObj["assoc_items"].SetArray();
+        for (const auto& assoc_item : static_pointer_cast<CPSG_ReplyData>(item)->GetAssocItems()) {
+            CJsonResponse result_doc;
+            result_doc.Format(assoc_item->GetStatus(CDeadline::eNoWait), assoc_item, args...);
+            assoc_items.push_back(result_doc.GetObject());
+        }
+    }
 }
 
 template <class TItem, class... TArgs>
@@ -243,6 +254,7 @@ const char* s_GetItemName(CPSG_ReplyItem::EType type, bool trouble = true)
         case CPSG_ReplyItem::eProcessor:      return "Processor";
         case CPSG_ReplyItem::eIpgInfo:        return "IpgInfo";
         case CPSG_ReplyItem::eAccVerHistory:  return "AccVerHistory";
+        case CPSG_ReplyItem::eReplyData:      return "ReplyData";
         case CPSG_ReplyItem::eEndOfReply:     if (!trouble) return "Reply"; _TROUBLE;
     }
 
@@ -310,6 +322,9 @@ void CJsonResponse::Fill(EPSG_Status reply_item_status, shared_ptr<CPSG_ReplyIte
 
         case CPSG_ReplyItem::eAccVerHistory:
             return Fill(static_pointer_cast<CPSG_AccVerHistory>(reply_item));
+
+        case CPSG_ReplyItem::eReplyData:
+            return Fill(static_pointer_cast<CPSG_ReplyData>(reply_item));
 
         case CPSG_ReplyItem::eEndOfReply:
             _TROUBLE;
@@ -544,6 +559,42 @@ static unique_ptr<CCompressionIStream> s_OpenDecompressionStream(istream& input,
     }
 
     return nullptr;
+}
+
+static bool s_ReadReplyJson(CJson_Document& json, const string& data, const string& compression)
+{
+    istringstream input(data);
+    if (auto stream = s_OpenDecompressionStream(input, compression)) {
+        ostringstream decoded;
+        decoded << stream->rdbuf();
+        if (!decoded || stream->GetStatus() == CCompressionProcessor::eStatus_Error) return false;
+
+        input.str(std::move(decoded).str());
+        input.clear();
+    } else if (!compression.empty()) {
+        return false;
+    }
+    return json.Read(input) && (input >> ws).eof();
+}
+
+void CJsonResponse::Fill(shared_ptr<CPSG_ReplyData> reply_data)
+{
+    Set("data_type", reply_data->GetDataType());
+    Set("format", reply_data->GetFormat());
+    if (!reply_data->GetCompression().empty()) Set("compression", reply_data->GetCompression());
+    m_JsonObj.insert_array("assoc_items");
+
+    string data{istreambuf_iterator<char>(reply_data->GetStream()), istreambuf_iterator<char>()};
+
+    if (NStr::EqualNocase(reply_data->GetFormat(), "json")) {
+        CJson_Document json;
+        if (s_ReadReplyJson(json, data, reply_data->GetCompression())) {
+            m_JsonObj["data"].AssignCopy(json);
+            return;
+        }
+    }
+
+    SetBase64Data(data);
 }
 
 void CJsonResponse::AddMessage(const SPSG_Message& message)

@@ -699,6 +699,7 @@ public:
         eIpgInfo,
         eNamedAnnotStatus,
         eAccVerHistory,
+        eReplyData,
         eEndOfReply,    ///< No more items expected in the (overall!) reply
     };
 
@@ -1135,6 +1136,45 @@ private:
 
 
 
+/// Auxiliary reply data in an arbitrary serialization format.
+
+class CPSG_ReplyData : public CPSG_ReplyItem
+{
+public:
+    /// Get the stream from which to read the item's content.
+    /// @note  If no content, then reading from the stream will result in EOF.
+    istream& GetStream() const { return *m_Stream; }
+
+    /// Get the payload type, e.g. "bioseq_match"
+    const string& GetDataType() const { return m_DataType; }
+
+    /// Get the serialization format, e.g. "json"
+    const string& GetFormat() const { return m_Format; }
+
+    /// Get the payload compression, or an empty string if none
+    const string& GetCompression() const { return m_Compression; }
+
+    /// Get items associated with this reply data
+    /// @{
+    using TAssocItem = shared_ptr<CPSG_ReplyItem>;
+    using TAssocItems = vector<TAssocItem>;
+    TAssocItems GetAssocItems() const;
+    /// @}
+
+private:
+    CPSG_ReplyData(string data_type, string format, string compression = {});
+
+    unique_ptr<istream> m_Stream;
+    string m_DataType;
+    string m_Format;
+    string m_Compression;
+    string m_AssocIds;
+
+    friend class CPSG_Reply;
+};
+
+
+
 /// PSG reply -- corresponds to a PSG request. It is used to retrieve data 
 /// (accession resolution; bio-sequence; annotation blobs) from the storage.
 /// 
@@ -1188,6 +1228,7 @@ private:
 
     friend class CPSG_Queue;
     friend class CPSG_EventLoop;
+    friend class CPSG_ReplyData;
     friend class CPSG_Misc;
 };
 

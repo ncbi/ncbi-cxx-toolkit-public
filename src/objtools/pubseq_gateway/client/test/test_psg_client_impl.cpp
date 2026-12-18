@@ -1512,6 +1512,136 @@ bool SPSG_TestAccess::x_HasDrainingSession(const SPSG_ServerSessions& server_ses
 END_NCBI_SCOPE
 
 BOOST_AUTO_TEST_SUITE(PSG)
+
+struct SReplyItemFixture : private CPSG_Queue
+{
+    SPSG_Params params;
+    shared_ptr<SPSG_Reply> transport = make_shared<SPSG_Reply>("", params, make_shared<TPSG_Queue>());
+    shared_ptr<CPSG_Reply> reply = SImpl::CreateReply(transport, make_shared<CPSG_Request_Resolve>(CPSG_BioId("1")));
+    shared_ptr<SPSG_Request> request = make_shared<SPSG_Request>(
+            string(), transport, CDiagContext::GetRequestContext().Clone(), params);
+    SPSG_TimedRequest timed_request{request};
+
+    void Receive(const string& args, const string& data = {})
+    {
+        ReceiveItem("item_id=2&item_type=reply_data&processor_id=Cassandra-resolve&data_type=bioseq_match&" + args, data);
+    }
+
+    void ReceiveItem(const string& args, const string& data = {})
+    {
+        const auto wire = "\n\nPSG-Reply-Chunk: " + args + "&size=" + to_string(data.size()) + '\n' + data;
+        auto [processor_id, req] = timed_request.Get();
+        BOOST_REQUIRE(req);
+        BOOST_REQUIRE(req->OnReplyData(processor_id, wire.data(), wire.size(), false) == SPSG_Request::eContinue);
+    }
+};
+
+template <class TItem>
+static shared_ptr<TItem> s_CheckStreamingBeforeCompletion(const string& item_args)
+{
+    SReplyItemFixture fixture;
+    const string prefix = "item_id=2&" + item_args + "&";
+    fixture.ReceiveItem(prefix + "chunk_type=data&blob_chunk=0", "abc");
+    BOOST_REQUIRE(fixture.transport->queue->WaitForEvents(CDeadline::eNoWait));
+    auto data = dynamic_pointer_cast<TItem>(fixture.reply->GetNextItem(CDeadline::eNoWait));
+    BOOST_REQUIRE(data);
+    BOOST_REQUIRE(data->GetStatus(CDeadline::eNoWait) == EPSG_Status::eInProgress);
+
+    auto& stream = data->GetStream();
+    char first[3];
+    BOOST_REQUIRE(stream.read(first, sizeof(first)));
+    BOOST_CHECK_EQUAL(string(first, sizeof(first)), "abc");
+
+    fixture.ReceiveItem(prefix + "chunk_type=data&blob_chunk=1", string("\0z", 2));
+    BOOST_CHECK(!fixture.transport->queue->WaitForEvents(CDeadline::eNoWait));
+    fixture.ReceiveItem(prefix + "chunk_type=meta&n_chunks=3");
+    BOOST_CHECK(fixture.transport->queue->WaitForEvents(CDeadline::eNoWait));
+    const string rest{istreambuf_iterator<char>(stream), istreambuf_iterator<char>()};
+    BOOST_CHECK_EQUAL(rest, string("\0z", 2));
+    BOOST_CHECK(data->GetStatus(CDeadline::eNoWait) == EPSG_Status::eSuccess);
+    BOOST_CHECK(!fixture.reply->GetNextItem(CDeadline::eNoWait));
+    return data;
+}
+
+BOOST_AUTO_TEST_CASE(BlobStreamsBeforeCompletion)
+{
+    s_CheckStreamingBeforeCompletion<CPSG_BlobData>("item_type=blob&blob_id=1.2");
+}
+
+BOOST_AUTO_TEST_CASE(AssociatedItemLifetime)
+{
+    for (bool target_first : { false, true }) {
+        SReplyItemFixture fixture;
+        auto receive_target = [&] {
+            fixture.ReceiveItem("item_id=1&item_type=bioseq_info&chunk_type=meta&n_chunks=1&status=300");
+            return fixture.reply->GetNextItem(CDeadline::eNoWait);
+        };
+
+        shared_ptr<CPSG_ReplyItem> target;
+        if (target_first) target = receive_target();
+        fixture.Receive("assoc_id=1&chunk_type=data_and_meta&n_chunks=1");
+        auto data = dynamic_pointer_cast<CPSG_ReplyData>(fixture.reply->GetNextItem(CDeadline::eNoWait));
+        BOOST_REQUIRE(data);
+        if (!target_first) {
+            BOOST_CHECK(data->GetAssocItems().empty());
+            target = receive_target();
+        }
+
+        BOOST_REQUIRE(target);
+        auto associated = data->GetAssocItems();
+        BOOST_REQUIRE_EQUAL(associated.size(), 1u);
+        BOOST_CHECK(associated.front() == target);
+        weak_ptr<CPSG_ReplyItem> observed = target;
+        target.reset();
+        BOOST_CHECK(!observed.expired());
+        associated.clear();
+        BOOST_CHECK(observed.expired());
+        BOOST_CHECK(data->GetAssocItems().empty());
+    }
+}
+
+BOOST_AUTO_TEST_CASE(CommaSeparatedAssociations)
+{
+    for (bool use_curl_args : { false, true }) {
+        SPSG_ArgsImpl::Set(use_curl_args);
+        SReplyItemFixture fixture;
+        fixture.ReceiveItem("item_id=1&item_type=bioseq_info&chunk_type=meta&n_chunks=1");
+        auto first = fixture.reply->GetNextItem(CDeadline::eNoWait);
+        BOOST_REQUIRE(first);
+        // The padded " 2 " must not match the reply data's own item_id=2.
+        fixture.Receive("assoc_id=3,,99,%202%20,1,3&chunk_type=data_and_meta&n_chunks=1");
+        auto data = dynamic_pointer_cast<CPSG_ReplyData>(fixture.reply->GetNextItem(CDeadline::eNoWait));
+        BOOST_REQUIRE(data);
+        auto associated = data->GetAssocItems();
+        BOOST_REQUIRE_EQUAL(associated.size(), 1u);
+        BOOST_CHECK(associated.front() == first);
+
+        fixture.ReceiveItem("item_id=3&item_type=processor&chunk_type=meta&n_chunks=1&progress=done");
+        auto last = fixture.reply->GetNextItem(CDeadline::eNoWait);
+        BOOST_REQUIRE(last);
+        associated = data->GetAssocItems();
+        BOOST_REQUIRE_EQUAL(associated.size(), 2u);
+        BOOST_CHECK(std::ranges::find(associated, first) != associated.end());
+        BOOST_CHECK(std::ranges::find(associated, last) != associated.end());
+    }
+}
+
+BOOST_AUTO_TEST_CASE(BinaryStreamsBeforeCompletion)
+{
+    auto data = s_CheckStreamingBeforeCompletion<CPSG_ReplyData>(
+            "item_type=reply_data&data_type=bioseq_match&compression=gzip");
+    BOOST_CHECK_EQUAL(data->GetCompression(), "gzip");
+}
+
+BOOST_AUTO_TEST_CASE(EmptyBinaryReachesEOF)
+{
+    SReplyItemFixture fixture;
+    fixture.Receive("chunk_type=data_and_meta&n_chunks=1");
+    auto data = dynamic_pointer_cast<CPSG_ReplyData>(fixture.reply->GetNextItem(CDeadline::eNoWait));
+    BOOST_REQUIRE(data);
+    BOOST_CHECK_EQUAL(data->GetStream().peek(), char_traits<char>::eof());
+}
+
 BOOST_AUTO_TEST_SUITE(Discovery)
 
 BOOST_AUTO_TEST_CASE(PreservesDiscoveredService)

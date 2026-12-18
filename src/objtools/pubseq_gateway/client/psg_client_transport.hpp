@@ -543,6 +543,7 @@ struct SPSG_Reply
 
         vector<SPSG_Chunk> chunks;
         SPSG_Args args;
+        weak_ptr<CPSG_ReplyItem> user_item;
         SPSG_Nullable<size_t> expected;
         size_t received = 0;
         SState state;
