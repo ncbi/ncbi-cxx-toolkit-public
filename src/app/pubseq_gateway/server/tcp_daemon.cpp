@@ -624,7 +624,9 @@ void CTcpWorker::WakeWorker(weak_ptr<void>  fetch)
         // thread. This is Cassandra reporting that there is an event (data or error).
 
         m_CallbackQueue.Push(fetch);
-        uv_async_send(&m_internal->m_async_work);
+        int     ret = uv_async_send(&m_internal->m_async_work);
+        if (ret < 0)
+            PSG_ERROR("Wake worker async send error: " + string(uv_strerror(ret)));
     }
 }
 
