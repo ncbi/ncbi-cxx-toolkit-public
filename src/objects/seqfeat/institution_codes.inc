@@ -30,9 +30,9 @@
  *
  */
 
-/* time_t value corresponding to Thu Dec 10 05:33:04 EST 2026; formally
+/* time_t value corresponding to Sat Dec 19 05:33:04 EST 2026; formally
  * expressed as unsigned long so output can stand fully on its own. */
-static const unsigned long kInstitutionCollectionCodeList_Timestamp = 1796898784UL;
+static const unsigned long kInstitutionCollectionCodeList_Timestamp = 1797676384UL;
 static const char* const kInstitutionCollectionCodeList[] = {
 "# $Id$",
 "A\ts\tArnold Arboretum, Harvard University\t\t\t",
@@ -551,6 +551,7 @@ static const char* const kInstitutionCollectionCodeList[] = {
 "BBS\ts\tUniversity of Suriname\t\t\t",
 "BBSL\ts\tBee Biology and Systematics Laboratory\t\t\t",
 "BBSUK\ts\tNational Museum and Gallery, Department of Biodiversity and Systematic Biology\t\t\t",
+"BC\ts\tInstitut Botanic de Barcelona\t\t\t",
 "BC<ESP>\ts\tInstitut Botanic de Barcelona\t\t\t",
 "BCAC\tsc\tBashkortostan Collection of Algae and Cyanobacteria\t\t\t",
 "BCB\ts\tUniversitat Autonoma de Barcelona, Unitat de Botanica\t\t\t",
@@ -2911,6 +2912,7 @@ static const char* const kInstitutionCollectionCodeList[] = {
 "GUD\ts\tThe Gandhigram Rural Institute (Deemed to be University)\t\t\t",
 "GUH\ts\tHNB Garhwal University, Botany Department\t\t\t",
 "GUIDE\ts\tGujarat Desert Ecology Herbarium\t\t\t",
+"GUIH\ts\tUniversity of Guilan\t\t\t",
 "GUL\ts\tSuleyman Demirel University\t\t\t",
 "GUM\ts\tGlasgow University Museum (Hunter Museum)\t\t\t",
 "GUM<IRN>\ts\tGuilan University Mycological Herbarium\t\t\t",
@@ -3100,6 +3102,7 @@ static const char* const kInstitutionCollectionCodeList[] = {
 "HER<ZAF>\ts\tHermanus Botanical Society\t\t\t",
 "HERA\ts\tAltinbas University\t\t\t",
 "HERBAM\ts\tUniversidade do Estado de Mato Grosso\t\t\t",
+"HERSIN\ts\tSociedad Jardin Botanico de Los Mochis\t\t\t",
 "HERT\ts\tFundacao Universidade Estadual do Ceara\t\t\t",
 "HERVA\ts\tUniversidade Federal de Mato Grosso\t\t\t",
 "HERW\ts\tUniversity of State of Rio Grande do Sul\t\t\t",
@@ -4071,6 +4074,7 @@ static const char* const kInstitutionCollectionCodeList[] = {
 "JBB\ts\tJardin Botanico Jose Celestino Mutis\t\t\t",
 "JBC\tb\tFrancisco Javier Clavijero Botanic Garden\t\t\t",
 "JBCC\ts\tAlaska State Museum\t\t\t",
+"JBCLM\ts\tJardin Botanico de Castilla-La Mancha\t\t\t",
 "JBCVC\tsb\tJardin Botanico Canario Viera y Clavijo\t\t\t",
 "JBG\ts\tJohannesburg Botanic Garden\t\t\t",
 "JBGE\ts\tJardin Botanique de Geneve\t\t\t",
@@ -4373,6 +4377,7 @@ static const char* const kInstitutionCollectionCodeList[] = {
 "KRFB\ts\tUniversity of Agriculture\t\t\t",
 "KRG\ts\tWestfield Museum\t\t\t",
 "KRIB\ts\tKorea Research Institute of Bioscience and Biotechnology, Plant Diversity Research Center\t\t\t",
+"KRM\ts\tKrasnoyarsk Regional Museum\t\t\t",
 "KRMS\ts\tSternwarte Kremsmuenster, Stift\t\t\t",
 "KRP\tsb\tKebun Raya Purwodadi (Purwodadi Botanic Gardens, Indonesia)\t\t\t",
 "KRRD\ts\tSequoia National Forest, Kern River Ranger District\t\t\t",
@@ -4786,6 +4791,7 @@ static const char* const kInstitutionCollectionCodeList[] = {
 "LUH\ts\tUniversity of Lagos, Department of Botany\t\t\t",
 "LUH<NLD>\tc\tLeiden University Medical Center\t\t\t",
 "LUJ\ts\tUniversidad Nacional de Lujan\t\t\t",
+"LUKH\ts\tLorestan University\t\t\t",
 "LUKI\ts\tInstitut National pour l'Etude et la Recherche Agronomiques\t\t\t",
 "LUM\ts\tGabinetto di Storia Naturale dell'Istituto di Istruzione superiore Niccolo Machiavelli\t\t\t",
 "LUMH\ts\tLorestan University of Medical Sciences\t\t\t",
@@ -6795,6 +6801,7 @@ static const char* const kInstitutionCollectionCodeList[] = {
 "PRAGATI\ts\tPragati Green Meadows\t\t\t",
 "PRB\ts\tPrague Botanical Garden\t\t\t",
 "PRC\ts\tCharles University, Botany Department\t\t\t",
+"PRCA\ts\tAbdul Wali Khan University Mardan\t\t\t",
 "PRCM\ts\tPlant Research Centre, Makawanpur\t\t\t",
 "PRE\ts\tNational Botanical Institute - Pretoria\t\t\t",
 "PREM\ts\tSouth African National Collection of Fungi Herbarium\t\t\t",
@@ -6839,6 +6846,7 @@ static const char* const kInstitutionCollectionCodeList[] = {
 "PTHM\ts\tParthenon Tama History Museum\t\t\t",
 "PTIS\ts\tPotato Introduction Station\t\t\t",
 "PTN\ts\tEllesmere Chambers\t\t\t",
+"PTRM\ts\tPioneer Trails Regional Museum\t\t\t",
 "PTTC\tc\tPranakorn Teacher Training College, Department of Biology, Faculty of Science and Technology\t\t\t",
 "PTZ\ts\tKarelian Scientific Centre, Russian Academy of Sciences\t\t\t",
 "PU\ts\tPrinceton University\t\t\t",
@@ -6968,6 +6976,7 @@ static const char* const kInstitutionCollectionCodeList[] = {
 "RAYAT\ts\tRayat Shikshan Sanstha's, Loknete Ramsheth Thakur Arts, Science and Commerce College, Mokhada, District-Palghar, Maharashtra, India\t\t\t",
 "RB\ts\tJardim Botanico do Rio de Janeiro\t\t\t",
 "RBCAR\ts\tRomanian Bioresource Centre and Advanced Research Association\t\t\t",
+"RBCI\ts\tRwanda Biodiversity Conservation Institute\t\t\t",
 "RBCM\ts\tRoyal British Columbia Museum\tV\t\t",
 "RBCM:MAMM\ts\tRoyal British Columbia Museum, Mammal Collection\t\t\t",
 "RBCM:ORN\ts\tRoyal British Columbia Museum, Ornithology Collection\t\t\t",
@@ -7446,6 +7455,7 @@ static const char* const kInstitutionCollectionCodeList[] = {
 "SHD\ts\tUniversity of Sheffield, Botany Department\t\t\t",
 "SHDC\ts\tShanghai Institute for Drug Control\t\t\t",
 "SHEN\ts\tNational Park Service\t\t\t",
+"SHENS\ts\tNatural Sciences Museum\t\t\t",
 "SHG\ts\tSohag University, Botany Department\t\t\t",
 "SHI\ts\tHerbarium, Shihezi University\t\t\t",
 "SHIN\ts\tShinshu University\t\t\t",
@@ -9346,6 +9356,7 @@ static const char* const kInstitutionCollectionCodeList[] = {
 "WLK\ts\tBritish Columbia Ministry of Forests\t\t\t",
 "WLM\ts\tJardin Botanico El Charco del Ingenio\t\t\t",
 "WLMH\ts\tWest Lake Musuem\t\t\t",
+"WLP\ts\tTen Billion Tree Tsunami Programme\t\t\t",
 "WLU\ts\tWilfrid Laurier University, Biology Department\t\t\t",
 "WM\tsc\tWestmead Medical Mycology Collection\t\t\t",
 "WM<SDN>\ts\tGezira Research Station\t\t\t",
@@ -9405,6 +9416,7 @@ static const char* const kInstitutionCollectionCodeList[] = {
 "WSUMNH\ts\tWayne State University, Museum of Natural History\t\t\t",
 "WSUSoM\ts\tWayne State University, School of Medicine\t\t\t",
 "WSY\ts\tRoyal Horticultural Society Garden Wisley\t\t\t",
+"WTF\ts\tMunicipal Autonomous General Educational Institution School Perspektiva of the City of Tomsk\t\t\t",
 "WTR\ts\tWinchester College, Biology Department\t\t\t",
 "WTS\ts\tWest Texas A&M University, Department of Life, Earth and Environmental Sciences\t\t\t",
 "WTSU\ts\tWest Texas A&M University, Natural History Collection\t\t\t",

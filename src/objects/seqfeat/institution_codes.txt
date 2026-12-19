@@ -515,6 +515,7 @@ BBPP	c	Bacteriology Branch, Plant Pathology and Microbiology Division, Departmen
 BBS	s	University of Suriname			
 BBSL	s	Bee Biology and Systematics Laboratory			
 BBSUK	s	National Museum and Gallery, Department of Biodiversity and Systematic Biology			
+BC	s	Institut Botanic de Barcelona			
 BC<ESP>	s	Institut Botanic de Barcelona			
 BCAC	sc	Bashkortostan Collection of Algae and Cyanobacteria			
 BCB	s	Universitat Autonoma de Barcelona, Unitat de Botanica			
@@ -2875,6 +2876,7 @@ GUCM	s	Guangzhou University of Chinese Medicine
 GUD	s	The Gandhigram Rural Institute (Deemed to be University)			
 GUH	s	HNB Garhwal University, Botany Department			
 GUIDE	s	Gujarat Desert Ecology Herbarium			
+GUIH	s	University of Guilan			
 GUL	s	Suleyman Demirel University			
 GUM	s	Glasgow University Museum (Hunter Museum)			
 GUM<IRN>	s	Guilan University Mycological Herbarium			
@@ -3064,6 +3066,7 @@ HER<CAN>	c	Felix d'Herelle Reference Center for Bacterial Viruses (Bacteriophage
 HER<ZAF>	s	Hermanus Botanical Society			
 HERA	s	Altinbas University			
 HERBAM	s	Universidade do Estado de Mato Grosso			
+HERSIN	s	Sociedad Jardin Botanico de Los Mochis			
 HERT	s	Fundacao Universidade Estadual do Ceara			
 HERVA	s	Universidade Federal de Mato Grosso			
 HERW	s	University of State of Rio Grande do Sul			
@@ -4035,6 +4038,7 @@ JBAL	s	Herbario Juan Baladron
 JBB	s	Jardin Botanico Jose Celestino Mutis			
 JBC	b	Francisco Javier Clavijero Botanic Garden			
 JBCC	s	Alaska State Museum			
+JBCLM	s	Jardin Botanico de Castilla-La Mancha			
 JBCVC	sb	Jardin Botanico Canario Viera y Clavijo			
 JBG	s	Johannesburg Botanic Garden			
 JBGE	s	Jardin Botanique de Geneve			
@@ -4337,6 +4341,7 @@ KRF	s	V. N. Sukachev Institute of Forest and Wood
 KRFB	s	University of Agriculture			
 KRG	s	Westfield Museum			
 KRIB	s	Korea Research Institute of Bioscience and Biotechnology, Plant Diversity Research Center			
+KRM	s	Krasnoyarsk Regional Museum			
 KRMS	s	Sternwarte Kremsmuenster, Stift			
 KRP	sb	Kebun Raya Purwodadi (Purwodadi Botanic Gardens, Indonesia)			
 KRRD	s	Sequoia National Forest, Kern River Ranger District			
@@ -4750,6 +4755,7 @@ LUGO	s	Universidad de Satniago de Compostela, Departamento de Produccion Vegetal
 LUH	s	University of Lagos, Department of Botany			
 LUH<NLD>	c	Leiden University Medical Center			
 LUJ	s	Universidad Nacional de Lujan			
+LUKH	s	Lorestan University			
 LUKI	s	Institut National pour l'Etude et la Recherche Agronomiques			
 LUM	s	Gabinetto di Storia Naturale dell'Istituto di Istruzione superiore Niccolo Machiavelli			
 LUMH	s	Lorestan University of Medical Sciences			
@@ -6759,6 +6765,7 @@ PRA	s	Institute of Botany, Academy of Sciences
 PRAGATI	s	Pragati Green Meadows			
 PRB	s	Prague Botanical Garden			
 PRC	s	Charles University, Botany Department			
+PRCA	s	Abdul Wali Khan University Mardan			
 PRCM	s	Plant Research Centre, Makawanpur			
 PRE	s	National Botanical Institute - Pretoria			
 PREM	s	South African National Collection of Fungi Herbarium			
@@ -6803,6 +6810,7 @@ PTHL	s	Literary and Antiquarian Society of Perth
 PTHM	s	Parthenon Tama History Museum			
 PTIS	s	Potato Introduction Station			
 PTN	s	Ellesmere Chambers			
+PTRM	s	Pioneer Trails Regional Museum			
 PTTC	c	Pranakorn Teacher Training College, Department of Biology, Faculty of Science and Technology			
 PTZ	s	Karelian Scientific Centre, Russian Academy of Sciences			
 PU	s	Princeton University			
@@ -6932,6 +6940,7 @@ RAWWU	s	Rawalpindi Women University
 RAYAT	s	Rayat Shikshan Sanstha's, Loknete Ramsheth Thakur Arts, Science and Commerce College, Mokhada, District-Palghar, Maharashtra, India			
 RB	s	Jardim Botanico do Rio de Janeiro			
 RBCAR	s	Romanian Bioresource Centre and Advanced Research Association			
+RBCI	s	Rwanda Biodiversity Conservation Institute			
 RBCM	s	Royal British Columbia Museum	V		
 RBCM:MAMM	s	Royal British Columbia Museum, Mammal Collection			
 RBCM:ORN	s	Royal British Columbia Museum, Ornithology Collection			
@@ -7410,6 +7419,7 @@ SHCT	s	Shanghai Teachers College of Technology, Biology Department
 SHD	s	University of Sheffield, Botany Department			
 SHDC	s	Shanghai Institute for Drug Control			
 SHEN	s	National Park Service			
+SHENS	s	Natural Sciences Museum			
 SHG	s	Sohag University, Botany Department			
 SHI	s	Herbarium, Shihezi University			
 SHIN	s	Shinshu University			
@@ -9310,6 +9320,7 @@ WLH	s	Wilberforce Library
 WLK	s	British Columbia Ministry of Forests			
 WLM	s	Jardin Botanico El Charco del Ingenio			
 WLMH	s	West Lake Musuem			
+WLP	s	Ten Billion Tree Tsunami Programme			
 WLU	s	Wilfrid Laurier University, Biology Department			
 WM	sc	Westmead Medical Mycology Collection			
 WM<SDN>	s	Gezira Research Station			
@@ -9369,6 +9380,7 @@ WSU<USA-WA>	s	Washington State University
 WSUMNH	s	Wayne State University, Museum of Natural History			
 WSUSoM	s	Wayne State University, School of Medicine			
 WSY	s	Royal Horticultural Society Garden Wisley			
+WTF	s	Municipal Autonomous General Educational Institution School Perspektiva of the City of Tomsk			
 WTR	s	Winchester College, Biology Department			
 WTS	s	West Texas A&M University, Department of Life, Earth and Environmental Sciences			
 WTSU	s	West Texas A&M University, Natural History Collection			
