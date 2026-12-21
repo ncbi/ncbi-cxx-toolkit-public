@@ -1294,7 +1294,8 @@ bool COperationTiming::Register(const IPSGS_Processor *  processor,
     if (op_status == eOpStatusNotFound)
         index = 1;
 
-    unsigned int    op_too_long_threshold = 0;
+    unsigned int                        op_too_long_threshold = 0;
+    CPSGSCounters::EPSGS_CounterType    too_long_counter = CPSGSCounters::ePSGS_LastCounter;
 
     size_t      proc_index = 0;
     string      group_name = "";
@@ -1307,42 +1308,79 @@ bool COperationTiming::Register(const IPSGS_Processor *  processor,
         case eLookupLmdbSi2csi:
             m_LookupLmdbSi2csiTiming[index]->Add(mks);
             op_too_long_threshold = m_LookupLmdbSi2csiOpTooLong[index];
+            if (op_status == eOpStatusFound)
+                too_long_counter = CPSGSCounters::ePSGS_CassLookupLmdbSi2csiFoundOTL;
+            else
+                too_long_counter = CPSGSCounters::ePSGS_CassLookupLmdbS2csiNotFoundOTL;
             break;
         case eLookupLmdbBioseqInfo:
             m_LookupLmdbBioseqInfoTiming[index]->Add(mks);
             op_too_long_threshold = m_LookupLmdbBioseqInfoOpTooLong[index];
+            if (op_status == eOpStatusFound)
+                too_long_counter = CPSGSCounters::ePSGS_CassLookupLmdbBioseqInfoFoundOTL;
+            else
+                too_long_counter = CPSGSCounters::ePSGS_CassLookupLmdbBioseqInfoNotFoundOTL;
             break;
         case eLookupLmdbBlobProp:
             m_LookupLmdbBlobPropTiming[index]->Add(mks);
             op_too_long_threshold = m_LookupLmdbBlobPropOpTooLong[index];
+            if (op_status == eOpStatusFound)
+                too_long_counter = CPSGSCounters::ePSGS_CassLookupLmdbBlobPropFoundOTL;
+            else
+                too_long_counter = CPSGSCounters::ePSGS_CassLookupLmdbBlobPropNotFoundOTL;
             break;
         case eLookupCassSi2csi:
             m_LookupCassSi2csiTiming[index]->Add(mks);
             op_too_long_threshold = m_LookupCassSi2csiOpTooLong[index];
+            if (op_status == eOpStatusFound)
+                too_long_counter = CPSGSCounters::ePSGS_CassLookupCassSi2csiFoundOTL;
+            else
+                too_long_counter = CPSGSCounters::ePSGS_CassLookupCassSi2csiNotFoundOTL;
             break;
         case eLookupCassBioseqInfo:
             m_LookupCassBioseqInfoTiming[index]->Add(mks);
             op_too_long_threshold = m_LookupCassBioseqInfoOpTooLong[index];
+            if (op_status == eOpStatusFound)
+                too_long_counter = CPSGSCounters::ePSGS_CassLookupCassBioseqInfoFoundOTL;
+            else
+                too_long_counter = CPSGSCounters::ePSGS_CassLookupCassBioseqInfoNotFoundOTL;
             break;
         case eLookupCassBlobProp:
             m_LookupCassBlobPropTiming[index]->Add(mks);
             op_too_long_threshold = m_LookupCassBlobPropOpTooLong[index];
+            if (op_status == eOpStatusFound)
+                too_long_counter = CPSGSCounters::ePSGS_CassLookupCassBlobPropFoundOTL;
+            else
+                too_long_counter = CPSGSCounters::ePSGS_CassLookupCassBlobPropNotFoundOTL;
             break;
         case eMyNCBIRetrieve:
             m_RetrieveMyNCBITiming[index]->Add(mks);
             op_too_long_threshold = m_MyNCBIRetrieveOpTooLong[index];
+            if (op_status == eOpStatusFound)
+                too_long_counter = CPSGSCounters::ePSGS_CassMyncbiRetrieveFoundOTL;
+            else
+                too_long_counter = CPSGSCounters::ePSGS_CassMyncbiRetrieveNotFoundOTL;
             break;
         case eMyNCBIRetrieveError:
             m_RetrieveMyNCBIErrorTiming->Add(mks);
             op_too_long_threshold = m_MyNCBIRetrieveErrorOpTooLong;
+            too_long_counter = CPSGSCounters::ePSGS_CassMyncbiRetrieveErrorOTL;
             break;
         case eResolutionLmdb:
             m_ResolutionLmdbTiming[index]->Add(mks);
             op_too_long_threshold = m_ResolutionLmdbOpTooLong[index];
+            if (op_status == eOpStatusFound)
+                too_long_counter = CPSGSCounters::ePSGS_CassResolutionLmdbFoundOTL;
+            else
+                too_long_counter = CPSGSCounters::ePSGS_CassResolutionLmdbNotFoundOTL;
             break;
         case eResolutionCass:
             m_ResolutionCassTiming[index]->Add(mks);
             op_too_long_threshold = m_ResolutionCassOpTooLong[index];
+            if (op_status == eOpStatusFound)
+                too_long_counter = CPSGSCounters::ePSGS_CassResolutionCassFoundOTL;
+            else
+                too_long_counter = CPSGSCounters::ePSGS_CassResolutionCassNotFoundOTL;
             break;
         case eBlobRetrieve:
             if (processor) {
@@ -1362,6 +1400,17 @@ bool COperationTiming::Register(const IPSGS_Processor *  processor,
                     op_too_long_threshold = m_BlobRetrieveFoundOpTooLong[proc_index];
                     op_too_long_threshold *= (unsigned int)(blob_size / 65536) + 1;
                 }
+                if (group_name == "CASSANDRA") {
+                    if (op_status == eOpStatusFound)
+                        too_long_counter = CPSGSCounters::ePSGS_CassBlobRetrieveFoundOTL;
+                    else
+                        too_long_counter = CPSGSCounters::ePSGS_CassBlobRetrieveNotFoundOTL;
+                } else if (group_name == "WGS") {
+                    if (op_status == eOpStatusFound)
+                        too_long_counter = CPSGSCounters::ePSGS_WGSBlobRetrieveFoundOTL;
+                    else
+                        too_long_counter = CPSGSCounters::ePSGS_WGSBlobRetrieveNotFoundOTL;
+                }
             } else {
                 PSG_ERROR("No processor for per processor timing (" +
                           to_string(eBlobRetrieve) + "). Ignore and continue.");
@@ -1375,6 +1424,22 @@ bool COperationTiming::Register(const IPSGS_Processor *  processor,
                 } else {
                     op_too_long_threshold = m_NARetrieveFoundOpTooLong[proc_index];
                 }
+                if (group_name == "CASSANDRA") {
+                    if (op_status == eOpStatusFound)
+                        too_long_counter = CPSGSCounters::ePSGS_CassNaRetrieveFoundOTL;
+                    else
+                        too_long_counter = CPSGSCounters::ePSGS_CassNaRetrieveNotFoundOTL;
+                } else if (group_name == "SNP") {
+                    if (op_status == eOpStatusFound)
+                        too_long_counter = CPSGSCounters::ePSGS_SNPNaRetrieveFoundOTL;
+                    else
+                        too_long_counter = CPSGSCounters::ePSGS_SNPNaRetrieveNotFoundOTL;
+                } else if (group_name == "CDD") {
+                    if (op_status == eOpStatusFound)
+                        too_long_counter = CPSGSCounters::ePSGS_CDDNaRetrieveFoundOTL;
+                    else
+                        too_long_counter = CPSGSCounters::ePSGS_CDDNaRetrieveNotFoundOTL;
+                }
             } else {
                 PSG_ERROR("No processor for per processor timing (" +
                           to_string(eNARetrieve) + "). Ignore and continue.");
@@ -1383,14 +1448,26 @@ bool COperationTiming::Register(const IPSGS_Processor *  processor,
         case eSplitHistoryRetrieve:
             m_SplitHistoryRetrieveTiming[index]->Add(mks);
             op_too_long_threshold = m_SplitHistoryOpTooLong[index];
+            if (op_status == eOpStatusFound)
+                too_long_counter = CPSGSCounters::ePSGS_CassSplitHistoryRetrieveFoundOTL;
+            else
+                too_long_counter = CPSGSCounters::ePSGS_CassSplitHistoryRetrieveNotFoundOTL;
             break;
         case ePublicCommentRetrieve:
             m_PublicCommentRetrieveTiming[index]->Add(mks);
             op_too_long_threshold = m_PublicCommentOpTooLong[index];
+            if (op_status == eOpStatusFound)
+                too_long_counter = CPSGSCounters::ePSGS_CassPublicCommentRetrieveFoundOTL;
+            else
+                too_long_counter = CPSGSCounters::ePSGS_CassPublicCommentRetrieveNotFoundOTL;
             break;
         case eAccVerHistRetrieve:
             m_AccVerHistoryRetrieveTiming[index]->Add(mks);
             op_too_long_threshold = m_AccVerHistOpTooLong[index];
+            if (op_status == eOpStatusFound)
+                too_long_counter = CPSGSCounters::ePSGS_CassAccVerHistRetrieveFoundOTL;
+            else
+                too_long_counter = CPSGSCounters::ePSGS_CassAccVerHistRetrieveNotFoundOTL;
             break;
         case eIPGResolveRetrieve:
             m_IPGResolveRetrieveTiming[index]->Add(mks);
@@ -1398,12 +1475,18 @@ bool COperationTiming::Register(const IPSGS_Processor *  processor,
             if (op_status == eOpStatusFound) {
                 // blob_size for this case is a number of pages got from ipg
                 op_too_long_threshold *= blob_size;
+                too_long_counter = CPSGSCounters::ePSGS_CassIpgResolveFoundOTL;
+            } else {
+                too_long_counter = CPSGSCounters::ePSGS_CassIpgResolveNotFoundOTL;
             }
             break;
         case eResolutionError:
             if (processor) {
                 m_ResolutionErrorTiming[proc_index]->Add(mks);
                 op_too_long_threshold = m_ResolutionErrorOpTooLong[proc_index];
+                if (group_name == "CASSANDRA") {
+                    too_long_counter = CPSGSCounters::ePSGS_CassResolutionErrorOTL;
+                }
             } else {
                 PSG_ERROR("No processor for per processor timing (" +
                           to_string(eResolutionError) + "). Ignore and continue.");
@@ -1413,6 +1496,9 @@ bool COperationTiming::Register(const IPSGS_Processor *  processor,
             if (processor) {
                 m_ResolutionNotFoundTiming[proc_index]->Add(mks);
                 op_too_long_threshold = m_ResolutionNotFoundOpTooLong[proc_index];
+                if (group_name == "CASSANDRA") {
+                    too_long_counter = CPSGSCounters::ePSGS_CassResolutionNotFoundOTL;
+                }
             } else {
                 PSG_ERROR("No processor for per processor timing (" +
                           to_string(eResolutionNotFound) + "). Ignore and continue.");
@@ -1422,6 +1508,9 @@ bool COperationTiming::Register(const IPSGS_Processor *  processor,
             if (processor) {
                 m_ResolutionFoundTiming[proc_index]->Add(mks);
                 op_too_long_threshold = m_ResolutionFoundOpTooLong[proc_index];
+                if (group_name == "CASSANDRA") {
+                    too_long_counter = CPSGSCounters::ePSGS_CassResolutionFoundOTL;
+                }
             } else {
                 PSG_ERROR("No processor for per processor timing (" +
                           to_string(eResolutionFound) + "). Ignore and continue.");
@@ -1437,6 +1526,23 @@ bool COperationTiming::Register(const IPSGS_Processor *  processor,
                 index = 4;
             m_ResolutionFoundCassandraTiming[index]->Add(mks);
             op_too_long_threshold = m_ResolutionCassFoundNOpTooLong[index];
+            switch (blob_size) {
+                case 1:
+                    too_long_counter = CPSGSCounters::ePSGS_CassResolutionCassFound1OTL;
+                    break;
+                case 2:
+                    too_long_counter = CPSGSCounters::ePSGS_CassResolutionCassFound2OTL;
+                    break;
+                case 3:
+                    too_long_counter = CPSGSCounters::ePSGS_CassResolutionCassFound3OTL;
+                    break;
+                case 4:
+                    too_long_counter = CPSGSCounters::ePSGS_CassResolutionCassFound4OTL;
+                    break;
+                default:
+                    too_long_counter = CPSGSCounters::ePSGS_CassResolutionCassFound5PlusOTL;
+                    break;
+            }
             break;
         case eTseChunkRetrieve:
             if (processor) {
@@ -1447,6 +1553,22 @@ bool COperationTiming::Register(const IPSGS_Processor *  processor,
                     // The threshold has to be prorated by 64kb
                     op_too_long_threshold = m_TseChunkFoundOpTooLong[proc_index];
                     op_too_long_threshold *= (unsigned int)(blob_size / 65536) + 1;
+                }
+                if (group_name == "CASSANDRA") {
+                    if (op_status == eOpStatusFound)
+                        too_long_counter = CPSGSCounters::ePSGS_CassTseChunkRetrieveFoundOTL;
+                    else
+                        too_long_counter = CPSGSCounters::ePSGS_CassTseChunkRetrieveNotFoundOTL;
+                } else if (group_name == "WGS") {
+                    if (op_status == eOpStatusFound)
+                        too_long_counter = CPSGSCounters::ePSGS_WGSTseChunkRetrieveFoundOTL;
+                    else
+                        too_long_counter = CPSGSCounters::ePSGS_WGSTseChunkRetrieveNotFoundOTL;
+                } else if (group_name == "SNP") {
+                    if (op_status == eOpStatusFound)
+                        too_long_counter = CPSGSCounters::ePSGS_SNPTseChunkRetrieveFoundOTL;
+                    else
+                        too_long_counter = CPSGSCounters::ePSGS_SNPTseChunkRetrieveNotFoundOTL;
                 }
             } else {
                 PSG_ERROR("No processor for per processor timing (" +
@@ -1462,6 +1584,17 @@ bool COperationTiming::Register(const IPSGS_Processor *  processor,
                     } else {
                         op_too_long_threshold = m_NAResolveFoundOpTooLong[proc_index];
                     }
+                    if (group_name == "CDD") {
+                        if (op_status == eOpStatusFound)
+                            too_long_counter = CPSGSCounters::ePSGS_CDDNaResolveFoundOTL;
+                        else
+                            too_long_counter = CPSGSCounters::ePSGS_CDDNaResolveNotFoundOTL;
+                    } else if (group_name == "SNP") {
+                        if (op_status == eOpStatusFound)
+                            too_long_counter = CPSGSCounters::ePSGS_SNPNaResolveFoundOTL;
+                        else
+                            too_long_counter = CPSGSCounters::ePSGS_SNPNaResolveNotFoundOTL;
+                    }
                 } else {
                     PSG_ERROR("NA resolve timing is supported for "
                               "CDD and SNP only. Received from: " + group_name);
@@ -1476,6 +1609,10 @@ bool COperationTiming::Register(const IPSGS_Processor *  processor,
                 if (group_name == "CDD") {
                     m_CDDNAResolveAndRetrieveTiming[index]->Add(mks);
                     op_too_long_threshold = m_CDDNaResolveAndRetrieveOpTooLong[index];
+                    if (op_status == eOpStatusFound)
+                        too_long_counter = CPSGSCounters::ePSGS_CDDNaResolveAndRetrieveFoundOTL;
+                    else
+                        too_long_counter = CPSGSCounters::ePSGS_CDDNaResolveAndRetrieveNotFoundOTL;
                 } else {
                     PSG_ERROR("NA resolve and retrieve timing is supported for "
                               "CDD only. Received from: " + group_name);
@@ -1495,6 +1632,17 @@ bool COperationTiming::Register(const IPSGS_Processor *  processor,
                     } else {
                         op_too_long_threshold = m_VDBOpenSuccessOpTooLong[proc_index];
                     }
+                    if (group_name == "WGS") {
+                        if (op_status == eOpStatusFound)
+                            too_long_counter = CPSGSCounters::ePSGS_WGSVdbOpenSuccessOTL;
+                        else
+                            too_long_counter = CPSGSCounters::ePSGS_WGSVdbOpenFailureOTL;
+                    } else if (group_name == "SNP") {
+                        if (op_status == eOpStatusFound)
+                            too_long_counter = CPSGSCounters::ePSGS_SNPVdbOpenSuccessOTL;
+                        else
+                            too_long_counter = CPSGSCounters::ePSGS_SNPVdbOpenFailureOTL;
+                    }
                 } else {
                     PSG_ERROR("VDB open timing is supported for "
                               "WGS and SNP only. Received from: " + group_name);
@@ -1507,10 +1655,18 @@ bool COperationTiming::Register(const IPSGS_Processor *  processor,
         case eSNP_PTISLookup:
             m_SNPPTISLookupTiming[index]->Add(mks);
             op_too_long_threshold = m_PtisLookupOpTooLong[index];
+            if (op_status == eOpStatusFound)
+                too_long_counter = CPSGSCounters::ePSGS_SNPPtisLookupFoundOTL;
+            else
+                too_long_counter = CPSGSCounters::ePSGS_SNPPtisLookupNotFoundOTL;
             break;
         case eWGS_VDBLookup:
             m_WGSVDBLookupTiming[index]->Add(mks);
             op_too_long_threshold = m_WGSVDBLookupOpTooLong[index];
+            if (op_status == eOpStatusFound)
+                too_long_counter = CPSGSCounters::ePSGS_WGSVdbLookupFoundOTL;
+            else
+                too_long_counter = CPSGSCounters::ePSGS_WGSVdbLookupNotFoundOTL;
             break;
         default:
             break;
@@ -1525,8 +1681,11 @@ bool COperationTiming::Register(const IPSGS_Processor *  processor,
         if (op_too_long_threshold > 0) {
             if (mks > op_too_long_threshold) {
                 auto        app = CPubseqGatewayApp::GetInstance();
-                app->GetCounters().Increment(processor,
-                                             CPSGSCounters::ePSGS_OpTooLong);
+
+                // Individual operation counter
+                if (too_long_counter != CPSGSCounters::ePSGS_LastCounter) {
+                    app->GetCounters().Increment(processor, too_long_counter);
+                }
 
                 // Add an event to a time series separately for each processor
                 m_OpTooLongByProc[proc_index]->Add();
@@ -1696,6 +1855,9 @@ void COperationTiming::RegisterProcessorPerformance(IPSGS_Processor *  processor
                                              proc_group_name, request_type,
                                              processor, mks);
     if (need_exec_too_long_logging) {
+        auto        app = CPubseqGatewayApp::GetInstance();
+        app->GetCounters().IncrementETLCounter(processor);
+
         m_ExecTooLongProcPerformance[request_index][proc_index]->Add(mks);
         m_ExecTooLongByProc[proc_index]->Add();
 

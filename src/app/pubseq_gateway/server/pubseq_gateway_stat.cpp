@@ -584,6 +584,418 @@ CPSGSCounters::CPSGSCounters(const map<string, size_t> &  proc_group_to_index) :
             "Number of times a cassandra request was dismissed because "
             "the number of concurrent requests is too high");
 
+    m_Counters[ePSGS_CassAccVerHistETL] =
+        new SCounterInfo(
+            "CassAccVerHistETL", "ID/get_acc_ver_history Cassandra requests which executed too long",
+            "Number of times the ID/get_acc_ver_history Cassandra request took too long to execute",
+            SCounterInfo::ePSGS_ExecTooLong);
+    m_Counters[ePSGS_CassAnnotETL] =
+        new SCounterInfo(
+            "CassAnnotETL", "ID/get_na Cassandra requests which executed too long",
+            "Number of times the ID/get_na Cassandra request took too long to execute",
+            SCounterInfo::ePSGS_ExecTooLong);
+    m_Counters[ePSGS_CassBlobBySatSatKeyETL] =
+        new SCounterInfo(
+            "CassBlobBySatSatKeyETL", "ID/getblob Cassandra requests which executed too long",
+            "Number of times the ID/getblob Cassandra request took too long to execute",
+            SCounterInfo::ePSGS_ExecTooLong);
+    m_Counters[ePSGS_CassBlobBySeqIdETL] =
+        new SCounterInfo(
+            "CassBlobBySeqIdETL", "ID/get Cassandra requests which executed too long",
+            "Number of times the ID/get Cassandra request took too long to execute",
+            SCounterInfo::ePSGS_ExecTooLong);
+    m_Counters[ePSGS_CassIPGResolveETL] =
+        new SCounterInfo(
+            "CassIPGResolveETL", "IPG/resolve Cassandra requests which executed too long",
+            "Number of times the IPG/resolve Cassandra request took too long to execute",
+            SCounterInfo::ePSGS_ExecTooLong);
+    m_Counters[ePSGS_CassResolveETL] =
+        new SCounterInfo(
+            "CassResolveETL", "ID/resolve Cassandra requests which executed too long",
+            "Number of times the ID/resolve Cassandra request took too long to execute",
+            SCounterInfo::ePSGS_ExecTooLong);
+    m_Counters[ePSGS_CassTSEChunkETL] =
+        new SCounterInfo(
+            "CassTSEChunkETL", "ID/get_tse_chunk Cassandra requests which executed too long",
+            "Number of times the ID/get_tse_chunk Cassandra request took too long to execute",
+            SCounterInfo::ePSGS_ExecTooLong);
+    m_Counters[ePSGS_CDDAnnotETL] =
+        new SCounterInfo(
+            "CDDAnnotETL", "ID/get_na CDD requests which executed too long",
+            "Number of times the ID/get_na CDD request took too long to execute",
+            SCounterInfo::ePSGS_ExecTooLong);
+    m_Counters[ePSGS_CDDBlobBySatSatKeyETL] =
+        new SCounterInfo(
+            "CDDBlobBySatSatKeyETL", "ID/get CDD requests which executed too long",
+            "Number of times the ID/get CDD request took too long to execute",
+            SCounterInfo::ePSGS_ExecTooLong);
+    m_Counters[ePSGS_SNPAnnotETL] =
+        new SCounterInfo(
+            "SNPAnnotETL", "ID/get_na SNP requests which executed too long",
+            "Number of times the ID/get_na SNP request took too long to execute",
+            SCounterInfo::ePSGS_ExecTooLong);
+    m_Counters[ePSGS_SNPBlobBySatSatKeyETL] =
+        new SCounterInfo(
+            "SNPBlobBySatSatKeyETL", "ID/getblob SNP requests which executed too long",
+            "Number of times the ID/getblob SNP request took too long to execute",
+            SCounterInfo::ePSGS_ExecTooLong);
+    m_Counters[ePSGS_SNPTSEChunkETL] =
+        new SCounterInfo(
+            "SNPTSEChunkETL", "ID/get_tse_chunk SNP requests which executed too long",
+            "Number of times the ID/get_tse_chunk SNP request took too long to execute",
+            SCounterInfo::ePSGS_ExecTooLong);
+    m_Counters[ePSGS_WGSBlobBySatSatKeyETL] =
+        new SCounterInfo(
+            "WGSBlobBySatSatKeyETL", "ID/getblob WGS requests which executed too long",
+            "Number of times the ID/getblob WGS request took too long to execute",
+            SCounterInfo::ePSGS_ExecTooLong);
+    m_Counters[ePSGS_WGSBlobBySeqIdETL] =
+        new SCounterInfo(
+            "WGSBlobBySeqIdETL", "ID/get WGS requests which executed too long",
+            "Number of times the ID/get WGS request took too long to execute",
+            SCounterInfo::ePSGS_ExecTooLong);
+    m_Counters[ePSGS_WGSResolveETL] =
+        new SCounterInfo(
+            "WGSResolveETL", "ID/resolve WGS requests which executed too long",
+            "Number of times the ID/resolve WGS request took too long to execute",
+            SCounterInfo::ePSGS_ExecTooLong);
+    m_Counters[ePSGS_WGSTSEChunkETL] =
+        new SCounterInfo(
+            "WGSTSEChunkETL", "ID/get_tse_chunk WGS requests which executed too long",
+            "Number of times the ID/get_tse_chunk WGS request took too long to execute",
+            SCounterInfo::ePSGS_ExecTooLong);
+
+
+    m_Counters[ePSGS_CassLookupLmdbSi2csiFoundOTL] =
+        new SCounterInfo(
+            "CassLookupLmdbSi2csiFoundOTL", "Cass lookup lmdb si2csi found took too long",
+            "Number of times Cassandra lookup lmdb si2csi found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_CassLookupLmdbS2csiNotFoundOTL] =
+        new SCounterInfo(
+            "CassLookupLmdbS2csiNotFoundOTL", "Cass lookup lmdb s2csi not found took too long",
+            "Number of times Cassandra lookup lmdb s2csi not found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_CassLookupLmdbBioseqInfoFoundOTL] =
+        new SCounterInfo(
+            "CassLookupLmdbBioseqInfoFoundOTL", "Cass lookup lmdb bioseq info found took too long",
+            "Number of times Cassandra lookup lmdb bioseq info found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_CassLookupLmdbBioseqInfoNotFoundOTL] =
+        new SCounterInfo(
+            "CassLookupLmdbBioseqInfoNotFoundOTL", "Cass lookup lmdb bioseq info not found took too long",
+            "Number of times Cassandra lookup lmdb bioseq info not found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_CassLookupLmdbBlobPropFoundOTL] =
+        new SCounterInfo(
+            "CassLookupLmdbBlobPropFoundOTL", "Cass lookup lmdb blob prop found took too long",
+            "Number of times Cassandra lookup lmdb blob prop found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_CassLookupLmdbBlobPropNotFoundOTL] =
+        new SCounterInfo(
+            "CassLookupLmdbBlobPropNotFoundOTL", "Cass lookup lmdb blob prop not found took too long",
+            "Number of times Cassandra lookup lmdb blob prop not found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_CassLookupCassSi2csiFoundOTL] =
+        new SCounterInfo(
+            "CassLookupCassSi2csiFoundOTL", "Cass lookup cass si2csi found took too long",
+            "Number of times Cassandra lookup cass si2csi found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_CassLookupCassSi2csiNotFoundOTL] =
+        new SCounterInfo(
+            "CassLookupCassSi2csiNotFoundOTL", "Cass lookup cass si2csi not found took too long",
+            "Number of times Cassandra lookup cass si2csi not found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_CassLookupCassBioseqInfoFoundOTL] =
+        new SCounterInfo(
+            "CassLookupCassBioseqInfoFoundOTL", "Cass lookup cass bioseq info found took too long",
+            "Number of times Cassandra lookup cass bioseq info found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_CassLookupCassBioseqInfoNotFoundOTL] =
+        new SCounterInfo(
+            "CassLookupCassBioseqInfoNotFoundOTL", "Cass lookup cass bioseq info not found took too long",
+            "Number of times Cassandra lookup cass bioseq info not found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_CassLookupCassBlobPropFoundOTL] =
+        new SCounterInfo(
+            "CassLookupCassBlobPropFoundOTL", "Cass lookup cass blob prop found took too long",
+            "Number of times Cassandra lookup cass blob prop found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_CassLookupCassBlobPropNotFoundOTL] =
+        new SCounterInfo(
+            "CassLookupCassBlobPropNotFoundOTL", "Cass lookup cass blob prop not found took too long",
+            "Number of times Cassandra lookup cass blob prop not found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_CassMyncbiRetrieveFoundOTL] =
+        new SCounterInfo(
+            "CassMyncbiRetrieveFoundOTL", "Cass myncbi retrieve found took too long",
+            "Number of times Cassandra myncbi retrieve found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_CassMyncbiRetrieveNotFoundOTL] =
+        new SCounterInfo(
+            "CassMyncbiRetrieveNotFoundOTL", "Cass myncbi retrieve not found took too long",
+            "Number of times Cassandra myncbi retrieve not found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_CassMyncbiRetrieveErrorOTL] =
+        new SCounterInfo(
+            "CassMyncbiRetrieveErrorOTL", "Cass myncbi retrieve error took too long",
+            "Number of times Cassandra myncbi retrieve error took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_CassResolutionLmdbFoundOTL] =
+        new SCounterInfo(
+            "CassResolutionLmdbFoundOTL", "Cass resolution lmdb found took too long",
+            "Number of times Cassandra resolution lmdb found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_CassResolutionLmdbNotFoundOTL] =
+        new SCounterInfo(
+            "CassResolutionLmdbNotFoundOTL", "Cass resolution lmdb not found took too long",
+            "Number of times Cassandra resolution lmdb not found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_CassResolutionCassFoundOTL] =
+        new SCounterInfo(
+            "CassResolutionCassFoundOTL", "Cass resolution cass found took too long",
+            "Number of times Cassandra resolution cass found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_CassResolutionCassNotFoundOTL] =
+        new SCounterInfo(
+            "CassResolutionCassNotFoundOTL", "Cass resolution cass not found took too long",
+            "Number of times Cassandra resolution cass not found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_CassResolutionCassFound1OTL] =
+        new SCounterInfo(
+            "CassResolutionCassFound1OTL", "Cass resolution cass found 1 try took too long",
+            "Number of times Cassandra resolution cass found 1 try took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_CassResolutionCassFound2OTL] =
+        new SCounterInfo(
+            "CassResolutionCassFound2OTL", "Cass resolution cass found 2 tries took too long",
+            "Number of times Cassandra resolution cass found 2 tries took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_CassResolutionCassFound3OTL] =
+        new SCounterInfo(
+            "CassResolutionCassFound3OTL", "Cass resolution cass found 3 tries took too long",
+            "Number of times Cassandra resolution cass found 3 tries took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_CassResolutionCassFound4OTL] =
+        new SCounterInfo(
+            "CassResolutionCassFound4OTL", "Cass resolution cass found 4 tries took too long",
+            "Number of times Cassandra resolution cass found 4 tries took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_CassResolutionCassFound5PlusOTL] =
+        new SCounterInfo(
+            "CassResolutionCassFound5PlusOTL", "Cass resolution cass found 5+ tries took too long",
+            "Number of times Cassandra resolution cass found 5+ tries took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_CassSplitHistoryRetrieveFoundOTL] =
+        new SCounterInfo(
+            "CassSplitHistoryRetrieveFoundOTL", "Cass split history retrieve found took too long",
+            "Number of times Cassandra split history retrieve found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_CassSplitHistoryRetrieveNotFoundOTL] =
+        new SCounterInfo(
+            "CassSplitHistoryRetrieveNotFoundOTL", "Cass split history retrieve not found took too long",
+            "Number of times Cassandra split history retrieve not found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_CassPublicCommentRetrieveFoundOTL] =
+        new SCounterInfo(
+            "CassPublicCommentRetrieveFoundOTL", "Cass public comment retrieve found took too long",
+            "Number of times Cassandra public comment retrieve found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_CassPublicCommentRetrieveNotFoundOTL] =
+        new SCounterInfo(
+            "CassPublicCommentRetrieveNotFoundOTL", "Cass public comment retrieve not found took too long",
+            "Number of times Cassandra public comment retrieve not found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_CassAccVerHistRetrieveFoundOTL] =
+        new SCounterInfo(
+            "CassAccVerHistRetrieveFoundOTL", "Cass acc ver hist retrieve found took too long",
+            "Number of times Cassandra acc ver hist retrieve found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_CassAccVerHistRetrieveNotFoundOTL] =
+        new SCounterInfo(
+            "CassAccVerHistRetrieveNotFoundOTL", "Cass acc ver hist retrieve not found took too long",
+            "Number of times Cassandra acc ver hist retrieve not found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_CassIpgResolveFoundOTL] =
+        new SCounterInfo(
+            "CassIpgResolveFoundOTL", "Cass ipg resolve found took too long",
+            "Number of times Cassandra ipg resolve found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_CassIpgResolveNotFoundOTL] =
+        new SCounterInfo(
+            "CassIpgResolveNotFoundOTL", "Cass ipg resolve not found took too long",
+            "Number of times Cassandra ipg resolve not found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_CassResolutionFoundOTL] =
+        new SCounterInfo(
+            "CassResolutionFoundOTL", "Cass resolution found took too long",
+            "Number of times Cassandra resolution found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_CassResolutionNotFoundOTL] =
+        new SCounterInfo(
+            "CassResolutionNotFoundOTL", "Cass resolution not found took too long",
+            "Number of times Cassandra resolution not found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_CassResolutionErrorOTL] =
+        new SCounterInfo(
+            "CassResolutionErrorOTL", "Cass resolution error took too long",
+            "Number of times Cassandra resolution error took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_CassBlobRetrieveFoundOTL] =
+        new SCounterInfo(
+            "CassBlobRetrieveFoundOTL", "Cass blob retrieve found took too long",
+            "Number of times Cassandra blob retrieve found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_CassBlobRetrieveNotFoundOTL] =
+        new SCounterInfo(
+            "CassBlobRetrieveNotFoundOTL", "Cass blob retrieve not found took too long",
+            "Number of times Cassandra blob retrieve not found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_CassNaRetrieveFoundOTL] =
+        new SCounterInfo(
+            "CassNaRetrieveFoundOTL", "Cass na retrieve found took too long",
+            "Number of times Cassandra na retrieve found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_CassNaRetrieveNotFoundOTL] =
+        new SCounterInfo(
+            "CassNaRetrieveNotFoundOTL", "Cass na retrieve not found took too long",
+            "Number of times Cassandra na retrieve not found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_CassTseChunkRetrieveFoundOTL] =
+        new SCounterInfo(
+            "CassTseChunkRetrieveFoundOTL", "Cass tse chunk retrieve found took too long",
+            "Number of times Cassandra tse chunk retrieve found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_CassTseChunkRetrieveNotFoundOTL] =
+        new SCounterInfo(
+            "CassTseChunkRetrieveNotFoundOTL", "Cass tse chunk retrieve not found took too long",
+            "Number of times Cassandra tse chunk retrieve not found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+
+    m_Counters[ePSGS_WGSBlobRetrieveFoundOTL] =
+        new SCounterInfo(
+            "WGSBlobRetrieveFoundOTL", "WGS blob retrieve found took too long",
+            "Number of times WGS blob retrieve found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_WGSBlobRetrieveNotFoundOTL] =
+        new SCounterInfo(
+            "WGSBlobRetrieveNotFoundOTL", "WGS blob retrieve not found took too long",
+            "Number of times WGS blob retrieve not found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_WGSTseChunkRetrieveFoundOTL] =
+        new SCounterInfo(
+            "WGSTseChunkRetrieveFoundOTL", "WGS tse chunk retrieve found took too long",
+            "Number of times WGS tse chunk retrieve found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_WGSTseChunkRetrieveNotFoundOTL] =
+        new SCounterInfo(
+            "WGSTseChunkRetrieveNotFoundOTL", "WGS tse chunk retrieve not found took too long",
+            "Number of times WGS tse chunk retrieve not found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_WGSVdbLookupFoundOTL] =
+        new SCounterInfo(
+            "WGSVdbLookupFoundOTL", "WGS vdb lookup found took too long",
+            "Number of times WGS vdb lookup found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_WGSVdbLookupNotFoundOTL] =
+        new SCounterInfo(
+            "WGSVdbLookupNotFoundOTL", "WGS vdb lookup not found took too long",
+            "Number of times WGS vdb lookup not found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_WGSVdbOpenSuccessOTL] =
+        new SCounterInfo(
+            "WGSVdbOpenSuccessOTL", "WGS vdb open success took too long",
+            "Number of times WGS vdb open success took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_WGSVdbOpenFailureOTL] =
+        new SCounterInfo(
+            "WGSVdbOpenFailureOTL", "WGS vdb open failure took too long",
+            "Number of times WGS vdb open failure took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+
+    m_Counters[ePSGS_SNPNaResolveFoundOTL] =
+        new SCounterInfo(
+            "SNPNaResolveFoundOTL", "SNP na resolve found took too long",
+            "Number of times SNP na resolve found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_SNPNaResolveNotFoundOTL] =
+        new SCounterInfo(
+            "SNPNaResolveNotFoundOTL", "SNP na resolve not found took too long",
+            "Number of times SNP na resolve not found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_SNPNaRetrieveFoundOTL] =
+        new SCounterInfo(
+            "SNPNaRetrieveFoundOTL", "SNP na retrieve found took too long",
+            "Number of times SNP na retrieve found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_SNPNaRetrieveNotFoundOTL] =
+        new SCounterInfo(
+            "SNPNaRetrieveNotFoundOTL", "SNP na retrieve not found took too long",
+            "Number of times SNP na retrieve not found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_SNPTseChunkRetrieveFoundOTL] =
+        new SCounterInfo(
+            "SNPTseChunkRetrieveFoundOTL", "SNP tse chunk retrieve found took too long",
+            "Number of times SNP tse chunk retrieve found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_SNPTseChunkRetrieveNotFoundOTL] =
+        new SCounterInfo(
+            "SNPTseChunkRetrieveNotFoundOTL", "SNP tse chunk retrieve not found took too long",
+            "Number of times SNP tse chunk retrieve not found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_SNPPtisLookupFoundOTL] =
+        new SCounterInfo(
+            "SNPPtisLookupFoundOTL", "SNP ptis lookup found took too long",
+            "Number of times SNP ptis lookup found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_SNPPtisLookupNotFoundOTL] =
+        new SCounterInfo(
+            "SNPPtisLookupNotFoundOTL", "SNP ptis lookup not found took too long",
+            "Number of times SNP ptis lookup not found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_SNPVdbOpenSuccessOTL] =
+        new SCounterInfo(
+            "SNPVdbOpenSuccessOTL", "SNP vdb open success took too long",
+            "Number of times SNP vdb open success took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_SNPVdbOpenFailureOTL] =
+        new SCounterInfo(
+            "SNPVdbOpenFailureOTL", "SNP vdb open failure took too long",
+            "Number of times SNP vdb open failure took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+
+    m_Counters[ePSGS_CDDNaResolveFoundOTL] =
+        new SCounterInfo(
+            "CDDNaResolveFoundOTL", "CDD na resolve found took too long",
+            "Number of times CDD na resolve found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_CDDNaResolveNotFoundOTL] =
+        new SCounterInfo(
+            "CDDNaResolveNotFoundOTL", "CDD na resolve not found took too long",
+            "Number of times CDD na resolve not found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_CDDNaRetrieveFoundOTL] =
+        new SCounterInfo(
+            "CDDNaRetrieveFoundOTL", "CDD na retrieve found took too long",
+            "Number of times CDD na retrieve found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_CDDNaRetrieveNotFoundOTL] =
+        new SCounterInfo(
+            "CDDNaRetrieveNotFoundOTL", "CDD na retrieve not found took too long",
+            "Number of times CDD na retrieve not found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_CDDNaResolveAndRetrieveFoundOTL] =
+        new SCounterInfo(
+            "CDDNaResolveAndRetrieveFoundOTL", "CDD na resolve and retrieve found took too long",
+            "Number of times CDD na resolve and retrieve found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+    m_Counters[ePSGS_CDDNaResolveAndRetrieveNotFoundOTL] =
+        new SCounterInfo(
+            "CDDNaResolveAndRetrieveNotFoundOTL", "CDD na resolve and retrieve not found took too long",
+            "Number of times CDD na resolve and retrieve not found took too long",
+            SCounterInfo::ePSGS_OpTooLong);
+
+
     // The counters below are for the sake of an identifier, name and
     // description. The name and description can be overwritten by the
     // configuration values
@@ -719,17 +1131,6 @@ CPSGSCounters::CPSGSCounters(const map<string, size_t> &  proc_group_to_index) :
                 proc_group + "_ProcUnknownErrorCount",
                 "Processor unknown error counter (" + proc_group + ")",
                 "Number of times an unknown error has been detected by " + proc_group));
-
-
-        index = static_cast<size_t>(ePSGS_OpTooLong) -
-                static_cast<size_t>(ePSGS_MaxIndividualCounter) - 1;
-
-        m_PerProcessorCounters[index].push_back(
-            new SCounterInfo(
-                proc_group + "_OperationTooLong",
-                "Operation took too long (" + proc_group + ")",
-                "The number of times an operation (like a backend retrieval) "
-                "took longer than a configurable time by " + proc_group));
 
 
         index = static_cast<size_t>(ePSGS_NotInstantiatedDueConcurrencyLimit) -
@@ -881,6 +1282,104 @@ void CPSGSCounters::IncrementRequestStopCounter(int  status)
 }
 
 
+void CPSGSCounters::IncrementETLCounter(const IPSGS_Processor *  processor)
+{
+    string  proc_group_name = processor->GetGroupName();
+    auto    request = processor->GetRequest();
+    auto    request_type = request->GetRequestType();
+
+    if (proc_group_name == "CASSANDRA") {
+        switch (request_type) {
+            case CPSGS_Request::ePSGS_ResolveRequest:
+                Increment(nullptr, ePSGS_CassResolveETL);
+                return;
+            case CPSGS_Request::ePSGS_BlobBySeqIdRequest:
+                Increment(nullptr, ePSGS_CassBlobBySeqIdETL);
+                return;
+            case CPSGS_Request::ePSGS_BlobBySatSatKeyRequest:
+                Increment(nullptr, ePSGS_CassBlobBySatSatKeyETL);
+                return;
+            case CPSGS_Request::ePSGS_AnnotationRequest:
+                Increment(nullptr, ePSGS_CassAnnotETL);
+                return;
+            case CPSGS_Request::ePSGS_TSEChunkRequest:
+                Increment(nullptr, ePSGS_CassTSEChunkETL);
+                return;
+            case CPSGS_Request::ePSGS_AccessionVersionHistoryRequest:
+                Increment(nullptr, ePSGS_CassAccVerHistETL);
+                return;
+            case CPSGS_Request::ePSGS_IPGResolveRequest:
+                Increment(nullptr, ePSGS_CassIPGResolveETL);
+                return;
+            default:
+                break;
+        }
+    } else if (proc_group_name == "CDD") {
+        switch (request_type) {
+            case CPSGS_Request::ePSGS_BlobBySatSatKeyRequest:
+                Increment(nullptr, ePSGS_CDDBlobBySatSatKeyETL);
+                return;
+            case CPSGS_Request::ePSGS_AnnotationRequest:
+                Increment(nullptr, ePSGS_CDDAnnotETL);
+                return;
+            case CPSGS_Request::ePSGS_ResolveRequest:
+            case CPSGS_Request::ePSGS_BlobBySeqIdRequest:
+            case CPSGS_Request::ePSGS_TSEChunkRequest:
+            case CPSGS_Request::ePSGS_AccessionVersionHistoryRequest:
+            case CPSGS_Request::ePSGS_IPGResolveRequest:
+            default:
+                break;
+        }
+    } else if (proc_group_name == "SNP") {
+        switch (request_type) {
+            case CPSGS_Request::ePSGS_BlobBySatSatKeyRequest:
+                Increment(nullptr, ePSGS_SNPBlobBySatSatKeyETL);
+                return;
+            case CPSGS_Request::ePSGS_AnnotationRequest:
+                Increment(nullptr, ePSGS_SNPAnnotETL);
+                return;
+            case CPSGS_Request::ePSGS_TSEChunkRequest:
+                Increment(nullptr, ePSGS_SNPTSEChunkETL);
+                return;
+            case CPSGS_Request::ePSGS_BlobBySeqIdRequest:
+            case CPSGS_Request::ePSGS_ResolveRequest:
+            case CPSGS_Request::ePSGS_AccessionVersionHistoryRequest:
+            case CPSGS_Request::ePSGS_IPGResolveRequest:
+            default:
+                break;
+        }
+    } else if (proc_group_name == "WGS") {
+        switch (request_type) {
+            case CPSGS_Request::ePSGS_ResolveRequest:
+                Increment(nullptr, ePSGS_WGSResolveETL);
+                return;
+            case CPSGS_Request::ePSGS_BlobBySeqIdRequest:
+                Increment(nullptr, ePSGS_WGSBlobBySeqIdETL);
+                return;
+            case CPSGS_Request::ePSGS_BlobBySatSatKeyRequest:
+                Increment(nullptr, ePSGS_WGSBlobBySatSatKeyETL);
+                return;
+            case CPSGS_Request::ePSGS_TSEChunkRequest:
+                Increment(nullptr, ePSGS_WGSTSEChunkETL);
+                return;
+            case CPSGS_Request::ePSGS_AnnotationRequest:
+            case CPSGS_Request::ePSGS_AccessionVersionHistoryRequest:
+            case CPSGS_Request::ePSGS_IPGResolveRequest:
+            default:
+                break;
+        }
+    }
+
+    CRequestContextResetter     context_resetter;
+    request->SetRequestContext();
+
+    PSG_ERROR("Error counting execution too long event. "
+              "The combination of a processor group '" + proc_group_name +
+              "' and request type '" + CPSGS_Request::TypeToString(request_type) +
+              "' is not supported");
+}
+
+
 void CPSGSCounters::UpdateConfiguredNameDescription(
                             const map<string, tuple<string, string>> &  conf)
 {
@@ -928,13 +1427,38 @@ void CPSGSCounters::PopulateDictionary(CJsonNode &  dict)
                             value);
         }
     }
+
+    // Append ETL and OTL as separate dictionary values
+    CJsonNode   etl_dict(CJsonNode::NewObjectNode());
+    for (size_t  k=0; k < ePSGS_MaxIndividualCounter; ++k) {
+        if (m_Counters[k]->m_Type == SCounterInfo::ePSGS_ExecTooLong) {
+            value = m_Counters[k]->m_Value;
+            AppendValueNode(etl_dict, m_Counters[k]->m_Identifier,
+                            m_Counters[k]->m_Name, m_Counters[k]->m_Description,
+                            value);
+        }
+    }
+    dict.SetByKey("ExecTooLong", etl_dict);
+
+    CJsonNode   op_dict(CJsonNode::NewObjectNode());
+    for (size_t  k=0; k < ePSGS_MaxIndividualCounter; ++k) {
+        if (m_Counters[k]->m_Type == SCounterInfo::ePSGS_OpTooLong) {
+            value = m_Counters[k]->m_Value;
+            AppendValueNode(op_dict, m_Counters[k]->m_Identifier,
+                            m_Counters[k]->m_Name, m_Counters[k]->m_Description,
+                            value);
+        }
+    }
+    dict.SetByKey("OpTooLong", op_dict);
 }
 
 
 void CPSGSCounters::Reset(void)
 {
     for (size_t  k=0; k < ePSGS_MaxIndividualCounter; ++k) {
-        if (m_Counters[k]->m_Type == SCounterInfo::ePSGS_Monotonic) {
+        if (m_Counters[k]->m_Type == SCounterInfo::ePSGS_Monotonic ||
+            m_Counters[k]->m_Type == SCounterInfo::ePSGS_ExecTooLong ||
+            m_Counters[k]->m_Type == SCounterInfo::ePSGS_OpTooLong) {
             m_Counters[k]->m_Value = 0;
         }
     }

@@ -198,6 +198,94 @@ class CPSGSCounters
 
             ePSGS_CassRequestQueueFullError,
 
+            // Exec too long counters (ETL stands for Execution Too Long)
+            ePSGS_CassAccVerHistETL,
+            ePSGS_CassAnnotETL,
+            ePSGS_CassBlobBySatSatKeyETL,
+            ePSGS_CassBlobBySeqIdETL,
+            ePSGS_CassIPGResolveETL,
+            ePSGS_CassResolveETL,
+            ePSGS_CassTSEChunkETL,
+            ePSGS_CDDAnnotETL,
+            ePSGS_CDDBlobBySatSatKeyETL,
+            ePSGS_SNPAnnotETL,
+            ePSGS_SNPBlobBySatSatKeyETL,
+            ePSGS_SNPTSEChunkETL,
+            ePSGS_WGSBlobBySatSatKeyETL,
+            ePSGS_WGSBlobBySeqIdETL,
+            ePSGS_WGSResolveETL,
+            ePSGS_WGSTSEChunkETL,
+
+            // Op Too long counters
+            ePSGS_CassLookupLmdbSi2csiFoundOTL,
+            ePSGS_CassLookupLmdbS2csiNotFoundOTL,
+            ePSGS_CassLookupLmdbBioseqInfoFoundOTL,
+            ePSGS_CassLookupLmdbBioseqInfoNotFoundOTL,
+            ePSGS_CassLookupLmdbBlobPropFoundOTL,
+            ePSGS_CassLookupLmdbBlobPropNotFoundOTL,
+            ePSGS_CassLookupCassSi2csiFoundOTL,
+            ePSGS_CassLookupCassSi2csiNotFoundOTL,
+            ePSGS_CassLookupCassBioseqInfoFoundOTL,
+            ePSGS_CassLookupCassBioseqInfoNotFoundOTL,
+            ePSGS_CassLookupCassBlobPropFoundOTL,
+            ePSGS_CassLookupCassBlobPropNotFoundOTL,
+            ePSGS_CassMyncbiRetrieveFoundOTL,
+            ePSGS_CassMyncbiRetrieveNotFoundOTL,
+            ePSGS_CassMyncbiRetrieveErrorOTL,
+            ePSGS_CassResolutionLmdbFoundOTL,
+            ePSGS_CassResolutionLmdbNotFoundOTL,
+            ePSGS_CassResolutionCassFoundOTL,
+            ePSGS_CassResolutionCassNotFoundOTL,
+            ePSGS_CassResolutionCassFound1OTL,
+            ePSGS_CassResolutionCassFound2OTL,
+            ePSGS_CassResolutionCassFound3OTL,
+            ePSGS_CassResolutionCassFound4OTL,
+            ePSGS_CassResolutionCassFound5PlusOTL,
+            ePSGS_CassSplitHistoryRetrieveFoundOTL,
+            ePSGS_CassSplitHistoryRetrieveNotFoundOTL,
+            ePSGS_CassPublicCommentRetrieveFoundOTL,
+            ePSGS_CassPublicCommentRetrieveNotFoundOTL,
+            ePSGS_CassAccVerHistRetrieveFoundOTL,
+            ePSGS_CassAccVerHistRetrieveNotFoundOTL,
+            ePSGS_CassIpgResolveFoundOTL,
+            ePSGS_CassIpgResolveNotFoundOTL,
+            ePSGS_CassResolutionFoundOTL,
+            ePSGS_CassResolutionNotFoundOTL,
+            ePSGS_CassResolutionErrorOTL,
+            ePSGS_CassBlobRetrieveFoundOTL,
+            ePSGS_CassBlobRetrieveNotFoundOTL,
+            ePSGS_CassNaRetrieveFoundOTL,
+            ePSGS_CassNaRetrieveNotFoundOTL,
+            ePSGS_CassTseChunkRetrieveFoundOTL,
+            ePSGS_CassTseChunkRetrieveNotFoundOTL,
+
+            ePSGS_WGSBlobRetrieveFoundOTL,
+            ePSGS_WGSBlobRetrieveNotFoundOTL,
+            ePSGS_WGSTseChunkRetrieveFoundOTL,
+            ePSGS_WGSTseChunkRetrieveNotFoundOTL,
+            ePSGS_WGSVdbLookupFoundOTL,
+            ePSGS_WGSVdbLookupNotFoundOTL,
+            ePSGS_WGSVdbOpenSuccessOTL,
+            ePSGS_WGSVdbOpenFailureOTL,
+
+            ePSGS_SNPNaResolveFoundOTL,
+            ePSGS_SNPNaResolveNotFoundOTL,
+            ePSGS_SNPNaRetrieveFoundOTL,
+            ePSGS_SNPNaRetrieveNotFoundOTL,
+            ePSGS_SNPTseChunkRetrieveFoundOTL,
+            ePSGS_SNPTseChunkRetrieveNotFoundOTL,
+            ePSGS_SNPPtisLookupFoundOTL,
+            ePSGS_SNPPtisLookupNotFoundOTL,
+            ePSGS_SNPVdbOpenSuccessOTL,
+            ePSGS_SNPVdbOpenFailureOTL,
+
+            ePSGS_CDDNaResolveFoundOTL,
+            ePSGS_CDDNaResolveNotFoundOTL,
+            ePSGS_CDDNaRetrieveFoundOTL,
+            ePSGS_CDDNaRetrieveNotFoundOTL,
+            ePSGS_CDDNaResolveAndRetrieveFoundOTL,
+            ePSGS_CDDNaResolveAndRetrieveNotFoundOTL,
+
             // Used to reserve an array for individual counters
             ePSGS_MaxIndividualCounter,
 
@@ -208,7 +296,6 @@ class CPSGSCounters
             ePSGS_GetBlobNotFound,
             ePSGS_TSEChunkNotFound,
             ePSGS_ProcUnknownError,
-            ePSGS_OpTooLong,
             ePSGS_NotInstantiatedDueConcurrencyLimit,
             ePSGS_ThrottledByIP,
 
@@ -227,6 +314,7 @@ class CPSGSCounters
     uint64_t GetValue(EPSGS_CounterType  counter);
     uint64_t GetFinishedRequestsCounter(void);
     void IncrementRequestStopCounter(int  status);
+    void IncrementETLCounter(const IPSGS_Processor *  processor);
     void UpdateConfiguredNameDescription(
                             const map<string, tuple<string, string>> &  conf);
     void Reset(void);
@@ -259,11 +347,15 @@ class CPSGSCounters
                                     // of sending a reply. Can float arbitrary.
                                     // Basically a storage for the identifier,
                                     // name, and description
-                ePSGS_External      // The counter is collected by another
+                ePSGS_External,     // The counter is collected by another
                                     // component like a library. The counter
                                     // could be arbitrary or not. Similar to
                                     // ePSGS_Arbitrary it is here for a name,
                                     // identifier and description
+                ePSGS_ExecTooLong,  // Monotonic counter, needs to be
+                                    // serialized separately
+                ePSGS_OpTooLong     // Monotonic counter, needs to be
+                                    // serialized separately
             };
 
             string                  m_Identifier;
