@@ -84,6 +84,7 @@ ACQL	s	Acquario di Livorno
 ACSSI	c	Algal Collection of Soil Science Institute			
 ACTC	s	Austin College			
 ACU	s	Abilene Christian University			
+ACUF	s	Algal Collection University Federico II			
 ACUNHC	s	Abilene Christian University, Natural History Collection			
 ACUNHC:ENT	s	Entomology Collection			
 ACUNHC:HERP	s	Herp collection			
