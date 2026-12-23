@@ -86,6 +86,9 @@ enum EPSGOperation {
 
     eVDBOpen,
     eBacklog,
+    eCassCbQueue,
+    eCassCbProcessing,
+    eCassCbQueueAndProcessing,
     eSNP_PTISLookup,
     eWGS_VDBLookup,
 
@@ -290,6 +293,9 @@ TIMING_CLASS(CResolutionTiming);
 // Time staying in the backlog
 TIMING_CLASS(CBacklogTiming);
 
+// Time spend in cassandra callbacks
+TIMING_CLASS(CCassCbTiming);
+
 // Time staying in the backlog
 TIMING_CLASS(CProcessorPerformanceTiming);
 
@@ -351,25 +357,26 @@ class COperationTiming
         // Blob size is taken into consideration only if
         // operation == eBlobRetrieve
         // returns true => too long
-       bool Register(const IPSGS_Processor *  processor,
-                     EPSGOperation  operation,
-                     EPSGOperationStatus  status,
-                     const psg_time_point_t &  op_begin_ts,
-                     const psg_time_point_t &  op_end_ts,
-                     const string &  datacenter,
-                     size_t  blob_size=0);
-       bool Register(const IPSGS_Processor *  processor,
-                     EPSGOperation  operation,
-                     EPSGOperationStatus  status,
-                     const psg_time_point_t &  op_begin_ts,
-                     const string &  datacenter,
-                     size_t  blob_size=0);
+        bool Register(const IPSGS_Processor *  processor,
+                      EPSGOperation  operation,
+                      EPSGOperationStatus  status,
+                      const psg_time_point_t &  op_begin_ts,
+                      const psg_time_point_t &  op_end_ts,
+                      const string &  datacenter,
+                      size_t  blob_size=0);
+        bool Register(const IPSGS_Processor *  processor,
+                      EPSGOperation  operation,
+                      EPSGOperationStatus  status,
+                      const psg_time_point_t &  op_begin_ts,
+                      const string &  datacenter,
+                      size_t  blob_size=0);
         void RegisterForTimeSeries(CPSGS_Request::EPSGS_Type  request_type,
                                    CRequestStatus::ECode  status);
         void RegisterProcessorDone(CPSGS_Request::EPSGS_Type  request_type,
                                    IPSGS_Processor *  processor);
         void RegisterProcessorPerformance(IPSGS_Processor *  processor,
                                           IPSGS_Processor::EPSGS_Status  proc_finish_status);
+        void RegisterCassCbTiming(EPSGOperation  kind, size_t  mks);
 
     public:
         void Rotate(void);
@@ -380,6 +387,7 @@ class COperationTiming
                                   size_t  backlog_count);
         void CollectAsyncLoggingStat(size_t  async_log_dropped_messages_count,
                                      size_t  async_log_dropped_requests_count);
+        void CollectCassCbMessagesStat(size_t  cnt);
         void Reset(void);
         CJsonNode Serialize(int  most_ancient_time,
                             int  most_recent_time,
@@ -562,6 +570,11 @@ class COperationTiming
         CMomentousCounterSeries     m_ActiveRequestsStat;
         CMomentousCounterSeries     m_BacklogStat;
 
+        CMomentousCounterSeries     m_CassCbMessages;
+        unique_ptr<CCassCbTiming>   m_CassCbQueueTiming;
+        unique_ptr<CCassCbTiming>   m_CassCbProcessingTiming;
+        unique_ptr<CCassCbTiming>   m_CassCbQueueAndProcessingTiming;
+
         // The items below collect only the fact (per processor) that the
         // processor did something for the request i.e. finished with status
         // 'Done'
@@ -579,6 +592,7 @@ class COperationTiming
 
         CMonotonicCounterSeries                             m_AsyncLogDroppedMessagesTimeSeries;
         CMonotonicCounterSeries                             m_AsyncLogDroppedRequestsTimeSeries;
+
 
         // The first index is a request kind
         // The second index is a processor kind

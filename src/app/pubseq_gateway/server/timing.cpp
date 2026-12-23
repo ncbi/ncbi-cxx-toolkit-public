@@ -249,6 +249,7 @@ TIMING_CLASS_DEF(CSNPPTISLookupTiming);
 TIMING_CLASS_DEF(CWGSVDBLookupTiming);
 TIMING_CLASS_DEF(CResolutionTiming);
 TIMING_CLASS_DEF(CBacklogTiming);
+TIMING_CLASS_DEF(CCassCbTiming);
 TIMING_CLASS_DEF(CProcessorPerformanceTiming);
 TIMING_CLASS_DEF(COpTooLongTiming);
 
@@ -414,6 +415,16 @@ COperationTiming::COperationTiming(unsigned long  min_stat_value,
     m_BacklogTiming.reset(
         new CBacklogTiming(min_stat_value, max_stat_value,
                            n_bins, scale_type, reset_to_default));
+
+    m_CassCbQueueTiming.reset(
+        new CCassCbTiming(min_stat_value, max_stat_value,
+                          n_bins, scale_type, reset_to_default));
+    m_CassCbProcessingTiming.reset(
+        new CCassCbTiming(min_stat_value, max_stat_value,
+                          n_bins, scale_type, reset_to_default));
+    m_CassCbQueueAndProcessingTiming.reset(
+        new CCassCbTiming(min_stat_value, max_stat_value,
+                          n_bins, scale_type, reset_to_default));
 
 
     // 1, 2, 3, 4, 5+ trips to cassandra
@@ -702,6 +713,24 @@ COperationTiming::COperationTiming(unsigned long  min_stat_value,
           SInfo(m_BacklogTiming.get(),
                 "Backlog time",
                 "The time a request spent in a backlog before processing"
+               )
+        },
+        { "CassCbQueue",
+          SInfo(m_CassCbQueueTiming.get(),
+                "Cassandra callback queue timing",
+                "The time a cassandra callback spent in a queue"
+               )
+        },
+        { "CassCbProcessing",
+          SInfo(m_CassCbProcessingTiming.get(),
+                "Cassandra callback processing timing",
+                "The time a cassandra callback spent in processing"
+               )
+        },
+        { "CassCbQueueAndProcessing",
+          SInfo(m_CassCbQueueAndProcessingTiming.get(),
+                "Cassandra callback queue and processing timing",
+                "The time a cassandra callback spent in a queue and processing"
                )
         },
         { "ResolutionFoundCassandraIn1Try",
@@ -1668,6 +1697,11 @@ bool COperationTiming::Register(const IPSGS_Processor *  processor,
             else
                 too_long_counter = CPSGSCounters::ePSGS_WGSVdbLookupNotFoundOTL;
             break;
+
+        // The cassandra callback timing is registred by a separate method
+        case eCassCbQueue:
+        case eCassCbProcessing:
+        case eCassCbQueueAndProcessing:
         default:
             break;
     }
@@ -1888,6 +1922,26 @@ void COperationTiming::RegisterProcessorPerformance(IPSGS_Processor *  processor
 }
 
 
+void
+COperationTiming::RegisterCassCbTiming(EPSGOperation  kind, size_t  mks)
+{
+    // Specialized (a lot of simplification) for cassandra callback timing
+    switch (kind) {
+        case eCassCbQueue:
+            m_CassCbQueueTiming->Add(mks);
+            break;
+        case eCassCbProcessing:
+            m_CassCbProcessingTiming->Add(mks);
+            break;
+        case eCassCbQueueAndProcessing:
+            m_CassCbQueueAndProcessingTiming->Add(mks);
+            break;
+        default:
+            break;
+    }
+}
+
+
 bool
 COperationTiming::x_NeedExecTooLongLogging(IPSGS_Processor::EPSGS_Status  proc_finish_status,
                                            size_t  proc_index,
@@ -2020,6 +2074,9 @@ void COperationTiming::Rotate(void)
 
     m_BacklogTiming->Rotate();
     m_RetrieveMyNCBIErrorTiming->Rotate();
+    m_CassCbQueueTiming->Rotate();
+    m_CassCbProcessingTiming->Rotate();
+    m_CassCbQueueAndProcessingTiming->Rotate();
 
     for (auto &  item : m_ResolutionFoundCassandraTiming)
         item->Rotate();
@@ -2077,6 +2134,7 @@ void COperationTiming::RotateRequestStat(void)
     m_WarningTimeSeries.Rotate();
     m_AsyncLogDroppedMessagesTimeSeries.Rotate();
     m_AsyncLogDroppedRequestsTimeSeries.Rotate();
+    m_CassCbMessages.Rotate();
 }
 
 
@@ -2144,6 +2202,9 @@ void COperationTiming::RotateAvgPerfTimeSeries(void)
 
     m_BacklogTiming->RotateAvgTimeSeries();
     m_RetrieveMyNCBIErrorTiming->RotateAvgTimeSeries();
+    m_CassCbQueueTiming->RotateAvgTimeSeries();
+    m_CassCbProcessingTiming->RotateAvgTimeSeries();
+    m_CassCbQueueAndProcessingTiming->RotateAvgTimeSeries();
 
     for (auto &  item : m_ResolutionFoundCassandraTiming)
         item->RotateAvgTimeSeries();
@@ -2190,6 +2251,12 @@ void COperationTiming::CollectAsyncLoggingStat(
     // Once per 5 seconds collect
     m_AsyncLogDroppedMessagesTimeSeries.Add(async_log_dropped_messages_count);
     m_AsyncLogDroppedRequestsTimeSeries.Add(async_log_dropped_requests_count);
+}
+
+
+void COperationTiming::CollectCassCbMessagesStat(size_t  cnt)
+{
+    m_CassCbMessages.Add(cnt);
 }
 
 
@@ -2259,6 +2326,9 @@ void COperationTiming::Reset(void)
 
         m_BacklogTiming->Reset();
         m_RetrieveMyNCBIErrorTiming->Reset();
+        m_CassCbQueueTiming->Reset();
+        m_CassCbProcessingTiming->Reset();
+        m_CassCbQueueAndProcessingTiming->Reset();
 
         for (auto &  item : m_ResolutionFoundCassandraTiming)
             item->Reset();
@@ -2294,6 +2364,7 @@ void COperationTiming::Reset(void)
     m_WarningTimeSeries.Reset();
     m_AsyncLogDroppedMessagesTimeSeries.Reset();
     m_AsyncLogDroppedRequestsTimeSeries.Reset();
+    m_CassCbMessages.Reset();
 
     for (auto &  item : m_IdGetDoneByProc)
         item->Reset();
@@ -2550,6 +2621,11 @@ COperationTiming::Serialize(int  most_ancient_time,
                                                                        most_ancient_time,
                                                                        most_recent_time,
                                                                        loop, current_index));
+            ret.SetByKey("cass_callback_messages_time_series",
+                         m_CassCbMessages.Serialize(time_series,
+                                                    most_ancient_time,
+                                                    most_recent_time,
+                                                    loop, current_index));
         }
     } else {
         lock_guard<mutex>       guard(m_Lock);

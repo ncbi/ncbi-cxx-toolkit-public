@@ -106,9 +106,13 @@ struct SPubseqGatewaySettings
     string                              m_StatScaleType;
     unsigned long                       m_TickSpan;
     string                              m_OnlyForProcessor;
-    bool                                m_LmdbReadAhead;
+    bool                                m_CassCbTimingOn;
+    unsigned int                        m_CassCbQueueTooLongMks;
+    unsigned int                        m_CassCbProcessingTooLongMks;
+    unsigned int                        m_CassCbTooLongMks;
 
     // [LMDB_CACHE]
+    bool                                m_LmdbReadAhead;
     string                              m_Si2csiDbFile;
     string                              m_BioseqInfoDbFile;
     string                              m_BlobPropDbFile;

@@ -98,7 +98,11 @@ public:
                unsigned short  nworkers,
                CHttpDaemon &  http_daemon,
                std::function<void(CTcpDaemon &  daemon)> OnWatchDog,
-               size_t  callback_queue_size);
+               size_t  callback_queue_size,
+               bool  cass_cb_timing_on,
+               unsigned int  cass_cb_queue_too_long_mks,
+               unsigned int  cass_cb_processing_too_long_mks,
+               unsigned int  cass_cb_too_long_mks);
 
     bool AnyWorkerIsRunning(void);
     void KillAll(void);
@@ -147,11 +151,20 @@ struct CTcpWorker
     CHttpProto                                          m_protocol;
     std::unique_ptr<CTcpWorkerInternal_t>               m_internal;
     CPSGS_CallbackQueue                                 m_CallbackQueue;
+    bool                                                m_CassCbTimingOn;
+    unsigned int                                        m_CassCbQueueTooLongMks;
+    unsigned int                                        m_CassCbProcessingTooLongMks;
+    unsigned int                                        m_CassCbTooLongMks;
 
     CTcpWorker(unsigned int  id, struct uv_export_t *  exp,
                CTcpDaemon *  daemon,
                CHttpDaemon &  http_daemon,
-               size_t  callback_queue_size) :
+               size_t  callback_queue_size,
+               bool  cass_cb_timing_on,
+               unsigned int  cass_cb_queue_too_long_mks,
+               unsigned int  cass_cb_processing_too_long_mks,
+               unsigned int  cass_cb_too_long_mks
+               ) :
         m_id(id),
         m_thread(0),
         m_started(false),
@@ -163,7 +176,11 @@ struct CTcpWorker
         m_Daemon(daemon),
         m_HttpDaemon(http_daemon),
         m_protocol(m_HttpDaemon),
-        m_CallbackQueue(callback_queue_size)
+        m_CallbackQueue(callback_queue_size),
+        m_CassCbTimingOn(cass_cb_timing_on),
+        m_CassCbQueueTooLongMks(cass_cb_queue_too_long_mks),
+        m_CassCbProcessingTooLongMks(cass_cb_processing_too_long_mks),
+        m_CassCbTooLongMks(cass_cb_too_long_mks)
     {}
 
     void Stop(void);

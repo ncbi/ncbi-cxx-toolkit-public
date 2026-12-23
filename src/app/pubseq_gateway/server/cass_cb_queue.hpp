@@ -40,10 +40,12 @@
 #include <cassert>
 using namespace std;
 
+#include "pubseq_gateway_types.hpp"
 
 struct SPSGSCallbackPayload
 {
-    weak_ptr<void>  m_Fetch;
+    weak_ptr<void>      m_Fetch;
+    psg_time_point_t    m_CreateTs;
 };
 
 
@@ -97,7 +99,8 @@ class CPSGS_CallbackQueue
         }
 
         // Called concurrently by Cassandra threads targeting this specific worker
-        void Push(weak_ptr<void>  fetch)
+        void Push(weak_ptr<void>  fetch,
+                  psg_time_point_t  ts)
         {
             lock_guard<mutex>   lock(m_QueueMutex);
 
@@ -106,7 +109,7 @@ class CPSGS_CallbackQueue
                 x_GrowQueue();
             }
 
-            m_Buffer[m_WriteIndex & m_Mask] = {fetch};
+            m_Buffer[m_WriteIndex & m_Mask] = {fetch, ts};
             ++m_WriteIndex;
         }
 

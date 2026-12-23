@@ -111,6 +111,10 @@ const unsigned int      kDefaultMaxHops = 2;
 const bool              kDefaultAllowIOTest = false;
 const bool              kDefaultAllowProcessorTiming = false;
 const string            kDefaultOnlyForProcessor = "";
+const bool              kDefaultCassCbTimingOn = false;
+const unsigned int      kDefaultCassCbQueueTooLongMks = 10000;
+const unsigned int      kDefaultCassCbProcessingTooLongMks = 10000;
+const unsigned int      kDefaultCassCbTooLongMks = 50000;
 const bool              kDefaultLmdbReadAhead = false;
 const double            kDefaultResendTimeoutSec = 0.2;
 const double            kDefaultRequestTimeoutSec = 30.0;
@@ -226,6 +230,10 @@ SPubseqGatewaySettings::SPubseqGatewaySettings() :
     m_StatScaleType(kStatScaleType),
     m_TickSpan(kTickSpan),
     m_OnlyForProcessor(kDefaultOnlyForProcessor),
+    m_CassCbTimingOn(kDefaultCassCbTimingOn),
+    m_CassCbQueueTooLongMks(kDefaultCassCbQueueTooLongMks),
+    m_CassCbProcessingTooLongMks(kDefaultCassCbProcessingTooLongMks),
+    m_CassCbTooLongMks(kDefaultCassCbTooLongMks),
     m_LmdbReadAhead(kDefaultLmdbReadAhead),
     m_ExcludeCacheMaxSize(kDefaultExcludeCacheMaxSize),
     m_ExcludeCachePurgePercentage(kDefaultExcludeCachePurgePercentage),
@@ -493,6 +501,18 @@ void SPubseqGatewaySettings::x_ReadStatisticsSection(const CNcbiRegistry &   reg
     m_OnlyForProcessor = registry.GetString(kStatisticsSection,
                                             "only_for_processor",
                                             kDefaultOnlyForProcessor);
+    m_CassCbTimingOn = registry.GetBool(kStatisticsSection,
+                                        "cass_cb_timing",
+                                        kDefaultCassCbTimingOn);
+    m_CassCbQueueTooLongMks = registry.GetInt(kStatisticsSection,
+                                              "cass_cb_queue_too_long_mks",
+                                              kDefaultCassCbQueueTooLongMks);
+    m_CassCbProcessingTooLongMks = registry.GetInt(kStatisticsSection,
+                                                   "cass_cb_processing_too_long_mks",
+                                                   kDefaultCassCbProcessingTooLongMks);
+    m_CassCbTooLongMks = registry.GetInt(kStatisticsSection,
+                                         "cass_cb_too_long_mks",
+                                         kDefaultCassCbTooLongMks);
 }
 
 
@@ -1613,6 +1633,33 @@ void SPubseqGatewaySettings::x_ValidateStatisticsSection(void)
             "The tick span must be > 0. Resetting to " +
             to_string(kTickSpan));
         m_TickSpan = kTickSpan;
+    }
+
+    if (m_CassCbQueueTooLongMks <= 0) {
+        m_CriticalErrors.push_back(
+            "Invalid [" + kStatisticsSection + "]/cass_cb_queue_too_long_mks value (" +
+            to_string(m_CassCbQueueTooLongMks) + "). "
+            "It must be > 0. Resetting to " +
+            to_string(kDefaultCassCbQueueTooLongMks));
+        m_CassCbQueueTooLongMks = kDefaultCassCbQueueTooLongMks;
+    }
+
+    if (m_CassCbProcessingTooLongMks <= 0) {
+        m_CriticalErrors.push_back(
+            "Invalid [" + kStatisticsSection + "]/cass_cb_processing_too_long_mks value (" +
+            to_string(m_CassCbProcessingTooLongMks) + "). "
+            "It must be > 0. Resetting to " +
+            to_string(kDefaultCassCbProcessingTooLongMks));
+        m_CassCbProcessingTooLongMks = kDefaultCassCbProcessingTooLongMks;
+    }
+
+    if (m_CassCbTooLongMks <= 0) {
+        m_CriticalErrors.push_back(
+            "Invalid [" + kStatisticsSection + "]/cass_cb_too_long_mks value (" +
+            to_string(m_CassCbTooLongMks) + "). "
+            "It must be > 0. Resetting to " +
+            to_string(kDefaultCassCbTooLongMks));
+        m_CassCbTooLongMks = kDefaultCassCbTooLongMks;
     }
 }
 

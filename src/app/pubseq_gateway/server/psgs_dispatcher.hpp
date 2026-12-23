@@ -39,8 +39,8 @@
 
 // Must be more than the processor groups registered via the AddProcessor()
 // call
-#define MAX_PROCESSOR_GROUPS    16
-#define PROC_BUCKETS            100
+inline constexpr size_t         MAX_PROCESSOR_GROUPS = 16;
+inline constexpr size_t         PROC_BUCKETS = 100;
 
 // libuv request timer callback
 void request_timer_cb(uv_timer_t *  handle);

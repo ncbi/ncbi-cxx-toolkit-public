@@ -402,6 +402,14 @@ CPSGSCounters::CPSGSCounters(const map<string, size_t> &  proc_group_to_index) :
         new SCounterInfo(
             "CancelBacklogged", "Number of times a backlogged request was canceled due to a closed connection",
             "Number of times a backlogged request was canceled due to a closed connection");
+    m_Counters[ePSGS_CassCbZeroWeakPointer] =
+        new SCounterInfo(
+            "CassCbZeroWeakPointer", "Cassandra callback weak pointer lock returned zero",
+            "Number of times Cassandra callback weak pointer lock returned zero");
+    m_Counters[ePSGS_CassCbZeroProcessingLoop] =
+        new SCounterInfo(
+            "CassCbZeroProcessingLoop", "Cassandra callback processing loop had no callbacks",
+            "Number of times Cassandra callback processing loop had no callbacks");
     m_Counters[ePSGS_100] =
         new SCounterInfo(
             "RequestStop100", "Request stop counter with status 100",

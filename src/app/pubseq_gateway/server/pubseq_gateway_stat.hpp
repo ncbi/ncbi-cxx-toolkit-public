@@ -133,6 +133,8 @@ class CPSGSCounters
             ePSGS_OldConnThrottled,
             ePSGS_CancelRunning,
             ePSGS_CancelBacklogged,
+            ePSGS_CassCbZeroWeakPointer,
+            ePSGS_CassCbZeroProcessingLoop,
 
             // Request stop statuses
             ePSGS_100,

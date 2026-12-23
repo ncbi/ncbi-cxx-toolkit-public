@@ -128,14 +128,22 @@ void CTcpWorkersList::Start(struct uv_export_t *  exp,
                             unsigned short  nworkers,
                             CHttpDaemon &  http_daemon,
                             function<void(CTcpDaemon &  daemon)>  OnWatchDog,
-                            size_t  callback_queue_size)
+                            size_t  callback_queue_size,
+                            bool  cass_cb_timing_on,
+                            unsigned int  cass_cb_queue_too_long_mks,
+                            unsigned int  cass_cb_processing_too_long_mks,
+                            unsigned int  cass_cb_too_long_mks)
 {
     int         err_code;
 
     for (unsigned int  i = 0; i < nworkers; ++i) {
         m_Workers.emplace_back(new CTcpWorker(i + 1, exp,
                                               m_Daemon, http_daemon,
-                                              callback_queue_size));
+                                              callback_queue_size,
+                                              cass_cb_timing_on,
+                                              cass_cb_queue_too_long_mks,
+                                              cass_cb_processing_too_long_mks,
+                                              cass_cb_too_long_mks));
     }
 
     for (auto &  it: m_Workers) {
@@ -623,10 +631,17 @@ void CTcpWorker::WakeWorker(weak_ptr<void>  fetch)
         // Put the callback into the callback queue and wakeup the worker
         // thread. This is Cassandra reporting that there is an event (data or error).
 
-        m_CallbackQueue.Push(fetch);
+        psg_time_point_t    ts;
+        if (m_CassCbTimingOn) {
+            ts = psg_clock_t::now();
+        }
+
+        m_CallbackQueue.Push(fetch, ts);
+
         int     ret = uv_async_send(&m_internal->m_async_work);
-        if (ret < 0)
+        if (ret < 0) {
             PSG_ERROR("Wake worker async send error: " + string(uv_strerror(ret)));
+        }
     }
 }
 
@@ -737,10 +752,41 @@ CTcpWorker::PopulateThrottlingData(SThrottlingData &  throttling_data,
 }
 
 
+struct SCassCbTiming
+{
+    size_t      m_TotalMks;
+    size_t      m_QueueMks;
+    size_t      m_ProcessingMks;
+};
+constexpr size_t    CB_TIMING_SIZE = 100;
+
 void CTcpWorker::OnAsyncWork(void)
 {
-    SPSGSCallbackPayload     payload;
+    SPSGSCallbackPayload    payload;
+
+    psg_time_point_t        pop_ts;
+    psg_time_point_t        process_finish_ts;
+    size_t                  cb_count = 0;
+    SCassCbTiming           cass_cb_timing[CB_TIMING_SIZE];
+    size_t                  qeueing_mks = 0;
+    size_t                  processing_mks = 0;
+    size_t                  qeueing_and_processing_mks = 0;
+    size_t                  max_qeueing_and_processing_mks = 0;
+
     while (m_CallbackQueue.Pop(payload)) {
+        ++cb_count;
+
+        if (m_CassCbTimingOn) {
+            pop_ts = psg_clock_t::now();
+            qeueing_mks = duration_cast<microseconds>(pop_ts - payload.m_CreateTs).count();
+            CPubseqGatewayApp::GetInstance()->GetTiming().RegisterCassCbTiming(eCassCbQueue, qeueing_mks);
+            if (qeueing_mks > m_CassCbQueueTooLongMks) {
+                PSG_WARNING("Cassandra callback queue time " + to_string(qeueing_mks) +
+                            " mks is larger than settings (" + to_string(m_CassCbQueueTooLongMks) +
+                            " mks)");
+            }
+        }
+
         // This is the case of Cassandra data ready callback
         shared_ptr<void>    locked_void = payload.m_Fetch.lock();
         if (locked_void) {
@@ -801,8 +847,76 @@ void CTcpWorker::OnAsyncWork(void)
                     }
                 }
             }
+
+            if (m_CassCbTimingOn) {
+                process_finish_ts = psg_clock_t::now();
+                processing_mks = duration_cast<microseconds>(process_finish_ts - pop_ts).count();
+
+                CPubseqGatewayApp *     app = CPubseqGatewayApp::GetInstance();
+                app->GetTiming().RegisterCassCbTiming(eCassCbProcessing, processing_mks);
+                if (processing_mks > m_CassCbProcessingTooLongMks) {
+                    PSG_WARNING("Cassandra callback processing time " + to_string(processing_mks) +
+                                " mks is larger than settings (" + to_string(m_CassCbProcessingTooLongMks) +
+                                " mks)");
+                }
+
+                qeueing_and_processing_mks = duration_cast<microseconds>(process_finish_ts - payload.m_CreateTs).count();
+                app->GetTiming().RegisterCassCbTiming(eCassCbQueueAndProcessing, qeueing_and_processing_mks);
+
+                if (cb_count < CB_TIMING_SIZE) {
+                    cass_cb_timing[cb_count - 1].m_TotalMks = qeueing_and_processing_mks;
+                    cass_cb_timing[cb_count - 1].m_QueueMks = qeueing_mks;
+                    cass_cb_timing[cb_count - 1].m_ProcessingMks = processing_mks;
+                }
+                if (qeueing_and_processing_mks > max_qeueing_and_processing_mks) {
+                    max_qeueing_and_processing_mks = qeueing_and_processing_mks;
+                }
+            }
+        } else {
+            // Here: could not lock a weak pointer; this is unusual
+            CPubseqGatewayApp *     app = CPubseqGatewayApp::GetInstance();
+            app->GetCounters().Increment(nullptr, CPSGSCounters::ePSGS_CassCbZeroWeakPointer);
         }
+
         payload.m_Fetch.reset();
+    }
+
+    if (m_CassCbTimingOn) {
+        CPubseqGatewayApp *     app = CPubseqGatewayApp::GetInstance();
+        app->GetTiming().CollectCassCbMessagesStat(cb_count);
+
+        if (max_qeueing_and_processing_mks > m_CassCbTooLongMks) {
+            constexpr size_t    col_width = 11;
+            string              proc_timing_table;
+            auto                it = std::back_inserter(proc_timing_table);
+
+            std::format_to(it, "{:<{}}{:<{}}{:<{}}\n",
+                               "Total", col_width,
+                               "UVQueue", col_width,
+                               "Processing", col_width);
+
+            size_t      max_index = cb_count - 1;
+            if (max_index >= CB_TIMING_SIZE) {
+                max_index = CB_TIMING_SIZE - 1;
+            }
+            for (size_t  k = 0; k <= max_index; ++k) {
+                std::format_to(it, "{:<{}}{:<{}}{:<{}}\n",
+                               cass_cb_timing[k].m_TotalMks, col_width,
+                               cass_cb_timing[k].m_QueueMks, col_width,
+                               cass_cb_timing[k].m_ProcessingMks, col_width);
+            }
+
+            PSG_WARNING("CASSANDRA:  UV loop run handled " + to_string(cb_count) +
+                        " events, and the longest event took " +
+                        to_string(max_qeueing_and_processing_mks) +
+                        " mks. The first up to 100 events timings were:\n" +
+                        proc_timing_table);
+        }
+    }
+
+    if (cb_count == 0) {
+        CPubseqGatewayApp *     app = CPubseqGatewayApp::GetInstance();
+        app->GetCounters().Increment(nullptr, CPSGSCounters::ePSGS_CassCbZeroProcessingLoop);
     }
 }
 
@@ -1182,7 +1296,13 @@ void CTcpDaemon::Run(CHttpDaemon &  http_daemon,
                         "uv_export_start failed", rc);
 
         try {
-            workers.Start(exp, m_NumWorkers, http_daemon, OnWatchDog, callback_queue_size);
+            workers.Start(exp, m_NumWorkers, http_daemon,
+                          OnWatchDog, callback_queue_size,
+                          app->Settings().m_CassCbTimingOn,
+                          app->Settings().m_CassCbQueueTooLongMks,
+                          app->Settings().m_CassCbProcessingTooLongMks,
+                          app->Settings().m_CassCbTooLongMks
+                          );
         } catch (const exception &  exc) {
             uv_export_close(exp);
             throw;
