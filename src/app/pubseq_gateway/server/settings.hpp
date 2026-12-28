@@ -97,6 +97,7 @@ struct SPubseqGatewaySettings
 
     bool                                m_BacklogDataEnable;
     size_t                              m_BacklogDataMinDelayMs;
+    unsigned long                       m_LogOpCountersPeriodSec;
 
     // [STATISTICS]
     unsigned long                       m_SmallBlobSize;

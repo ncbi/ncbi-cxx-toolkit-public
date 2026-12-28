@@ -54,6 +54,7 @@
 #include "cass_monitor.hpp"
 #include "myncbi_monitor.hpp"
 #include "seq_id_classification_monitor.hpp"
+#include "stat_counters_monitor.hpp"
 #include "introspection.hpp"
 #include "backlog_per_request.hpp"
 #include "active_proc_per_request.hpp"
@@ -790,6 +791,14 @@ int CPubseqGatewayApp::Run(void)
                             m_Settings.m_SeqIdRefreshSec);
     }
 
+    // The counters logging thread is conditional
+    std::thread     counters_log_thread;
+    if (g_Log && m_Settings.m_LogOpCountersPeriodSec > 0) {
+        counters_log_thread = std::thread(
+                            StatCountersMonitorThreadedFunction,
+                            m_Settings.m_LogOpCountersPeriodSec);
+    }
+
     try {
         size_t      callback_queue_size = m_CassConnectionFactory->GetQueueSizeIo();
 
@@ -824,6 +833,7 @@ int CPubseqGatewayApp::Run(void)
                         this->m_Timing->RotateRequestStat();
                         this->m_Timing->RotateAvgPerfTimeSeries();
                     }
+
                 }, callback_queue_size);
     } catch (const CException &  exc) {
         ERR_POST(Critical << exc);
@@ -840,6 +850,10 @@ int CPubseqGatewayApp::Run(void)
     // It is going to take no more than 0.1 second because the period of
     // checking the shutdown flag in the monitoring threads is 100ms
     g_ShutdownData.m_ShutdownRequested = true;
+
+    if (g_Log && m_Settings.m_LogOpCountersPeriodSec > 0) {
+        counters_log_thread.join();
+    }
 
     if (m_Settings.m_SeqIdRefreshSec > 0) {
         seq_id_classification_monitoring_thread.join();

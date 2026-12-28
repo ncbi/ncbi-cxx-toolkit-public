@@ -320,6 +320,7 @@ class CPSGSCounters
     void UpdateConfiguredNameDescription(
                             const map<string, tuple<string, string>> &  conf);
     void Reset(void);
+    void LogCounters(void);
 
     public:
         void PopulateDictionary(CJsonNode &  dict);

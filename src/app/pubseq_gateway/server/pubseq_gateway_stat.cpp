@@ -1555,3 +1555,64 @@ void CPSGSCounters::AppendValueNode(CJsonNode &  dict,
                     value);
 }
 
+
+void CPSGSCounters::LogCounters(void)
+{
+    string      json;
+    bool        need_comma = false;
+
+    json.push_back('{');
+
+    for (size_t  k=0; k < ePSGS_MaxIndividualCounter; ++k) {
+        if (m_Counters[k]->m_Type == SCounterInfo::ePSGS_Monotonic ||
+            m_Counters[k]->m_Type == SCounterInfo::ePSGS_ExecTooLong ||
+            m_Counters[k]->m_Type == SCounterInfo::ePSGS_OpTooLong) {
+            if (need_comma) {
+                json.push_back(',');
+            } else {
+                need_comma = true;
+            }
+            json.push_back('"');
+            json.append(m_Counters[k]->m_Identifier);
+            json.push_back('"');
+            json.push_back(':');
+            json.append(to_string(m_Counters[k]->m_Value));
+        }
+    }
+
+    for (size_t  k=0; k < m_PerProcessorCounters.size(); ++k) {
+        for (size_t  m=0; m < m_PerProcessorCounters[k].size(); ++m) {
+
+            if (need_comma) {
+                json.push_back(',');
+            } else {
+                need_comma = true;
+            }
+            json.push_back('"');
+            json.append(m_PerProcessorCounters[k][m]->m_Identifier);
+            json.push_back('"');
+            json.push_back(':');
+            json.append(to_string(m_PerProcessorCounters[k][m]->m_Value));
+        }
+    }
+    json.push_back('}');
+
+
+    CRef<CRequestContext>   context;
+
+    context.Reset(new CRequestContext());
+    context->SetRequestID();
+    CDiagContext::SetRequestContext(context);
+
+    {
+        CDiagContext_Extra  extra = GetDiagContext().PrintRequestStart();
+        extra.Print("stat_op_counters", json);
+    }
+
+    context->SetReadOnly(false);
+    context->SetRequestStatus(CRequestStatus::e200_Ok);
+    GetDiagContext().PrintRequestStop();
+    context.Reset();
+    CDiagContext::SetRequestContext(NULL);
+}
+

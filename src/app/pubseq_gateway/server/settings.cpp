@@ -100,6 +100,7 @@ const double            kDefaultProcessorThrottleByIpPercent = 25.0;
 
 const bool              kDefaultBacklogDataEnable = false;
 const size_t            kDefaultBacklogDataMinDelayMs = 1000;
+const unsigned long     kDefaultLogOpCountersPeriodSec = 3600;
 
 const unsigned long     kDefaultSendBlobIfSmall = 10 * 1024;
 const unsigned long     kDefaultSmallBlobSize = 16;
@@ -223,6 +224,7 @@ SPubseqGatewaySettings::SPubseqGatewaySettings() :
     m_ProcessorThrottleByIpPercent(kDefaultProcessorThrottleByIpPercent),
     m_BacklogDataEnable(kDefaultBacklogDataEnable),
     m_BacklogDataMinDelayMs(kDefaultBacklogDataMinDelayMs),
+    m_LogOpCountersPeriodSec(kDefaultLogOpCountersPeriodSec),
     m_SmallBlobSize(kDefaultSmallBlobSize),
     m_MinStatValue(kMinStatValue),
     m_MaxStatValue(kMaxStatValue),
@@ -481,6 +483,9 @@ void SPubseqGatewaySettings::x_ReadServerSection(const CNcbiRegistry &   registr
                                            kDefaultBacklogDataEnable);
     m_BacklogDataMinDelayMs = registry.GetInt(kServerSection, "backlog_data_min_delay_ms",
                                               kDefaultBacklogDataMinDelayMs);
+    m_LogOpCountersPeriodSec = registry.GetInt(kServerSection,
+                                               "log_op_counters_period_sec",
+                                               kDefaultLogOpCountersPeriodSec);
 }
 
 
