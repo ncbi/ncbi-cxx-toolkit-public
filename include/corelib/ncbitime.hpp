@@ -695,6 +695,12 @@ public:
     ///   DayOfWeekNameToNum, DayOfWeek
     static string DayOfWeekNumToName(int day, ENameFormat format = eFull);
 
+    /// Get minimum supported Gregorian calendar year.
+    static constexpr int GetMinSupportedYear(void);
+
+    /// Get maximum supported calendar year.
+    static constexpr int GetMaxSupportedYear(void);
+
     /// Transform time to string.
     ///
     /// @param format
@@ -724,7 +730,7 @@ public:
 
     /// Get year.
     ///
-    /// Year = 1900 ..
+    /// Year = GetMinSupportedYear() .. GetMaxSupportedYear(), or 0 for an empty date.
     /// AsString() format symbols "Y", "y".
     int Year(void) const;
 
@@ -1245,11 +1251,13 @@ private:
                      bool shift_time = true);
 
 private:
+    static constexpr int kYearBits = 12;
+
     #define NCBI_TIME_BITFIELD(n)    : n
     #define NCBI_TIME_EMPTY_BITFIELD unsigned : 0;
     typedef struct {
         // Time
-        unsigned int  year        NCBI_TIME_BITFIELD(12);  // 4 digits
+        unsigned int  year        NCBI_TIME_BITFIELD(kYearBits); // 4 digits
         unsigned char month       NCBI_TIME_BITFIELD( 4);  // 0..12
         unsigned char day         NCBI_TIME_BITFIELD( 5);  // 0..31
         unsigned char hour        NCBI_TIME_BITFIELD( 5);  // 0..23
@@ -2273,6 +2281,12 @@ CTimeFormat::operator string(void) const
 //
 //  CTime
 //
+
+inline constexpr
+int CTime::GetMinSupportedYear(void) { return 1583; }  // first Gregorian date February 24, 1582
+
+inline constexpr
+int CTime::GetMaxSupportedYear(void) { return (1 << CTime::kYearBits) - 1; } // 4095
 
 inline
 int CTime::Year(void) const { return m_Data.year; }

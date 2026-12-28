@@ -161,7 +161,7 @@ const char kFormatEscapeSymbol = '$';
         } else { return false; } \
     }
 
-#define CHECK_RANGE_YEAR(value)         CHECK_RANGE_EXCEPTION(value, "Year", 1583, kMax_Int)
+#define CHECK_RANGE_YEAR(value)         CHECK_RANGE_EXCEPTION(value, "Year", CTime::GetMinSupportedYear(), CTime::GetMaxSupportedYear())
 #define CHECK_RANGE_MONTH(value)        CHECK_RANGE_EXCEPTION(value, "Month", 1, 12)
 #define CHECK_RANGE_DAY(value)          CHECK_RANGE_EXCEPTION(value, "Day", 1, 31)
 #define CHECK_RANGE_HOUR(value)         CHECK_RANGE_EXCEPTION(value, "Hour", 0, 23)
@@ -169,7 +169,7 @@ const char kFormatEscapeSymbol = '$';
 #define CHECK_RANGE_SEC(value)          CHECK_RANGE_EXCEPTION(value, "Second", 0, 61)
 #define CHECK_RANGE_NSEC(value)         CHECK_RANGE_EXCEPTION(value, "Nanosecond", 0, kNanoSecondsPerSecond - 1)
 
-#define CHECK_RANGE2_YEAR(value, err)   CHECK_RANGE2(value, "Year", 1583, kMax_Int, err)
+#define CHECK_RANGE2_YEAR(value, err)   CHECK_RANGE2(value, "Year", CTime::GetMinSupportedYear(), CTime::GetMaxSupportedYear(), err)
 #define CHECK_RANGE2_MONTH(value, err)  CHECK_RANGE2(value, "Month", 1, 12, err)
 #define CHECK_RANGE2_DAY(value, err)    CHECK_RANGE2(value, "Day", 1, 31, err)
 #define CHECK_RANGE2_HOUR24(value, err) CHECK_RANGE2(value, "Hour", 0, 23, err)
@@ -1441,7 +1441,7 @@ struct tm CTime::GetTimeTM(void) const
 
 CTime& CTime::SetTimeTM(const struct tm& t)
 {
-    CHECK_RANGE_YEAR   (t.tm_year + 1900);
+    CHECK_RANGE_YEAR   (Int8(t.tm_year) + 1900);
     CHECK_RANGE_MONTH  (t.tm_mon + 1);
     CHECK_RANGE_DAY    (t.tm_mday);
     CHECK_RANGE_HOUR   (t.tm_hour);
@@ -1805,6 +1805,7 @@ CTime& CTime::AddMonth(int months, EDaylight adl)
     long newMonth = Month() - 1;
     int newYear = Year();
     s_Offset(&newMonth, months, 12, &newYear);
+    CHECK_RANGE_YEAR(newYear);
     SET_YEAR(newYear);
     SET_MONTH(newMonth + 1);
     x_AdjustDay();
@@ -1824,20 +1825,26 @@ CTime& CTime::AddDay(int days, EDaylight adl)
     if ( !days ) {
         return *this;
     }
-    CTime *pt = 0;
-    bool aflag = false;
-    if ((adl == eAdjustDaylight)  &&  x_NeedAdjustTime()) {
-        pt = new CTime(*this);
-        if ( !pt ) {
-            NCBI_THROW(CCoreException, eNullPtr, kEmptyStr);
-        }
-        aflag = true;
+
+    // Check that the resulting date is representable.
+    static const Int8 kMinDay = s_Date2Number(CTime(GetMinSupportedYear(), 1, 1));
+    static const Int8 kMaxDay = s_Date2Number(CTime(GetMaxSupportedYear(), 12, 31));
+
+    const Int8 target = Int8(s_Date2Number(*this)) + days;
+
+    if (target < kMinDay || target > kMaxDay) {
+        NCBI_THROW(CTimeException, eArgument,
+                   "Resulting date is out of range");
     }
 
-    // Make necessary object
-    *this = s_Number2Date(s_Date2Number(*this) + days, *this);
+    CTime *pt = 0;
+    bool aflag = false;
+    if ((adl == eAdjustDaylight) && x_NeedAdjustTime()) {
+        pt = new CTime(*this);
+        aflag = true;
+    }
+    *this = s_Number2Date(static_cast<unsigned>(target), *this);
 
-    // If need, make adjustment time specially
     if ( aflag ) {
         x_AdjustTime(*pt);
         delete pt;
@@ -2054,7 +2061,8 @@ bool CTime::IsValid(void) const
         return false;
     }
 
-    if (Year() < 1583) // first Gregorian date February 24, 1582
+    if (Year() < CTime::GetMinSupportedYear() ||
+        Year() > CTime::GetMaxSupportedYear())
         return false;
     if (Month()  < 1  ||  Month()  > 12)
         return false;
