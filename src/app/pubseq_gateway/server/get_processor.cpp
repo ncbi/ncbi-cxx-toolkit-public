@@ -159,11 +159,11 @@ CPSGS_GetProcessor::x_OnSeqIdResolveError(
                logging_flag, ePSGS_NeedStatusUpdate);
 
     size_t      item_id = IPSGS_Processor::m_Reply->GetItemId();
+
+    // Now the chunk_type is messages_and_meta
     IPSGS_Processor::m_Reply->PrepareBioseqMessage(item_id, kGetProcessorName,
                                                    message, status,
                                                    code, severity, this);
-    IPSGS_Processor::m_Reply->PrepareBioseqCompletion(item_id,
-                                                      kGetProcessorName, 2);
 
     ProcessEvent();
 }

@@ -215,11 +215,11 @@ CPSGS_AnnotProcessor::x_OnSeqIdResolveError(
 
     // Send a chunk to the client
     size_t      item_id = IPSGS_Processor::m_Reply->GetItemId();
+
+    // Now the chunk_type is messages_and_meta
     IPSGS_Processor::m_Reply->PrepareBioseqMessage(item_id, kAnnotProcessorName,
                                                    message, status, code,
                                                    severity, this);
-    IPSGS_Processor::m_Reply->PrepareBioseqCompletion(
-                                            item_id, kAnnotProcessorName, 2);
 
     ProcessEvent();
 }

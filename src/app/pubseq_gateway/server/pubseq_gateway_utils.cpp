@@ -283,10 +283,11 @@ string  GetBioseqMessageHeader(size_t  item_id,
          .append(s_AndProcessorId)
          .append(processor_id)
          .append(s_AndBioseqInfoItem)
-         .append(s_AndMessageChunk)
+         .append(s_AndMessageAndMetaChunk)
          .append(s_AndSize);
 
     reply.append(buf, PSGToString(msg_size, buf))
+         .append(s_AndNChunksOne)
          .append(s_AndStatus);
 
     reply.append(buf, PSGToString(static_cast<int>(status), buf))

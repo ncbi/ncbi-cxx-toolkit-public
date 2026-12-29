@@ -742,11 +742,11 @@ CPSGS_IPGResolveProcessor::x_OnSeqIdResolveError(CRequestStatus::ECode  status,
 
     // Send a chunk to the client
     size_t      item_id = IPSGS_Processor::m_Reply->GetItemId();
+
+    // Now the chunk_type is messages_and_meta
     IPSGS_Processor::m_Reply->PrepareBioseqMessage(item_id, kIPGResolveProcessorName,
                                                    message, status, code,
                                                    severity, this);
-    IPSGS_Processor::m_Reply->PrepareBioseqCompletion(
-                                            item_id, kIPGResolveProcessorName, 2);
 
     ProcessEvent();
 }

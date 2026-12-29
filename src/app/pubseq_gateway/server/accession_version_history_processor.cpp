@@ -152,11 +152,10 @@ CPSGS_AccessionVersionHistoryProcessor::x_OnSeqIdResolveError(
 
     size_t      item_id = IPSGS_Processor::m_Reply->GetItemId();
 
+    // Now the chunk_type is messages_and_meta
     IPSGS_Processor::m_Reply->PrepareBioseqMessage(
                                     item_id, kAccVerHistProcessorName,
                                     message, status, code, severity, this);
-    IPSGS_Processor::m_Reply->PrepareBioseqCompletion(
-                                    item_id, kAccVerHistProcessorName, 2);
 
     ProcessEvent();
 }

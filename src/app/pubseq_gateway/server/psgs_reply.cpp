@@ -523,27 +523,6 @@ void CPSGS_Reply::PrepareBioseqData(
 }
 
 
-void CPSGS_Reply::PrepareBioseqCompletion(size_t  item_id,
-                                          const string &  processor_id,
-                                          size_t  chunk_count)
-{
-    if (m_ConnectionCanceled || IsFinished())
-        return;
-
-    string      bioseq_meta = GetBioseqCompletionHeader(item_id,
-                                                        processor_id,
-                                                        chunk_count);
-
-    lock_guard<mutex>       guard(m_ChunksLock);
-    x_UpdateLastActivity();
-
-    m_Chunks.push_back(m_Reply->PrepareChunk(
-                (const unsigned char *)(bioseq_meta.data()),
-                bioseq_meta.size()));
-    ++m_TotalSentReplyChunks;
-}
-
-
 void CPSGS_Reply::PrepareBioseqDataAndCompletion(
                     size_t  item_id,
                     const string &  processor_id,
