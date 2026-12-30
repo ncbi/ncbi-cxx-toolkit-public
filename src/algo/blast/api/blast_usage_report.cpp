@@ -41,6 +41,9 @@
 #include <util/random_gen.hpp>
 #include <algorithm>
 #include <vector>
+#if defined(NCBI_OS_MSWIN)
+#  include <io.h>
+#endif
 
 #ifndef SKIP_DOXYGEN_PROCESSING
 USING_NCBI_SCOPE;
