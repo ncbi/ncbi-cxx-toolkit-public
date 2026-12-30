@@ -643,15 +643,18 @@ bool CTime::x_Init(const string& str, const CTimeFormat& format, EErrAction err_
         // Day of week
         if (*fff == 'w'  ||  *fff == 'W') {
             const char** day = (*fff == 'w') ? kWeekdayAbbr : kWeekdayFull;
-            for (unsigned char i = 0;  i < 7;  ++i) {
+            int day_index = 0;
+            for (;  day_index < 7;  ++day_index, ++day) {
                 size_t len = strlen(*day);
                 if (NStr::strncasecmp(sss, *day, len) == 0) {
                     sss += len;
-                    weekday = i;
                     break;
                 }
-                ++day;
             }
+            if (day_index == 7) {
+                break;  // error: non-matching weekday
+            }
+            weekday = day_index;
             continue;
         }
 
@@ -718,6 +721,9 @@ bool CTime::x_Init(const string& str, const CTimeFormat& format, EErrAction err_
             catch (const CStringException&) {
                 x_min = 0;
             }
+            if (x_hour > 23 || x_min > 59) {
+                X_INIT_ERROR(eFormat, "Timezone offset is out of range");
+            }
             adjust_needed = true;
             adjust_tz = sign * (x_hour * 60 + x_min) * 60;
             continue;
@@ -731,8 +737,16 @@ bool CTime::x_Init(const string& str, const CTimeFormat& format, EErrAction err_
             } else if (NStr::strncasecmp(sss, "PM", 2) == 0) {
                 hour_format = ePM;
                 sss += 2;
+            } else {
+                break;  // error: non-matching AM/PM
             }
             continue;
+        }
+
+        // Short input may end before a numeric field.
+        if (*sss == '\0' && (format.GetFlags() & CTimeFormat::fMatch_ShortTime) &&
+            strchr(kFormatSymbolsTime, *fff)) {
+            break;
         }
 
         // Other format symbols -- read the next data ingredient
@@ -1644,10 +1658,10 @@ string CTime::AsString(const CTimeFormat& format, TSeconds out_tz) const
                   if (!tz_fmt_make.active()) {
                       str += (fmt_flags & CTimeFormat::fConf_UTC) ? "UTC" : "GMT";
                   }
-                  if (IsUniversalTime()) {
+                  if (IsUniversalTime() && !tz_fmt_make.active()) {
                       break;
                   }
-                  TSeconds tz = out_tz;
+                  TSeconds tz = IsUniversalTime() ? 0 : out_tz;
                   if (tz == eCurrentTimeZone) {
                      tz = x_timezone;
                      if (x_isdst) {
@@ -2556,6 +2570,18 @@ void CTimeSpan::x_Init(const string& str, const CTimeFormat& format)
     const char* sss = str.c_str();
     int   sign = 1;
 
+    // Keep magnitudes until the sign token has been read.
+    // LONG_MIN has a magnitude one greater than LONG_MAX.
+    unsigned long seconds = 0;
+    unsigned long nanoseconds = 0;
+    const unsigned long max_seconds = 0UL - static_cast<unsigned long>(kMin_Long);
+    const auto add_seconds = [&](unsigned long value, unsigned long unit = 1) {
+        if (value > (max_seconds - seconds) / unit) {
+            NCBI_THROW(CTimeException, eConvert, "Time span '" + str + "' is out of range");
+        }
+        seconds += value * unit;
+    };
+
     for (fff = fmt.c_str();  *fff != '\0';  ++fff) {
 
         // Skip preceding symbols for some formats
@@ -2602,6 +2628,31 @@ void CTimeSpan::x_Init(const string& str, const CTimeFormat& format)
             }
             continue;
         }
+
+        // Split total nanoseconds into seconds and a fractional remainder.
+        if (*fff == 'N') {
+            const char* start = sss;
+            while (isdigit((unsigned char)(*sss))) {
+                ++sss;
+            }
+            if (sss == start) {
+                break;
+            }
+            const size_t fractional_digits = min(size_t(sss - start), size_t(9));
+            const char* fraction = sss - fractional_digits;
+            seconds = 0;
+            if (fraction != start) {
+                unsigned long whole_seconds;
+                try {
+                    whole_seconds = NStr::StringToULong(CTempString(start, fraction - start));
+                } catch (const CStringException&) {
+                    NCBI_THROW(CTimeException, eConvert, "Time span '" + str + "' is out of range");
+                }
+                add_seconds(whole_seconds);
+            }
+            nanoseconds = NStr::StringToULong(CTempString(fraction, fractional_digits));
+            continue;
+        }
         f = *fff;
 
     read_next_value:
@@ -2619,40 +2670,37 @@ void CTimeSpan::x_Init(const string& str, const CTimeFormat& format)
 
         switch ( f ) {
         case 'd':
-            m_Sec += value * 3600L * 24L;
-            break;
-        case 'h':
-            m_Sec += value * 3600L;
+            add_seconds(value, 24 * 3600UL);
             break;
         case 'H':
-            m_Sec = value * 3600L;
+            seconds = 0;
+            add_seconds(value, 3600);
             break;
-        case 'm':
-            m_Sec += value * 60L;
+        case 'h':
+            add_seconds(value, 3600);
             break;
         case 'M':
-            m_Sec = value * 60L;
+            seconds = 0;
+            add_seconds(value, 60);
             break;
-        case 's':
-            m_Sec += value;
+        case 'm':
+            add_seconds(value, 60);
             break;
         case 'S':
-            m_Sec = value;
+            seconds = 0;
+            add_seconds(value);
+            break;
+        case 's':
+            add_seconds(value);
             break;
         case 'n':
-            m_NanoSec = value;
-            break;
-        case 'g':
-            m_Sec += value;
-            if ( *sss == '.' ) {
-                // Read fraction
-                ++sss;
-                f = '\1';
-                goto read_next_value;
-            }
+            nanoseconds = value;
             break;
         case 'G':
-            m_Sec = value;
+            seconds = 0;
+            NCBI_FALLTHROUGH;
+        case 'g':
+            add_seconds(value);
             if ( *sss == '.' ) {
                 // Read fraction
                 ++sss;
@@ -2671,7 +2719,7 @@ void CTimeSpan::x_Init(const string& str, const CTimeFormat& format)
                 for (;  n < 9;  ++n) {
                     value *= 10;
                 }
-                m_NanoSec = value;
+                nanoseconds = value;
                 // Limit fraction of second to 9 digits max,
                 // ignore all other digits in string if any.
                 while ( isdigit((unsigned char)(*sss)) ) {
@@ -2697,11 +2745,19 @@ void CTimeSpan::x_Init(const string& str, const CTimeFormat& format)
                    "Time string '" + str +
                    "' is too long for time format '" + fmt + "'");
     }
-    // Normalize time span
-    if (sign < 0) {
-        Invert();
+    if (*fff != '\0'  &&  *sss != '\0'  &&
+        ((format.GetFlags() & CTimeFormat::fMatch_Weak) == CTimeFormat::fMatch_Weak)) {
+        NCBI_THROW(CTimeException, eFormat,
+                   "Time string '" + str +
+                   "' does not match time format '" + fmt + "'");
     }
-    x_Normalize();
+    // Normalize the magnitudes before applying the sign.
+    add_seconds(nanoseconds / kNanoSecondsPerSecond);
+    if (sign > 0 && seconds > static_cast<unsigned long>(kMax_Long)) {
+        NCBI_THROW(CTimeException, eConvert, "Time span '" + str + "' is out of range");
+    }
+    m_Sec = seconds == max_seconds ? kMin_Long : sign * static_cast<long>(seconds);
+    m_NanoSec = sign * static_cast<long>(nanoseconds % kNanoSecondsPerSecond);
 }
 
 
@@ -2794,6 +2850,18 @@ string CTimeSpan::AsString(const CTimeFormat& format) const
                   break;
         case 'n': s_AddZeroPadInt(str, abs(GetNanoSecondsAfterSecond()), 9);
                   break;
+        case 'N': {
+                  const long seconds = GetCompleteSeconds();
+                  const long nanoseconds = abs(GetNanoSecondsAfterSecond());
+                  if (seconds) {
+                      const auto magnitude = static_cast<unsigned long>(seconds);
+                      str += NStr::ULongToString(seconds < 0 ? 0UL - magnitude : magnitude);
+                      s_AddZeroPadInt(str, nanoseconds, 9);
+                  } else {
+                      s_AddInt(str, nanoseconds);
+                  }
+                  break;
+                  }
         case 'g': s_AddInt(str, abs(x_Second()));
                   str += ".";
                   s_AddZeroPadInt(str, abs(GetNanoSecondsAfterSecond()), 9, true);

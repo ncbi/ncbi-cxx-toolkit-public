@@ -61,7 +61,7 @@ USING_NCBI_SCOPE;
 #  define NCBI_TIMEZONE_IS_UNDEFINED  1
 #endif
 
-// Evaluate expression, checks that it cathes exceptions of the specified type
+// Evaluate an expression and require an exception of the specified type.
 #define check_throw(expression, exception_type)                         \
     do {                                                                \
         bool check_throw_caught_ = false;                               \
@@ -115,19 +115,10 @@ static void s_Test_Boundaries_Year(void)
     };
 
     for (int year : invalid_years) {
-        try {
-            CTime t(year, 1, 1);
-            _TROUBLE;
-        }
-        catch (const CTimeException&) {}
+        check_throw(CTime(year, 1, 1), CTimeException);
 
         CTime t(2024, 1, 1);
-        try {
-            t.SetYear(year);
-            _TROUBLE;
-        }
-        catch (const CTimeException&) {}
-
+        check_throw(t.SetYear(year), CTimeException);
         assert(t == CTime(2024, 1, 1));
     }
 }
@@ -179,11 +170,7 @@ static void s_Test_MonthAndWeekdayNames(void)
     assert(CTime::DayOfWeekNumToName(CTime::eSaturday,
                                    CTime::eFull)     == "Saturday");
     assert(CTime::DayOfWeekNumToName(6,CTime::eAbbr) == "Sat");
-    try {
-        CTime::MonthNameToNum("Month");
-        _TROUBLE;
-    }
-    catch (CTimeException&) {}
+    check_throw(CTime::MonthNameToNum("Month"), CTimeException);
 }
 
 
@@ -815,40 +802,12 @@ static void s_Test_Formats(void)
             assert(t == current);
         }}
 
-        try {
-            CTime t("2001/2 00:00", "Y/M h:m");
-            _TROUBLE; // day is not defined
-            t.Clear();
-        }
-        catch (CTimeException&) {}
-
-        try {
-            CTime t("2001/2 00:00", "Y/D h:m");
-            _TROUBLE; // month is not defined
-            t.Clear();
-        }
-        catch (CTimeException&) {}
-
-        try {
-            CTime t("2001/2", "Y/D");
-            _TROUBLE; // month is not defined
-            t.Clear();
-        }
-        catch (CTimeException&) {}
-
-        try {
-            CTime t("2001 00:00", "Y h:m");
-            _TROUBLE; // month and day are not defined
-            t.Clear();
-        }
-        catch (CTimeException&) {}
-
-        try {
-            CTime t("2 00:00", "M h:m");
-            _TROUBLE; // year and day are not defined
-            t.Clear();
-        }
-        catch (CTimeException&) {}
+        // Partial dates missing required fields.
+        check_throw(CTime("2001/2 00:00", "Y/M h:m"), CTimeException);
+        check_throw(CTime("2001/2 00:00", "Y/D h:m"), CTimeException);
+        check_throw(CTime("2001/2", "Y/D"), CTimeException);
+        check_throw(CTime("2001 00:00", "Y h:m"), CTimeException);
+        check_throw(CTime("2 00:00", "M h:m"), CTimeException);
     }}
 
     // Strict/weak time assignment from a string
@@ -870,37 +829,55 @@ static void s_Test_Formats(void)
             s = t.AsString("M/D/Y h:m:s");
             assert(s.compare("01/01/2001 00:00:00") == 0);
         }}
-        {{
-            try {
-                CTime t("2001...", CTimeFormat("Y/M/D", CTimeFormat::fMatch_Weak));
-                s = t.AsString("M/D/Y h:m:s");
-                assert(s.compare("01/01/2001 00:00:00") == 0);
-            }
-            catch (CTimeException&) {}
-        }}
-        {{
-            try {
-                CTime t("2001/01/02", CTimeFormat("Y...", CTimeFormat::fMatch_Weak));
-                s = t.AsString("M/D/Y h:m:s");
-                assert(s.compare("01/01/2001 00:00:00") == 0);
-            }
-            catch (CTimeException&) {}
-        }}
+        // Weak matching rejects unmatched characters in both the input and the format.
+        check_throw(CTime("2001...", CTimeFormat("Y/M/D", CTimeFormat::fMatch_Weak)), CTimeException);
+        check_throw(CTime("2001/01/02", CTimeFormat("Y...", CTimeFormat::fMatch_Weak)), CTimeException);
         // Check that strict matching is by default.
-        {{
-            try {
-                CTime t("2001", "Y/M/D");
-                _TROUBLE;  // by default used strict format matching
-                t.Clear();
-            }
-            catch (CTimeException&) {}
-            try {
-                CTime t("2001/01/02", "Y");
-                _TROUBLE;  // by default used strict format matching
-                t.Clear();
-            }
-            catch (CTimeException&) {}
-        }}
+        check_throw(CTime("2001", "Y/M/D"), CTimeException);
+        check_throw(CTime("2001/01/02", "Y"), CTimeException);
+    }}
+
+    // Short matching can omit a numeric field adjacent to the last parsed field.
+    {{
+        const CTimeFormat short_time("YM", CTimeFormat::fMatch_ShortTime);
+        const CTimeFormat weak("YM", CTimeFormat::fMatch_Weak);
+        const CTimeFormat::TFlags escaped_short =
+            CTimeFormat::fFormat_Ncbi | CTimeFormat::fMatch_ShortTime;
+
+        assert( CTime::ValidateString("2024", short_time));
+        assert(CTime("2024", short_time) == CTime(2024, 1, 1));
+        assert(CTime("2024", weak) == CTime(2024, 1, 1));
+        assert(CTime("2024", CTimeFormat("$Y$M", escaped_short)) == CTime(2024, 1, 1));
+        assert(!CTime::ValidateString("2024", "YM"));
+        assert(!CTime::ValidateString("2024x", short_time));
+        assert(!CTime::ValidateString("2024x", weak));
+        assert(!CTime::ValidateString("2024", CTimeFormat("$Y$q", escaped_short)));
+    }}
+
+    // Weekday tokens must match the input unless a trailing token is optional.
+    {{
+        assert( CTime::ValidateString("2024-01-01Mon", "Y-M-Dw"));
+        assert( CTime::ValidateString("2024-01-01Monday", "Y-M-DW"));
+        assert(!CTime::ValidateString("2024-01-01Tue", "Y-M-Dw"));
+        assert(!CTime::ValidateString("2024-01-01", "Y-M-Dw"));
+        assert(!CTime::ValidateString("2024-01-01", "Y-M-DW"));
+        assert(!CTime::ValidateString("2024-01-01Mon", "Y-M-DwW"));
+        assert( CTime::ValidateString("2024-01-01",
+                    CTimeFormat("Y-M-Dw", CTimeFormat::fMatch_ShortTime)));
+        assert(!CTime::ValidateString("2024-01-01,13",
+                    CTimeFormat("Y-M-Dw,h", CTimeFormat::fMatch_Weak)));
+    }}
+
+    // AM/PM tokens follow the same matching rules.
+    {{
+        assert(CTime("2024-01-01 01pm", "Y-M-D Hp").Hour() == 13);
+        assert(CTime("2024-01-01 12AM", "Y-M-D HP").Hour() == 0);
+        assert(!CTime::ValidateString("2024-01-01 01", "Y-M-D Hp"));
+        assert(!CTime::ValidateString("2024-01-01 01", "Y-M-D HP"));
+        assert( CTime::ValidateString("2024-01-01 01",
+                    CTimeFormat("Y-M-D HP", CTimeFormat::fMatch_ShortTime)));
+        assert(!CTime::ValidateString("2024-01-01 01:30",
+                    CTimeFormat("Y-M-D HP:m", CTimeFormat::fMatch_Weak)));
     }}
 
     // Observing spaces by default. Make sure that:
@@ -1073,6 +1050,23 @@ static void s_Test_Formats(void)
         t = "2001-01-01 11:00 PM";  assert(t.AsString(fmtout) == "2001-01-01 23:00");
         t = "2001-01-01 11:59 PM";  assert(t.AsString(fmtout) == "2001-01-01 23:59");
     }}
+
+    // Validate numeric timezone offset fields before converting to UTC.
+    {{
+        const char* colon_format = "Y-M-D h:mo";
+        const char* compact_format = "Y-M-D h:mz";
+        const char* utc_format = "Y-M-D h:m Z";
+
+        assert(!CTime::ValidateString("2024-01-01 12:00+01:60", colon_format));
+        assert(!CTime::ValidateString("2024-01-01 12:00GMT+0160", compact_format));
+        assert(!CTime::ValidateString("2024-01-01 12:00+24:00", colon_format));
+        assert(!CTime::ValidateString("2024-01-01 12:00-2400", compact_format));
+        check_throw(CTime("2024-01-01 12:00+01:60", colon_format), CTimeException);
+
+        assert(CTime("2024-01-01 12:00+01:59", colon_format).AsString(utc_format)     == "2024-01-01 10:01 GMT");
+        assert(CTime("2024-01-01 12:00-05:30", colon_format).AsString(utc_format)     == "2024-01-01 17:30 GMT");
+        assert(CTime("2024-01-01 12:00GMT+2359", compact_format).AsString(utc_format) == "2023-12-31 12:01 GMT");
+    }}
 }
 
 
@@ -1103,6 +1097,19 @@ static void s_Test_UTC(void)
         CCurrentTime cl(CTime::eLocal);
         CCurrentTime cu(CTime::eUTC);
     }}
+#if !defined(NCBI_TIMEZONE_IS_UNDEFINED)
+    // Numeric UTC offset formatting.
+    {{
+        const CTime utc(2024, 1, 1, 12, 0, 0, 0, CTime::eUTC);
+        assert(utc.AsString("o") == "+00:00");
+        assert(utc.AsString("z") == "GMT");
+        assert(utc.AsString("o z") == "+00:00 GMT");
+        assert(utc.AsString(CTimeFormat("o z", CTimeFormat::fConf_UTC)) == "+00:00 UTC");
+
+        const CTimeFormat format("Y-M-D h:m:so");
+        assert(CTime(utc.AsString(format), format) == utc);
+    }}
+#endif
     //------------------------------------------------------------------------
     // Process timezone string
     {{
@@ -1607,6 +1614,51 @@ static void s_Test_TimeSpan(void)
             assert(t.AsString()      == "123.123456789");
             assert(t.AsString("S.n") == "123.123456789");
         }}
+    }}
+
+    // Total nanoseconds "N"
+    {{
+        // Positive
+        const CTimeSpan span(1L, 234L);
+        assert(span.AsString("N") == "1000000234");
+        assert(CTimeSpan("1000000234", "N") == span);
+        assert(CTimeSpan("1000000234:2", "N:s") == CTimeSpan(3L, 234L));
+
+        // Negative
+        const CTimeSpan negative(0L, -123L);
+        assert(negative.AsString("-N") == "-123");
+        assert(CTimeSpan("-123", "-N") == negative);
+        const CTimeFormat escaped("ns=$-$N", CTimeFormat::fFormat_Ncbi);
+        assert(negative.AsString(escaped) == "ns=-123");
+        assert(CTimeSpan("ns=-123", escaped) == negative);
+
+        // Zero
+        assert(CTimeSpan().AsString("N") == "0");
+        assert(CTimeSpan("0", "N").IsEmpty());
+
+        // Mix/Max
+        const CTimeSpan maximum(kMax_Long, 999999999L);
+        const CTimeSpan minimum(kMin_Long, -999999999L);
+        const string max_text = NStr::LongToString(kMax_Long) + "999999999";
+        const string min_text = NStr::LongToString(kMin_Long) + "999999999";
+        assert(maximum.AsString("-N") == max_text);
+        assert(minimum.AsString("-N") == min_text);
+        assert(CTimeSpan(max_text, "-N") == maximum);
+        assert(CTimeSpan(min_text, "-N") == minimum);
+        assert(CTimeSpan(min_text.substr(1) + "-", "N-") == minimum);
+        check_throw(CTimeSpan(min_text.substr(1), "N"), CTimeException);
+        check_throw(CTimeSpan(min_text + "0", "-N"), CTimeException);
+        check_throw(CTimeSpan(max_text + ":1", "N:s"), CTimeException);
+    }}
+
+    // Weak matching permits a suffix on one side of the match.
+    {{
+        const CTimeFormat weak("S:s", CTimeFormat::fMatch_Weak);
+        const CTimeFormat weak_seconds("S", CTimeFormat::fMatch_Weak);
+        check_throw(CTimeSpan("1x", weak), CTimeException);
+        assert(CTimeSpan("1", weak) == CTimeSpan(1L));
+        assert(CTimeSpan("1x", weak_seconds) == CTimeSpan(1L));
+        assert(CTimeSpan("1:02", weak) == CTimeSpan(3L));
     }}
 
     // Formats
@@ -2336,23 +2388,10 @@ static void s_Test_Timeout(void)
         assert(tmo_default.IsDefault());
         assert(tmo_infinite.IsInfinite());
         assert(tmo_zero.IsZero());
-        try {
-            tmo_default.GetAsDouble();
-            _TROUBLE;
-        }
-        catch (CTimeException&) {}
-        try {
-            tmo_infinite.GetAsDouble();
-            _TROUBLE;
-        }
-        catch (CTimeException&) {}
+        check_throw(tmo_default.GetAsDouble(), CTimeException);
+        check_throw(tmo_infinite.GetAsDouble(), CTimeException);
         assert(!tmo_infinite.IsZero());
-        try {
-            // Default value cannot be check on zero, unlike infinite timeout.
-            assert(tmo_default.IsZero());
-            _TROUBLE;
-        }
-        catch (CTimeException&) {}
+        check_throw(tmo_default.IsZero(), CTimeException);
     }}
 
     // Constructors
@@ -2403,11 +2442,7 @@ static void s_Test_Timeout(void)
         assert(ts == ts2);
 
         // Cannot copy from negative time span
-        try {
-            t = ts3;
-            _TROUBLE;
-        }
-        catch (CTimeException&) {}
+        check_throw(t = ts3, CTimeException);
     }}
 
     // Check Get()
@@ -2418,11 +2453,7 @@ static void s_Test_Timeout(void)
         assert(sec  == 123);
         assert(usec == 456);
         t.Set(CTimeout::eInfinite);
-        try {
-            t.Get(&sec, &usec);
-            _TROUBLE;
-        }
-        catch (CTimeException&) {}
+        check_throw(t.Get(&sec, &usec), CTimeException);
     }}
 
     // Comparison
@@ -2450,56 +2481,16 @@ static void s_Test_Timeout(void)
         assert(tmo_infinite == tmo_infinite);
 
         // Default timeout is almost not comparable
-        try {
-            assert(t0 == tmo_default);
-            _TROUBLE;
-        }
-        catch (CTimeException&) {}
-        try {
-            assert(t1 < tmo_default);
-            _TROUBLE;
-        }
-        catch (CTimeException&) {}
-        try {
-            assert(tmo_default == tmo_default);
-            _TROUBLE;
-        }
-        catch (CTimeException&) {}
-        try {
-            assert(tmo_default == tmo_infinite);
-            _TROUBLE;
-        }
-        catch (CTimeException&) {}
-        try {
-            assert(tmo_default != tmo_infinite);
-            _TROUBLE;
-        }
-        catch (CTimeException&) {}
-        try {
-            assert(t1 != tmo_default);
-            _TROUBLE;
-        }
-        catch (CTimeException&) {}
-        try {
-            assert(tmo_default > tmo_zero);
-            _TROUBLE;
-        }
-        catch (CTimeException&) {}
-        try {
-            assert(tmo_default < tmo_infinite);
-            _TROUBLE;
-        }
-        catch (CTimeException&) {}
-        try {
-            assert(tmo_zero < tmo_default);
-            _TROUBLE;
-        }
-        catch (CTimeException&) {}
-        try {
-            assert(tmo_infinite > tmo_default);
-            _TROUBLE;
-        }
-        catch (CTimeException&) {}
+        check_throw(t0 == tmo_default, CTimeException);
+        check_throw(t1 < tmo_default, CTimeException);
+        check_throw(tmo_default == tmo_default, CTimeException);
+        check_throw(tmo_default == tmo_infinite, CTimeException);
+        check_throw(tmo_default != tmo_infinite, CTimeException);
+        check_throw(t1 != tmo_default, CTimeException);
+        check_throw(tmo_default > tmo_zero, CTimeException);
+        check_throw(tmo_default < tmo_infinite, CTimeException);
+        check_throw(tmo_zero < tmo_default, CTimeException);
+        check_throw(tmo_infinite > tmo_default, CTimeException);
 
         // Only >= and <= can be applied in some cases
         assert(tmo_infinite >= tmo_default);
@@ -2516,12 +2507,7 @@ static void s_Test_Timeout(void)
         assert(t1 == t2);
         t1 = tmo_default;
         assert(t1.IsDefault());
-        try {
-            // assert(t1 != t2);
-            (void)(t1 != t2);
-            _TROUBLE;
-        }
-        catch (CTimeException&) {}
+        check_throw(t1 != t2, CTimeException);
     }}
 }
 
