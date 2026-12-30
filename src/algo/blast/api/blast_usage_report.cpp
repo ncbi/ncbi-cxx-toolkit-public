@@ -44,6 +44,9 @@
 #if defined(NCBI_OS_MSWIN)
 #  include <io.h>
 #endif
+#if defined(NCBI_OS_MSWIN)
+#  include <unistd.h>
+#endif
 
 #ifndef SKIP_DOXYGEN_PROCESSING
 USING_NCBI_SCOPE;
