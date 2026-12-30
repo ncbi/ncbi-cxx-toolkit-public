@@ -37,6 +37,8 @@
 #include <corelib/ncbienv.hpp>
 #include <corelib/ncbifile.hpp>
 #include <corelib/ncbireg.hpp>
+#include <corelib/ncbi_system.hpp>
+#include <util/random_gen.hpp>
 #include <algorithm>
 #include <vector>
 
@@ -309,6 +311,16 @@ void CBlastUsageReport::x_CheckRunEnv()
 	}
 }
 
+// check that stderr is not redirected
+static bool s_IsStderrInteractive(void)
+{
+#ifdef NCBI_OS_MSWIN
+    return _isatty(_fileno(stderr));
+#else
+    return isatty(STDERR_FILENO);
+#endif
+}
+
 CBlastUsageReport::CBlastUsageReport()
 {
 	SetUsageReport(false);
@@ -316,7 +328,16 @@ CBlastUsageReport::CBlastUsageReport()
 	phone_home_policy.Restore();
 	if (!phone_home_policy.HasUserUsageReportPreference() &&
         !phone_home_policy.IsUsageConfigured()) {
-		phone_home_policy.Print();
+
+        // if stderr goes to the terminal and we are not in a CI environment
+        if (s_IsStderrInteractive() && !CSystemInfo::IsCIEnvironment()) {
+            CRandom random;
+            random.Randomize();
+
+            if (random.GetRand(0, 100) < 25) {
+                phone_home_policy.Print();
+            }
+        }
 		phone_home_policy.SetEnabled(false);
 	}
 	SetUsageReport(phone_home_policy.IsEnabled());
