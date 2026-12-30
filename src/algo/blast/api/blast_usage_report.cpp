@@ -44,7 +44,7 @@
 #if defined(NCBI_OS_MSWIN)
 #  include <io.h>
 #endif
-#if defined(NCBI_OS_MSWIN)
+#if defined(NCBI_OS_UNIX)
 #  include <unistd.h>
 #endif
 
