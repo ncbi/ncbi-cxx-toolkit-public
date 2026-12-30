@@ -344,9 +344,6 @@ string GetPublicCommentHeader(size_t  item_id,
                               int64_t  id2_chunk,
                               const string &  id2_info,
                               size_t  msg_size);
-string GetPublicCommentCompletionHeader(size_t  item_id,
-                                        const string &  processor_id,
-                                        size_t  chunk_count);
 
 // Accession version history
 string GetAccVerHistoryHeader(size_t  item_id,

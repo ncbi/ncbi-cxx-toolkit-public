@@ -1223,18 +1223,14 @@ void CPSGS_Reply::PreparePublicComment(const string &  processor_id,
     auto        item_id = GetItemId();
     string      header = GetPublicCommentHeader(item_id, processor_id, blob_id,
                                                 last_modified, public_comment.size());
-    string      completion = GetPublicCommentCompletionHeader(item_id,
-                                                              processor_id,
-                                                              2);
 
     lock_guard<mutex>       guard(m_ChunksLock);
     x_UpdateLastActivity();
 
     m_Chunks.push_back(m_Reply->PrepareChunk(
                 (const unsigned char *)(header.data()), header.size(),
-                (const unsigned char *)(public_comment.data()), public_comment.size(),
-                (const unsigned char *)(completion.data()), completion.size()));
-    m_TotalSentReplyChunks += 2;
+                (const unsigned char *)(public_comment.data()), public_comment.size()));
+    ++m_TotalSentReplyChunks;
 }
 
 
@@ -1249,18 +1245,14 @@ void CPSGS_Reply::PreparePublicComment(const string &  processor_id,
     auto        item_id = GetItemId();
     string      header = GetPublicCommentHeader(item_id, processor_id, id2_chunk,
                                                 id2_info, public_comment.size());
-    string      completion = GetPublicCommentCompletionHeader(item_id,
-                                                              processor_id,
-                                                              2);
 
     lock_guard<mutex>       guard(m_ChunksLock);
     x_UpdateLastActivity();
 
     m_Chunks.push_back(m_Reply->PrepareChunk(
                 (const unsigned char *)(header.data()), header.size(),
-                (const unsigned char *)(public_comment.data()), public_comment.size(),
-                (const unsigned char *)(completion.data()), completion.size()));
-    m_TotalSentReplyChunks += 2;
+                (const unsigned char *)(public_comment.data()), public_comment.size()));
+    ++m_TotalSentReplyChunks;
 }
 
 

@@ -1284,7 +1284,8 @@ string GetPublicCommentHeader(size_t  item_id,
          .append(s_AndProcessorId)
          .append(processor_id)
          .append(s_AndPublicCommentItem)
-         .append(s_AndDataChunk)
+         .append(s_AndDataAndMetaChunk)
+         .append(s_AndNChunksOne)
          .append(s_AndBlobId)
          .append(blob_id)
          .append(s_AndLastModified);
@@ -1311,7 +1312,8 @@ string GetPublicCommentHeader(size_t  item_id,
          .append(s_AndProcessorId)
          .append(processor_id)
          .append(s_AndPublicCommentItem)
-         .append(s_AndDataChunk)
+         .append(s_AndDataAndMetaChunk)
+         .append(s_AndNChunksOne)
          .append(s_AndId2Chunk);
 
     reply.append(buf, PSGToString(id2_chunk, buf))
@@ -1323,27 +1325,6 @@ string GetPublicCommentHeader(size_t  item_id,
          .push_back('\n');
     return reply;
 }
-
-
-string GetPublicCommentCompletionHeader(size_t  item_id,
-                                        const string &  processor_id,
-                                        size_t  chunk_count)
-{
-    char        buf[kPSGToStringBufferSize];
-    string      reply(s_ReplyBegin);
-
-    reply.append(buf, PSGToString(item_id, buf))
-         .append(s_AndProcessorId)
-         .append(processor_id)
-         .append(s_AndPublicCommentItem)
-         .append(s_AndMetaChunk)
-         .append(s_AndNChunks);
-
-    reply.append(buf, PSGToString(chunk_count, buf))
-         .push_back('\n');
-    return reply;
-}
-
 
 
 extern bool  g_Log;
