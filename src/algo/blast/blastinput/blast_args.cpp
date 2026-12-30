@@ -39,6 +39,7 @@ Author: Jason Papadopoulos
 #include <corelib/ncbi_system.hpp>
 #include <algo/blast/api/version.hpp>
 #include <algo/blast/blastinput/blast_args.hpp>
+#include <algo/blast/blastinput/blast_scope_src.hpp>
 #include <algo/blast/api/blast_exception.hpp>
 #include <algo/blast/api/blast_aux.hpp>
 #include <algo/blast/api/objmgr_query_data.hpp> /* for CObjMgrQueryFactory */
@@ -1736,20 +1737,6 @@ CIgBlastArgs::SetArgumentDescriptions(CArgDescriptions& arg_desc)
     arg_desc.SetCurrentGroup("");
 }
 
-static string s_RegisterOMDataLoader(CRef<CSeqDB> db_handle)
-{    // the blast formatter requires that the database coexist in
-    // the same scope with the query sequences
-    CRef<CObjectManager> om = CObjectManager::GetInstance();
-    CBlastDbDataLoader::RegisterInObjectManager(*om, db_handle, true,
-                        CObjectManager::eDefault,
-                        CBlastDatabaseArgs::kSubjectsDataLoaderPriority);
-    CBlastDbDataLoader::SBlastDbParam param(db_handle);
-    string retval(CBlastDbDataLoader::GetLoaderNameFromArgs(param));
-    _TRACE("Registering " << retval << " at priority " <<
-           (int)CBlastDatabaseArgs::kSubjectsDataLoaderPriority);
-    return retval;
-}
-
 void
 CIgBlastArgs::ExtractAlgorithmOptions(const CArgs& args,
                                       CBlastOptions& opts)
@@ -1921,7 +1908,7 @@ CIgBlastArgs::ExtractAlgorithmOptions(const CArgs& args,
             }
 
             m_IgOptions->m_Db[gene].Reset(new CLocalDbAdapter(*db));
-            m_Scope->AddDataLoader(s_RegisterOMDataLoader(db->GetSeqDb()));
+            m_Scope->AddDataLoader(RegisterOMDataLoader(db->GetSeqDb()));
         }
     }
 
@@ -1929,7 +1916,7 @@ CIgBlastArgs::ExtractAlgorithmOptions(const CArgs& args,
         m_IgOptions->m_NumAlign[3] = args[kArgCRegionNumAlign].AsInteger();
         db.Reset(new CSearchDatabase(args[kArgCRegionDatabase].AsString(), mol_type));
         m_IgOptions->m_Db[4].Reset(new CLocalDbAdapter(*db));
-        m_Scope->AddDataLoader(s_RegisterOMDataLoader(db->GetSeqDb()));
+        m_Scope->AddDataLoader(RegisterOMDataLoader(db->GetSeqDb()));
     } else {
         m_IgOptions->m_Db[4].Reset(0);
     }

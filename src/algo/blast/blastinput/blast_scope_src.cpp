@@ -33,12 +33,12 @@
 
 #include <ncbi_pch.hpp>
 #include <algo/blast/blastinput/blast_scope_src.hpp>
+#include <algo/blast/blastinput/blast_args.hpp>
 
 #include <objmgr/scope.hpp>
 #include <objmgr/object_manager.hpp>
 #include <objtools/data_loaders/genbank/gbloader.hpp>
 #include <objtools/data_loaders/blastdb/bdbloader_rmt.hpp>
-#include <objtools/data_loaders/genbank/id2/reader_id2.hpp>
 
 BEGIN_NCBI_SCOPE
 BEGIN_SCOPE(blast)
@@ -158,6 +158,30 @@ CBlastScopeSource::CBlastScopeSource(CRef<CSeqDB> db_handle,
     x_InitGenbankDataLoader();
 }
 
+CBlastScopeSource::CBlastScopeSource(const SDataLoaderConfig& config,
+                                     CRef<CSeqDB> db_handle,
+                                     CObjectManager* objmgr /* = NULL */)
+ : m_Config(config)
+{
+    m_ObjMgr.Reset(objmgr ? objmgr : CObjectManager::GetInstance());
+    if (db_handle.NotEmpty()) {
+        x_InitBlastDatabaseDataLoader(db_handle);
+    } else {
+        x_InitBlastDatabaseDataLoader(m_Config.m_BlastDbName,
+                                      m_Config.m_IsLoadingProteins
+                                      ? CBlastDbDataLoader::eProtein
+                                      : CBlastDbDataLoader::eNucleotide);
+    }
+    x_InitGenbankDataLoader();
+}
+
+bool
+CBlastScopeSource::IsUsingRemoteBlastDbDataLoader() const
+{
+    return NStr::StartsWith(m_BlastDbLoaderName,
+                            CRemoteBlastDbDataLoader::kNamePrefix);
+}
+
 void
 CBlastScopeSource::x_InitBlastDatabaseDataLoader(const string& dbname,
                                                  EDbType dbtype)
@@ -254,10 +278,11 @@ CBlastScopeSource::x_InitGenbankDataLoader()
     }
 
     try {
-        CRef<CReader> reader(new CId2Reader);
-        reader->SetPreopenConnection(false);
+        // The reader (ID2, PSG, ...) is selected by the GENBANK configuration
+        // (e.g.: GENBANK_LOADER_METHOD, GENBANK_LOADER_PSG)
+        CGBLoaderParams params(CGBLoaderParams::ePreopenNever);
         m_GbLoaderName = CGBDataLoader::RegisterInObjectManager
-            (*m_ObjMgr, reader, CObjectManager::eNonDefault)
+            (*m_ObjMgr, params, CObjectManager::eNonDefault)
             .GetLoader()->GetName();
         _TRACE("Registered Genbank data loader '" << m_GbLoaderName
                << "' as non-default");
@@ -327,6 +352,22 @@ CBlastScopeSource::RevokeBlastDbDataLoader()
         CObjectManager::GetInstance()->RevokeDataLoader(m_BlastDbLoaderName);
         m_BlastDbLoaderName.clear();
     }
+}
+
+string RegisterOMDataLoader(CRef<CSeqDB> db_handle)
+{
+    // the blast formatter requires that the database coexist in
+    // the same scope with the query sequences
+    CRef<CObjectManager> om = CObjectManager::GetInstance();
+    CBlastDbDataLoader::RegisterInObjectManager(*om, db_handle, true,
+                        CObjectManager::eDefault,
+                        CBlastDatabaseArgs::kSubjectsDataLoaderPriority);
+    CBlastDbDataLoader::SBlastDbParam param(db_handle);
+    string retval(CBlastDbDataLoader::GetLoaderNameFromArgs(param));
+    _TRACE("Registering " << retval << " at priority " <<
+           (int)CBlastDatabaseArgs::kSubjectsDataLoaderPriority
+           << " for subjects");
+    return retval;
 }
 
 bool

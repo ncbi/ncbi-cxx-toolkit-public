@@ -243,22 +243,6 @@ InitializeSubject(CRef<blast::CBlastDatabaseArgs> db_args,
     return;
 }
 
-string RegisterOMDataLoader(CRef<CSeqDB> db_handle)
-{
-    // the blast formatter requires that the database coexist in
-    // the same scope with the query sequences
-    CRef<CObjectManager> om = CObjectManager::GetInstance();
-    CBlastDbDataLoader::RegisterInObjectManager(*om, db_handle, true,
-                        CObjectManager::eDefault,
-                        CBlastDatabaseArgs::kSubjectsDataLoaderPriority);
-    CBlastDbDataLoader::SBlastDbParam param(db_handle);
-    string retval(CBlastDbDataLoader::GetLoaderNameFromArgs(param));
-    _TRACE("Registering " << retval << " at priority " <<
-           (int)CBlastDatabaseArgs::kSubjectsDataLoaderPriority 
-           << " for subjects");
-    return retval;
-}
-
 
 static CRef<blast::CExportStrategy>
 s_InitializeExportStrategy(CRef<blast::IQueryFactory> queries,

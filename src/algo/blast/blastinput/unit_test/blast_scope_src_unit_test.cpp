@@ -432,5 +432,58 @@ BOOST_AUTO_TEST_CASE(RetrieveSeqUsingPDBIds)
     }
 }
 
+// Exercises the constructor used by blast_formatter: a data loader
+// configuration plus an optional (already opened) BLAST database handle
+BOOST_AUTO_TEST_CASE(ConfigAndDbHandle_UseBlastDbHandle)
+{
+    const string kDbName("data/pdb_test");
+    CAutoNcbiConfigFile acf(SDataLoaderConfig::eUseBlastDbDataLoader);
+    CRef<CSeqDB> db(new CSeqDB(kDbName, CSeqDB::eProtein));
+    SDataLoaderConfig dlconfig(kDbName, true);
+    BOOST_CHECK(dlconfig.m_UseBlastDbs);
+    BOOST_CHECK(!dlconfig.m_UseGenbank);
+
+    CBlastScopeSource scope_source(dlconfig, db);
+    BOOST_CHECK(!scope_source.GetBlastDbLoaderName().empty());
+    BOOST_CHECK(!scope_source.IsUsingRemoteBlastDbDataLoader());
+    CRef<CScope> scope = scope_source.NewScope();
+
+    CNcbiIfstream ids_file("data/test.pdb_ids");
+    string line;
+    BOOST_REQUIRE(getline(ids_file, line));
+    vector<string> d;
+    NStr::Split(line, " ", d);
+    BOOST_CHECK_EQUAL(NStr::StringToInt(d[1]),
+                      sequence::GetLength(CSeq_id(d[0]), scope));
+    scope.Reset();
+    scope_source.RevokeBlastDbDataLoader();
+}
+
+BOOST_AUTO_TEST_CASE(ConfigAndDbHandle_EmptyHandleUsesDbName)
+{
+    const string kDbName("data/pdb_test");
+    CAutoNcbiConfigFile acf(SDataLoaderConfig::eUseBlastDbDataLoader);
+    SDataLoaderConfig dlconfig(kDbName, true);
+
+    CBlastScopeSource scope_source(dlconfig, CRef<CSeqDB>());
+    BOOST_CHECK(!scope_source.GetBlastDbLoaderName().empty());
+    BOOST_CHECK(!scope_source.IsUsingRemoteBlastDbDataLoader());
+    scope_source.RevokeBlastDbDataLoader();
+}
+
+// DATA_LOADERS=genbank must win over an explicitly provided database handle
+BOOST_AUTO_TEST_CASE(ConfigAndDbHandle_DataLoadersConfigDisablesBlastDb)
+{
+    const string kDbName("data/pdb_test");
+    CAutoNcbiConfigFile acf(SDataLoaderConfig::eUseGenbankDataLoader);
+    CRef<CSeqDB> db(new CSeqDB(kDbName, CSeqDB::eProtein));
+    SDataLoaderConfig dlconfig(kDbName, true);
+    BOOST_CHECK(!dlconfig.m_UseBlastDbs);
+
+    CBlastScopeSource scope_source(dlconfig, db);
+    BOOST_CHECK(scope_source.GetBlastDbLoaderName().empty());
+    BOOST_CHECK(!scope_source.IsUsingRemoteBlastDbDataLoader());
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 #endif /* SKIP_DOXYGEN_PROCESSING */

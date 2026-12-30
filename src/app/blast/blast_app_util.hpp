@@ -137,13 +137,6 @@ blast::SDataLoaderConfig
 InitializeQueryDataLoaderConfiguration(bool query_is_protein, 
                                        CRef<blast::CLocalDbAdapter> db_adapter);
 
-/// Register the BLAST database data loader using the already initialized
-/// CSeqDB object
-/// @param db_handle properly initialized CSeqDB instance [in]
-/// @return name of the BLAST data data loader (to be added to the CScope 
-/// object)
-string RegisterOMDataLoader(CRef<CSeqDB> db_handle);
-
 
 
 /// Command line binary exit code: success

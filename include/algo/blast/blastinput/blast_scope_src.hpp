@@ -177,6 +177,13 @@ public:
     CBlastScopeSource(CRef<CSeqDB> db_handle,
                       CObjectManager* objmgr = NULL);
 
+    /// Constructor with explicit data loader configuration object and an
+    /// (optional) BLAST database handle. If the handle is empty, the BLAST
+    /// database named in the configuration object is used instead.
+    CBlastScopeSource(const SDataLoaderConfig& config,
+                      CRef<CSeqDB> db_handle,
+                      CObjectManager* objmgr = NULL);
+
     /// Create a new, properly configured CScope
     CRef<objects::CScope> NewScope();
 
@@ -192,6 +199,10 @@ public:
     /// Retrieves the BLAST database data loader name initialized by this
     /// instance
     string GetBlastDbLoaderName() const { return m_BlastDbLoaderName; }
+
+    /// Returns true if the BLAST database data loader initialized by this
+    /// instance is the remote one
+    bool IsUsingRemoteBlastDbDataLoader() const;
 
 private:
     /// Our reference to the object manager
@@ -220,6 +231,15 @@ private:
     /// Data loader priority for Genbank data loader
     static const int kGenbankLoaderPriority = 99;
 };
+
+/// Register the BLAST database data loader using the already initialized
+/// CSeqDB object, as a default data loader with the priority for subjects
+/// (@sa CBlastDatabaseArgs::kSubjectsDataLoaderPriority)
+/// @param db_handle properly initialized CSeqDB instance [in]
+/// @return name of the BLAST database data loader (to be added to the CScope
+/// object)
+NCBI_BLASTINPUT_EXPORT
+string RegisterOMDataLoader(CRef<CSeqDB> db_handle);
 
 END_SCOPE(blast)
 END_NCBI_SCOPE
