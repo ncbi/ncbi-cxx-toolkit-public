@@ -997,85 +997,13 @@ string GetNamedAnnotationHeader(size_t  item_id,
          .append(s_AndProcessorId)
          .append(processor_id)
          .append(s_AndBioseqNAItem)
-         .append(s_AndDataChunk)
+         .append(s_AndDataAndMetaChunk)
+         .append(s_AndNChunksOne)
          .append(s_AndSize);
 
     reply.append(buf, PSGToString(annotation_size, buf))
          .append(s_AndNA)
          .append(annot_name)
-         .push_back('\n');
-    return reply;
-}
-
-
-string GetNamedAnnotationMessageHeader(size_t  item_id,
-                                       const string &  processor_id,
-                                       size_t  msg_size,
-                                       CRequestStatus::ECode  status,
-                                       int  code,
-                                       EDiagSev  severity)
-{
-    // E.g. PSG-Reply-Chunk: item_id=5&processor_id=get+blob+proc&item_type=reply&chunk_type=message&size=22&status=404&code=5&severity=critical
-
-    char        buf[kPSGToStringBufferSize];
-    string      reply(s_ReplyBegin);
-
-    reply.append(buf, PSGToString(item_id, buf))
-         .append(s_AndProcessorId)
-         .append(processor_id)
-         .append(s_AndBioseqNAItem)
-         .append(s_AndMessageChunk)
-         .append(s_AndSize);
-
-    reply.append(buf, PSGToString(msg_size, buf))
-         .append(s_AndStatus);
-
-    reply.append(buf, PSGToString(static_cast<long>(status), buf))
-         .append(s_AndCode);
-
-    reply.append(buf, PSGToString(code, buf))
-         .append(s_AndSeverity)
-         .append(SeverityToLowerString(severity))
-         .push_back('\n');
-    return reply;
-}
-
-
-string GetNamedAnnotationMessageCompletionHeader(size_t  item_id,
-                                                 const string &  processor_id,
-                                                 size_t  chunk_count)
-{
-    char        buf[kPSGToStringBufferSize];
-    string      reply(s_ReplyBegin);
-
-    reply.append(buf, PSGToString(item_id, buf))
-         .append(s_AndProcessorId)
-         .append(processor_id)
-         .append(s_AndBioseqNAItem)
-         .append(s_AndMetaChunk)
-         .append(s_AndNChunks);
-
-    reply.append(buf, PSGToString(chunk_count, buf))
-         .push_back('\n');
-    return reply;
-}
-
-
-string GetNamedAnnotationCompletionHeader(size_t  item_id,
-                                          const string &  processor_id,
-                                          size_t  chunk_count)
-{
-    char        buf[kPSGToStringBufferSize];
-    string      reply(s_ReplyBegin);
-
-    reply.append(buf, PSGToString(item_id, buf))
-         .append(s_AndProcessorId)
-         .append(processor_id)
-         .append(s_AndBioseqNAItem)
-         .append(s_AndMetaChunk)
-         .append(s_AndNChunks);
-
-    reply.append(buf, PSGToString(chunk_count, buf))
          .push_back('\n');
     return reply;
 }
@@ -1090,26 +1018,10 @@ string GetPerNamedAnnotationResultsHeader(size_t  item_id,
     reply.append(buf, PSGToString(item_id, buf));
 
     reply.append(s_AndNAStatusItem)
-         .append(s_AndDataChunk)
+         .append(s_AndDataAndMetaChunk)
+         .append(s_AndNChunksOne)
          .append(s_AndSize)
          .append(buf, PSGToString(per_annot_result_size, buf))
-         .push_back('\n');
-    return reply;
-}
-
-
-string GetPerNAResultsCompletionHeader(size_t  item_id,
-                                       size_t  chunk_count)
-{
-    char        buf[kPSGToStringBufferSize];
-    string      reply(s_ReplyBegin);
-
-    reply.append(buf, PSGToString(item_id, buf))
-         .append(s_AndNAStatusItem)
-         .append(s_AndMetaChunk)
-         .append(s_AndNChunks);
-
-    reply.append(buf, PSGToString(chunk_count, buf))
          .push_back('\n');
     return reply;
 }
@@ -1127,7 +1039,8 @@ string GetAccVerHistoryHeader(size_t  item_id,
          .append(s_AndProcessorId)
          .append(processor_id)
          .append(s_AndAccVerHistoryItem)
-         .append(s_AndDataChunk)
+         .append(s_AndDataAndMetaChunk)
+         .append(s_AndNChunksOne)
          .append(s_AndSize);
 
     reply.append(buf, PSGToString(msg_size, buf))
@@ -1186,26 +1099,6 @@ string GetIPGMessageHeader(size_t  item_id,
          .append(s_AndNChunks)
          .push_back('1');
     reply.push_back('\n');
-    return reply;
-}
-
-
-string GetAccVerHistCompletionHeader(size_t  item_id,
-                                     const string &  processor_id,
-                                     size_t  chunk_count)
-{
-    char        buf[kPSGToStringBufferSize];
-    string      reply(s_ReplyBegin);
-
-    reply.append(buf, PSGToString(item_id, buf))
-         .append(s_AndProcessorId)
-         .append(processor_id)
-         .append(s_AndAccVerHistoryItem)
-         .append(s_AndMetaChunk)
-         .append(s_AndNChunks);
-
-    reply.append(buf, PSGToString(chunk_count, buf))
-         .push_back('\n');
     return reply;
 }
 

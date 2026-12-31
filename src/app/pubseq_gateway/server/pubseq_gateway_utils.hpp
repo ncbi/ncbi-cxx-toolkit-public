@@ -293,23 +293,8 @@ string GetNamedAnnotationHeader(size_t  item_id,
                                 const string &  processor_id,
                                 const string &  annot_name,
                                 size_t  annotation_size);
-string GetNamedAnnotationMessageHeader(size_t  item_id,
-                                       const string &  processor_id,
-                                       size_t  msg_size,
-                                       CRequestStatus::ECode  status,
-                                       int  code,
-                                       EDiagSev  severity);
-string GetNamedAnnotationMessageCompletionHeader(size_t  item_id,
-                                                 const string &  processor_id,
-                                                 size_t  chunk_count);
-string GetNamedAnnotationCompletionHeader(size_t  item_id,
-                                          const string &  processor_id,
-                                          size_t  chunk_count);
 string GetPerNamedAnnotationResultsHeader(size_t  item_id,
                                           size_t  per_annot_result_size);
-string GetPerNAResultsCompletionHeader(size_t  item_id,
-                                       size_t  chunk_count);
-
 
 // Reply messages
 string  GetReplyCompletionHeader(size_t  chunk_count,
@@ -349,9 +334,6 @@ string GetPublicCommentHeader(size_t  item_id,
 string GetAccVerHistoryHeader(size_t  item_id,
                               const string &  processor_id,
                               size_t  msg_size);
-string GetAccVerHistCompletionHeader(size_t  item_id,
-                                     const string &  processor_id,
-                                     size_t  chunk_count);
 
 // IPG resolve
 string GetIPGResolveHeader(size_t  item_id,

@@ -1242,8 +1242,7 @@ void CPSGS_Reply::PreparePublicComment(const string &  processor_id,
     if (m_ConnectionCanceled || IsFinished())
         return;
 
-    auto        item_id = GetItemId();
-    string      header = GetPublicCommentHeader(item_id, processor_id, id2_chunk,
+    string      header = GetPublicCommentHeader(GetItemId(), processor_id, id2_chunk,
                                                 id2_info, public_comment.size());
 
     lock_guard<mutex>       guard(m_ChunksLock);
@@ -1263,22 +1262,16 @@ void CPSGS_Reply::PrepareNamedAnnotationData(const string &  annot_name,
     if (m_ConnectionCanceled || IsFinished())
         return;
 
-    size_t      item_id = GetItemId();
-    string      header = GetNamedAnnotationHeader(item_id, processor_id,
+    string      header = GetNamedAnnotationHeader(GetItemId(), processor_id,
                                                   annot_name, content.size());
-    // There are always 2 chunks
-    string      bioseq_na_meta = GetNamedAnnotationCompletionHeader(item_id,
-                                                                    processor_id,
-                                                                    2);
 
     lock_guard<mutex>       guard(m_ChunksLock);
     x_UpdateLastActivity();
 
     m_Chunks.push_back(m_Reply->PrepareChunk(
                 (const unsigned char *)(header.data()), header.size(),
-                (const unsigned char *)(content.data()), content.size(),
-                (const unsigned char *)(bioseq_na_meta.data()), bioseq_na_meta.size()));
-    m_TotalSentReplyChunks += 2;
+                (const unsigned char *)(content.data()), content.size()));
+    ++m_TotalSentReplyChunks;
 }
 
 
@@ -1287,21 +1280,16 @@ void CPSGS_Reply::SendPerNamedAnnotationResults(const string &  content)
     if (m_ConnectionCanceled || IsFinished())
         return;
 
-    size_t      item_id = GetItemId();
-    string      header = GetPerNamedAnnotationResultsHeader(item_id,
+    string      header = GetPerNamedAnnotationResultsHeader(GetItemId(),
                                                             content.size());
-    // There are always 2 chunks
-    string      na_results_meta = GetPerNAResultsCompletionHeader(item_id, 2);
 
     lock_guard<mutex>       guard(m_ChunksLock);
     x_UpdateLastActivity();
 
     m_Chunks.push_back(m_Reply->PrepareChunk(
                 (const unsigned char *)(header.data()), header.size(),
-                (const unsigned char *)(content.data()), content.size(),
-                (const unsigned char *)(na_results_meta.data()),
-                na_results_meta.size()));
-    m_TotalSentReplyChunks += 2;
+                (const unsigned char *)(content.data()), content.size()));
+    ++m_TotalSentReplyChunks;
 }
 
 
@@ -1311,24 +1299,16 @@ void CPSGS_Reply::PrepareAccVerHistoryData(const string &  processor_id,
     if (m_ConnectionCanceled || IsFinished())
         return;
 
-    size_t      item_id = GetItemId();
-    string      header = GetAccVerHistoryHeader(item_id, processor_id,
+    string      header = GetAccVerHistoryHeader(GetItemId(), processor_id,
                                                 content.size());
-
-    // There are always 2 chunks
-    string      acc_ver_hist_meta = GetAccVerHistCompletionHeader(item_id,
-                                                                  processor_id,
-                                                                  2);
 
     lock_guard<mutex>       guard(m_ChunksLock);
     x_UpdateLastActivity();
 
     m_Chunks.push_back(m_Reply->PrepareChunk(
                 (const unsigned char *)(header.data()), header.size(),
-                (const unsigned char *)(content.data()), content.size(),
-                (const unsigned char *)(acc_ver_hist_meta.data()),
-                acc_ver_hist_meta.size()));
-    m_TotalSentReplyChunks += 2;
+                (const unsigned char *)(content.data()), content.size()));
+    ++m_TotalSentReplyChunks;
 }
 
 
