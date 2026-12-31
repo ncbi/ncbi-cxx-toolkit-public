@@ -1604,10 +1604,9 @@ void CPSGSCounters::LogCounters(void)
     context->SetRequestID();
     CDiagContext::SetRequestContext(context);
 
-    {
-        CDiagContext_Extra  extra = GetDiagContext().PrintRequestStart();
-        extra.Print("stat_op_counters", json);
-    }
+    CDiagContext_Extra  extra = GetDiagContext().PrintRequestStart();
+    extra.Print("stat_op_counters", json);
+    extra.Flush();
 
     context->SetReadOnly(false);
     context->SetRequestStatus(CRequestStatus::e200_Ok);
